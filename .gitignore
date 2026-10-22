@@ -8,3 +8,4 @@ nul
 .DS_Store
 .idea/
 .vscode/
+*.md

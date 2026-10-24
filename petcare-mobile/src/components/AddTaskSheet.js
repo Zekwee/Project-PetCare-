@@ -1,0 +1,235 @@
+import { useQueryClient } from '@tanstack/react-query';
+import { useState } from 'react';
+import { ScrollView, View } from 'react-native';
+
+import { refreshData, useMembers, usePets } from '../hooks/useApi';
+import { errorMessage, fieldErrors, taskApi } from '../services/api';
+import { colors, taskTypes } from '../theme';
+import { splitScheduleWarnings } from '../utils/care';
+import { confirmDialog, notify } from '../utils/dialog';
+import { parseTime12, shortDay } from '../utils/format';
+import BottomSheet from './BottomSheet';
+import { Chip, EmptyState, Field, PrimaryButton, T } from './ui';
+
+const Row = ({ children }) => (
+  <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }} style={{ marginBottom: 14, flexGrow: 0 }}>
+    {children}
+  </ScrollView>
+);
+
+const Label = ({ children }) => (
+  <T w="extra" size={13} color={colors.mute} style={{ marginBottom: 6 }}>
+    {children}
+  </T>
+);
+
+const defaultSchedule = (date, task) => {
+  if (task) {
+    const due = new Date(task.due_at);
+    const h = due.getHours();
+    const m = due.getMinutes();
+    const day = new Date(due);
+    day.setHours(0, 0, 0, 0);
+    return { day, time: `${h % 12 || 12}:${String(m).padStart(2, '0')}`, meridiem: h >= 12 ? 'PM' : 'AM' };
+  }
+  const now = new Date();
+  const today = new Date(now);
+  today.setHours(0, 0, 0, 0);
+  const baseDay = new Date(date ?? now);
+  baseDay.setHours(0, 0, 0, 0);
+  const day = baseDay < today ? new Date(today) : baseDay;
+  if (day.getTime() === today.getTime()) {
+    const slot = new Date(now.getTime() + 30 * 60_000);
+    slot.setMinutes(slot.getMinutes() < 30 ? 30 : 60, 0, 0);
+    const slotDay = new Date(slot);
+    slotDay.setHours(0, 0, 0, 0);
+    const h = slot.getHours();
+    const m = slot.getMinutes();
+    return { day: slotDay, time: `${h % 12 || 12}:${String(m).padStart(2, '0')}`, meridiem: h >= 12 ? 'PM' : 'AM' };
+  }
+  return { day, time: '6:00', meridiem: 'PM' };
+};
+
+function TaskForm({ onClose, date, defaultPetId, defaultType, defaultTitle, task }) {
+  const editing = !!task;
+  const qc = useQueryClient();
+  const pets = usePets();
+  const members = useMembers();
+  const [openedAt] = useState(() => Date.now());
+  const [initial] = useState(() => defaultSchedule(date, task));
+  const [petId, setPetId] = useState(defaultPetId ?? task?.pet_id ?? null);
+  const [type, setType] = useState(task?.type ?? defaultType ?? 'feeding');
+  const [title, setTitle] = useState(task?.title ?? defaultTitle ?? '');
+  const [time, setTime] = useState(initial.time);
+  const [meridiem, setMeridiem] = useState(initial.meridiem);
+  const [day, setDay] = useState(initial.day);
+  const days = Array.from({ length: 30 }, (_, i) => {
+    const d = new Date();
+    d.setHours(0, 0, 0, 0);
+    d.setDate(d.getDate() + i);
+    return d;
+  });
+  if (editing && !days.some((d) => d.toDateString() === day.toDateString())) days.unshift(day);
+  const [assignee, setAssignee] = useState(task?.assignee?.id ?? null);
+  const [repeat, setRepeat] = useState('once');
+  const [repeatDays, setRepeatDays] = useState(() => [initial.day.getDay()]);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState(null);
+
+  const REPEATS = [
+  ['once', 'Once'],
+  ['daily', 'Daily'],
+  ['twice', 'Twice a week'],
+  ['weekdays', 'Mon–Fri'],
+  ['custom', 'Custom'],
+];
+const WEEKDAYS = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
+
+const ALL = 'all';
+  const selectedPet = petId ?? pets.data?.[0]?.id;
+  const selectedPets = selectedPet === ALL ? (pets.data ?? []).map((p) => p.id) : [selectedPet];
+  const parsed = parseTime12(time, meridiem);
+  const dueDate = parsed
+    ? (() => {
+        const d = new Date(day);
+        d.setHours(parsed.h, parsed.min, 0, 0);
+        return d;
+      })()
+    : null;
+  const unchangedTime = editing && dueDate && dueDate.getTime() === new Date(task.due_at).getTime();
+  const isPastTime = !!dueDate && !unchangedTime && dueDate.getTime() < openedAt - 60_000;
+  const timeError = time && !parsed ? 'Use h:mm, e.g. 6:30' : isPastTime ? 'That time already passed today — pick a later time or tomorrow' : undefined;
+  const canSave = !!selectedPet && title.trim() && parsed && !isPastTime && (repeat !== 'custom' || repeatDays.length > 0);
+
+  const save = async () => {
+    const due = new Date(day);
+    due.setHours(parsed.h, parsed.min, 0, 0);
+    if (!unchangedTime && due.getTime() < Date.now() - 60_000) {
+      setError('That time has already passed today. Pick a later time or tomorrow.');
+      return;
+    }
+    setBusy(true);
+    setError(null);
+    try {
+      const base = { type, title: title.trim(), due_at: due.toISOString(), assigned_user_id: assignee };
+      const repeatFields = { repeat, repeat_days: repeat === 'custom' ? repeatDays : undefined };
+      const checks = await Promise.all(
+        editing ? [taskApi.check({ ...base, pet_id: selectedPet, task_id: task.id })] : selectedPets.map((id) => taskApi.check({ ...base, ...repeatFields, pet_id: id })),
+      );
+      const review = splitScheduleWarnings(checks);
+      if (review.savable === 0) {
+        setError('That task is already scheduled.');
+        return;
+      }
+      if (review.warnings.length) {
+        const proceed = await confirmDialog({
+          title: 'Check this schedule',
+          message: review.warnings.join('\n\n'),
+          confirmText: 'Save anyway',
+          cancelText: 'Change it',
+        });
+        if (!proceed) return;
+      }
+      const acknowledge_warnings = review.warnings.length > 0;
+      if (editing) {
+        await taskApi.update(task.id, { ...base, pet_id: selectedPet, acknowledge_warnings });
+      } else {
+        await Promise.all(selectedPets.map((id) => taskApi.create({ ...base, ...repeatFields, pet_id: id, acknowledge_warnings })));
+      }
+      await refreshData(qc);
+      onClose();
+      const notes = [...review.tips, review.duplicates ? `${review.duplicates} already-scheduled ${review.duplicates === 1 ? 'task was' : 'tasks were'} skipped.` : null].filter(Boolean);
+      if (notes.length) notify('Care tips', notes.join('\n\n'));
+    } catch (e) {
+      const errs = fieldErrors(e);
+      setError(errs.pet_id?.[0] ?? errs.due_at?.[0] ?? errorMessage(e));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <BottomSheet visible onClose={onClose} title={editing ? 'Edit task' : 'Add task'}>
+      {pets.data?.length === 0 ? (
+        <EmptyState title="Add a pet first" message="Tasks belong to a pet in your household." />
+      ) : (
+        <>
+          <Label>Pet</Label>
+          <Row>
+            {!editing && (pets.data?.length ?? 0) > 1 ? <Chip label="All pets" on={selectedPet === ALL} onPress={() => setPetId(ALL)} /> : null}
+            {pets.data?.map((p) => (
+              <Chip key={p.id} label={p.name} on={selectedPet === p.id} onPress={() => setPetId(p.id)} />
+            ))}
+          </Row>
+          <Label>Type · earn +{taskTypes[type]?.xp ?? 10} XP</Label>
+          <Row>
+            {Object.entries(taskTypes).map(([key, t]) => (
+              <Chip key={key} label={t.label} on={type === key} onPress={() => setType(key)} color={colors.sageDark} />
+            ))}
+          </Row>
+          <Field label="Title" value={title} onChangeText={setTitle} placeholder="e.g. Feed Browny" />
+          <Label>{repeat === 'once' ? 'Date' : 'Start date'}</Label>
+          <Row>
+            {days.map((d) => (
+              <Chip key={d.toISOString()} label={shortDay(d)} on={d.toDateString() === day.toDateString()} onPress={() => setDay(d)} color={colors.sageDark} />
+            ))}
+          </Row>
+          <Label>Time</Label>
+          <View style={{ flexDirection: 'row', gap: 8, alignItems: 'flex-start' }}>
+            <View style={{ flex: 1 }}>
+              <Field value={time} onChangeText={setTime} placeholder="6:30" keyboardType="numbers-and-punctuation" error={timeError} />
+            </View>
+            {['AM', 'PM'].map((m) => (
+              <Chip key={m} label={m} on={meridiem === m} onPress={() => setMeridiem(m)} color={colors.sageDark} />
+            ))}
+          </View>
+          {editing ? null : (
+            <>
+              <Label>Repeat</Label>
+              <Row>
+                {REPEATS.map(([key, label]) => (
+                  <Chip key={key} label={label} on={repeat === key} onPress={() => setRepeat(key)} color={colors.sageDark} />
+                ))}
+              </Row>
+              {repeat === 'custom' ? (
+                <>
+                  <Label>On these days</Label>
+                  <View style={{ flexDirection: 'row', gap: 6, marginBottom: 14 }}>
+                    {WEEKDAYS.map((d, i) => (
+                      <Chip
+                        key={i}
+                        label={d}
+                        on={repeatDays.includes(i)}
+                        color={colors.sageDark}
+                        onPress={() => setRepeatDays((days) => (days.includes(i) ? days.filter((x) => x !== i) : [...days, i].sort()))}
+                      />
+                    ))}
+                  </View>
+                </>
+              ) : null}
+            </>
+          )}
+          <Label>Assign to (optional)</Label>
+          <Row>
+            <Chip label="Anyone" on={assignee === null} onPress={() => setAssignee(null)} color={colors.sageDark} />
+            {members.data?.map((m) => (
+              <Chip key={m.id} label={`${m.avatar} ${m.name}`} on={assignee === m.id} onPress={() => setAssignee(m.id)} color={colors.sageDark} />
+            ))}
+          </Row>
+          {error ? (
+            <T w="bold" size={13} color={colors.red} style={{ marginBottom: 8 }}>
+              {error}
+            </T>
+          ) : null}
+          <View>
+            <PrimaryButton title={editing ? 'Save changes' : 'Save task'} loading={busy} disabled={!canSave} onPress={save} />
+          </View>
+        </>
+      )}
+    </BottomSheet>
+  );
+}
+
+export default function AddTaskSheet({ visible, ...props }) {
+  return visible ? <TaskForm {...props} /> : null;
+}

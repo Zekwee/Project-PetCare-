@@ -1,0 +1,129 @@
+import { useQueryClient } from '@tanstack/react-query';
+import { Camera } from 'lucide-react-native';
+import { useState } from 'react';
+import { Image, Pressable, ScrollView, View } from 'react-native';
+
+import { refreshData } from '../hooks/useApi';
+import { errorMessage, fieldErrors, filePart, petApi } from '../services/api';
+import { colors, speciesEmoji } from '../theme';
+import { confirmDialog } from '../utils/dialog';
+import { suggestBreeds } from '../utils/breeds';
+import { chooseImageSource, pickImage } from '../utils/pickImage';
+import BottomSheet from './BottomSheet';
+import { Chip, Field, PrimaryButton, T } from './ui';
+
+const SPECIES = [
+  ['dog', '🐶 Dog'],
+  ['cat', '🐱 Cat'],
+  ['other', '🐰 Other'],
+];
+
+const empty = { name: '', species: 'dog', breed: '', birthdate: '', weight: '' };
+
+function PetForm({ onClose, pet, onDeleted }) {
+  const qc = useQueryClient();
+  const editing = !!pet;
+  const [form, setForm] = useState(
+    pet ? { name: pet.name, species: pet.species, breed: pet.breed ?? '', birthdate: pet.birthdate ?? '', weight: pet.weight != null ? String(pet.weight) : '' } : empty,
+  );
+  const [photo, setPhoto] = useState(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState(null);
+  const [errors, setErrors] = useState({});
+
+  const set = (key) => (value) => setForm((f) => ({ ...f, [key]: value }));
+
+  const choosePhoto = () =>
+    chooseImageSource(async (source) => {
+      const asset = await pickImage(source, { allowsEditing: true, aspect: [1, 1] });
+      if (asset) setPhoto(asset);
+    }, 'Pet photo');
+
+  const save = async () => {
+    setBusy(true);
+    setError(null);
+    setErrors({});
+    try {
+      const body = new FormData();
+      body.append('name', form.name.trim());
+      body.append('species', form.species);
+      if (form.breed.trim()) body.append('breed', form.breed.trim());
+      if (form.birthdate.trim()) body.append('birthdate', form.birthdate.trim());
+      if (form.weight.trim()) body.append('weight', form.weight.trim());
+      if (photo) body.append('photo', await filePart(photo, 'pet.jpg'));
+      await (editing ? petApi.update(pet.id, body) : petApi.create(body));
+      await refreshData(qc);
+      onClose();
+    } catch (e) {
+      setErrors(fieldErrors(e));
+      setError(errorMessage(e));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const remove = async () => {
+    const ok = await confirmDialog({
+      title: `Remove ${pet.name}?`,
+      message: 'This removes the pet along with its feeding log, tasks and records.',
+      confirmText: 'Remove',
+      cancelText: 'Keep',
+      destructive: true,
+    });
+    if (!ok) return;
+    try {
+      await petApi.remove(pet.id);
+      await refreshData(qc);
+      onClose();
+      onDeleted?.();
+    } catch (e) {
+      setError(errorMessage(e));
+    }
+  };
+
+  const breedOptions = suggestBreeds(form.species, form.breed);
+  const preview = photo?.uri ?? pet?.photo_url;
+
+  return (
+    <BottomSheet visible onClose={onClose} title={editing ? `Edit ${pet.name}` : 'Add a pet'}>
+      <Pressable accessibilityRole="button" accessibilityLabel="Choose pet photo" onPress={choosePhoto} style={{ alignSelf: 'center', marginBottom: 16 }}>
+        <View style={{ width: 96, height: 96, borderRadius: 48, backgroundColor: '#FDE7C8', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>
+          {preview ? <Image source={{ uri: preview }} style={{ width: 96, height: 96 }} /> : <T size={44}>{speciesEmoji[form.species]}</T>}
+        </View>
+        <View style={{ position: 'absolute', right: -2, bottom: -2, width: 32, height: 32, borderRadius: 16, backgroundColor: colors.orange, alignItems: 'center', justifyContent: 'center' }}>
+          <Camera size={16} color="#fff" />
+        </View>
+      </Pressable>
+      <View style={{ flexDirection: 'row', gap: 8, marginBottom: 12 }}>
+        {SPECIES.map(([key, label]) => (
+          <View key={key} style={{ flex: 1 }}>
+            <Chip label={label} on={form.species === key} onPress={() => set('species')(key)} />
+          </View>
+        ))}
+      </View>
+      <Field label="Pet name" value={form.name} onChangeText={set('name')} placeholder="Pet name" error={errors.name?.[0]} />
+      <Field label="Breed" value={form.breed} onChangeText={set('breed')} placeholder="Type or pick a breed" error={errors.breed?.[0]}>
+        {breedOptions.length ? (
+          <ScrollView horizontal keyboardShouldPersistTaps="handled" showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, paddingTop: 8 }}>
+            {breedOptions.map((b) => (
+              <Chip key={b} label={b} on={false} onPress={() => set('breed')(b)} />
+            ))}
+          </ScrollView>
+        ) : null}
+      </Field>
+      <Field label="Birthday (YYYY-MM-DD)" value={form.birthdate} onChangeText={set('birthdate')} placeholder="2023-05-14" keyboardType="numbers-and-punctuation" error={errors.birthdate?.[0]} />
+      <Field label="Weight (kg)" value={form.weight} onChangeText={set('weight')} placeholder="e.g. 12.5" keyboardType="decimal-pad" error={errors.weight?.[0]} />
+      {error && !Object.keys(errors).length ? (
+        <T w="bold" size={13} color={colors.red} style={{ marginBottom: 8 }}>
+          {error}
+        </T>
+      ) : null}
+      <PrimaryButton title={editing ? 'Save changes' : 'Save pet'} loading={busy} disabled={!form.name.trim()} onPress={save} />
+      {editing ? <PrimaryButton title="Remove pet" color={colors.red} small style={{ marginTop: 12 }} onPress={remove} /> : null}
+    </BottomSheet>
+  );
+}
+
+export default function AddPetSheet({ visible, ...props }) {
+  return visible ? <PetForm {...props} /> : null;
+}

@@ -1,0 +1,121 @@
+import { ArrowLeft, Trophy } from 'lucide-react-native';
+import { Pressable, RefreshControl, ScrollView, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+
+import Badge from '../components/Badge';
+import StreakCard from '../components/StreakCard';
+import { Card, ErrorState, ProgressBar, SectionTitle, Skeleton, T } from '../components/ui';
+import { useRewards } from '../hooks/useApi';
+import { errorMessage } from '../services/api';
+import { colors } from '../theme';
+
+export default function RewardsScreen({ navigation }) {
+  const q = useRewards();
+  const d = q.data;
+  const progress = d?.household_progress;
+  const ratio = progress && progress.total ? progress.done / progress.total : 0;
+
+  return (
+    <SafeAreaView style={{ flex: 1, backgroundColor: colors.cream }}>
+      <ScrollView contentContainerStyle={{ padding: 20, gap: 16, paddingBottom: 60 }} refreshControl={<RefreshControl refreshing={q.isRefetching} onRefresh={q.refetch} tintColor={colors.orange} colors={[colors.orange]} />}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+          <Pressable accessibilityRole="button" accessibilityLabel="Go back" onPress={() => navigation.goBack()} style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: '#fff', alignItems: 'center', justifyContent: 'center' }}>
+            <ArrowLeft size={20} color={colors.ink} />
+          </Pressable>
+          <T w="black" size={24}>
+            Rewards
+          </T>
+        </View>
+
+        {q.isLoading ? (
+          <View style={{ gap: 16 }}>
+            <Skeleton height={130} radius={24} />
+            <Skeleton height={140} radius={24} />
+            <Skeleton height={200} radius={24} />
+          </View>
+        ) : null}
+        {q.isError && !d ? <ErrorState message={errorMessage(q.error)} onRetry={q.refetch} /> : null}
+
+        {d ? (
+          <>
+            <View style={{ borderRadius: 24, padding: 20, backgroundColor: '#F2701C' }}>
+              <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+                <View>
+                  <T w="bold" size={14} color="#fff">
+                    Level {d.xp.level}
+                  </T>
+                  <T w="black" size={24} color="#fff">
+                    {d.xp.name}
+                  </T>
+                </View>
+                <Trophy size={36} color="#fff" />
+              </View>
+              <View style={{ marginTop: 16 }}>
+                <ProgressBar value={d.xp.progress} color="#fff" track="rgba(255,255,255,0.3)" height={14} />
+              </View>
+              <T w="bold" size={14} color="#fff" style={{ marginTop: 8 }}>
+                {d.xp.xp} / {d.xp.next_level_xp ?? d.xp.xp} XP{d.xp.next_level_xp ? ` · ${d.xp.xp_to_next} XP to go` : ''}
+              </T>
+            </View>
+
+            <StreakCard streak={d.streak} />
+
+            <View>
+              <SectionTitle>Achievements</SectionTitle>
+              <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: 12 }}>
+                {d.badges.map((b) => (
+                  <Badge key={b.key} badge={b} />
+                ))}
+              </View>
+            </View>
+
+            <View>
+              <SectionTitle>Weekly goals</SectionTitle>
+              <Card style={{ padding: 16, gap: 16 }}>
+                {d.weekly_goals.map((g) => (
+                  <View key={g.key}>
+                    <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+                      <T w="bold" size={15} style={{ flex: 1 }}>
+                        {g.title}
+                      </T>
+                      <T w="bold" size={15} color={colors.mute}>
+                        {g.current}/{g.target}
+                      </T>
+                    </View>
+                    <View style={{ marginTop: 6 }}>
+                      <ProgressBar value={g.current / g.target} />
+                    </View>
+                  </View>
+                ))}
+              </Card>
+            </View>
+
+            <View>
+              <SectionTitle>Household teamwork</SectionTitle>
+              <Card style={{ padding: 16 }}>
+                <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+                  <View style={{ flexDirection: 'row' }}>
+                    {progress.members.map((m, i) => (
+                      <View key={m.id} style={{ marginLeft: i ? -8 : 0, width: 40, height: 40, borderRadius: 20, backgroundColor: '#FDE7C8', borderWidth: 2, borderColor: '#fff', alignItems: 'center', justifyContent: 'center' }}>
+                        <T size={20}>{m.avatar}</T>
+                      </View>
+                    ))}
+                  </View>
+                  <T w="extra" size={14} color={colors.sageDark}>
+                    {progress.done} of {progress.total} tasks done
+                  </T>
+                </View>
+                <View style={{ marginTop: 12 }}>
+                  <ProgressBar value={ratio} height={12} />
+                </View>
+                <T w="regular" size={14} color={colors.mute} style={{ marginTop: 8 }}>
+                  {progress.total === 0 ? 'Add tasks to see how your household is doing this week.' : 'Great teamwork! Everyone at home is helping out.'}
+                </T>
+              </Card>
+            </View>
+          </>
+        ) : null}
+      </ScrollView>
+    </SafeAreaView>
+  );
+}

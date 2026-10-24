@@ -1,0 +1,31 @@
+import { PawPrint } from 'lucide-react-native';
+import { View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+
+import AssistantChat from '../components/AssistantChat';
+import { T } from '../components/ui';
+import { colors } from '../theme';
+
+export default function VetScreen() {
+  return (
+    <SafeAreaView edges={['top']} style={{ flex: 1, backgroundColor: colors.cream }}>
+      <View style={{ paddingHorizontal: 20, paddingTop: 12, flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+        <View style={{ width: 48, height: 48, borderRadius: 24, backgroundColor: colors.sage, alignItems: 'center', justifyContent: 'center' }}>
+          <PawPrint color="#fff" fill="#fff" />
+        </View>
+        <View style={{ flex: 1 }}>
+          <T w="black" size={22}>
+            Paw AI
+          </T>
+          <T w="bold" size={14} color={colors.sageDark}>
+            ● I&apos;m your AI assistant
+          </T>
+          <T w="bold" size={12} color={colors.sageDark} style={{ marginLeft: 13 }}>
+            Ready to help
+          </T>
+        </View>
+      </View>
+      <AssistantChat style={{ marginTop: 4 }} />
+    </SafeAreaView>
+  );
+}

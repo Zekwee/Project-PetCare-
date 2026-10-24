@@ -1,0 +1,62 @@
+{
+  "expo": {
+    "name": "PetCare+",
+    "slug": "petcare-mobile",
+    "scheme": "petcare",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.petcare.mobile"
+    },
+    "android": {
+      "package": "com.petcare.mobile",
+      "googleServicesFile": "./google-services.json",
+      "adaptiveIcon": {
+        "backgroundColor": "#FDFBF7",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "permissions": [
+        "android.permission.MODIFY_AUDIO_SETTINGS",
+        "android.permission.FOREGROUND_SERVICE",
+        "android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK",
+        "android.permission.RECORD_AUDIO"
+      ]
+    },
+    "web": {
+      "favicon": "./assets/favicon.png"
+    },
+    "plugins": [
+      "expo-secure-store",
+      "expo-font",
+      [
+        "expo-notifications",
+        {
+          "sounds": [
+            "./assets/sounds/done.wav"
+          ]
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "PetCare+ uses your photos so you can add pet pictures and scan health documents.",
+          "cameraPermission": "PetCare+ uses the camera to take pet photos and scan health documents.",
+          "microphonePermission": false
+        }
+      ],
+      "expo-audio",
+      "expo-web-browser"
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "61f28282-a6f8-4a4c-8a1d-dd16c9731280"
+      }
+    },
+    "owner": "zekwee"
+  }
+}

@@ -46,5 +46,18 @@ return [
         'max_history' => (int) env('ASSISTANT_MAX_HISTORY', 20),
         'rate_limit_per_minute' => (int) env('ASSISTANT_RATE_LIMIT', 20),
     ],
+    'google' => [
+        'client_ids' => array_filter(array_map('trim', explode(',', (string) env('GOOGLE_CLIENT_IDS', '')))),
+    ],
+    'email_verification' => [
+        'code_ttl_minutes' => (int) env('EMAIL_CODE_TTL', 15),
+        'resend_cooldown_seconds' => (int) env('EMAIL_CODE_COOLDOWN', 60),
+    ],
+    'ocr' => [
+        'provider' => env('OCR_PROVIDER', 'ocrspace'),
+        'api_key' => env('OCR_API_KEY'),
+        'api_url' => env('OCR_API_URL', 'https://api.ocr.space/parse/image'),
+        'language' => env('OCR_LANGUAGE', 'eng'),
+    ],
     'expo_push_url' => env('EXPO_PUSH_URL', 'https://exp.host/--/api/v2/push/send'),
 ];

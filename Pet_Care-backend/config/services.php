@@ -35,4 +35,11 @@ return [
         ],
     ],
 
+    'ocr' => [
+        'provider' => env('OCR_PROVIDER', 'ocrspace'),
+        'api_key' => env('OCR_API_KEY'),
+        'api_url' => env('OCR_API_URL', 'https://api.ocr.space/parse/image'),
+        'language' => env('OCR_LANGUAGE', 'eng'),
+    ],
+
 ];

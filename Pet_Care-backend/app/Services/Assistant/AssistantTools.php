@@ -1,0 +1,281 @@
+<?php
+
+namespace App\Services\Assistant;
+
+use App\Http\Requests\StoreMedicalRecordRequest;
+use App\Http\Requests\StoreTaskRequest;
+use App\Models\CareTask;
+use App\Models\Household;
+use App\Models\Pet;
+use App\Models\User;
+use App\Services\FeedingService;
+use App\Services\GamificationService;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Validator;
+use Illuminate\Validation\ValidationException;
+
+class AssistantTools
+{
+    public const WRITE = ['create_task', 'complete_task', 'log_feeding', 'add_medical_note'];
+
+    public function __construct(private FeedingService $feeding, private GamificationService $gamification) {}
+
+    public function isWrite(string $tool): bool
+    {
+        return in_array($tool, self::WRITE, true);
+    }
+
+    public function isKnown(string $tool): bool
+    {
+        return in_array($tool, array_column($this->definitions(), 'name'), true);
+    }
+
+    /** @return array<int, array{name: string, description: string, parameters: array}> */
+    public function definitions(): array
+    {
+        $pet = ['type' => 'string', 'description' => 'Name of a pet in the household'];
+
+        return [
+            ['name' => 'create_task', 'description' => 'Create a care task for a pet. Requires user confirmation.', 'parameters' => [
+                'type' => 'object',
+                'properties' => [
+                    'pet' => $pet,
+                    'type' => ['type' => 'string', 'enum' => CareTask::TYPES],
+                    'title' => ['type' => 'string'],
+                    'due_at' => ['type' => 'string', 'description' => 'ISO 8601 date-time'],
+                    'assignee' => ['type' => 'string', 'description' => 'Name of a household member (optional)'],
+                    'auto_remind' => ['type' => 'boolean', 'description' => 'If true, re-notify the household every hour until the task is done (optional)'],
+                ],
+                'required' => ['pet', 'type', 'title', 'due_at'],
+            ]],
+            ['name' => 'list_tasks', 'description' => 'List care tasks in a date range.', 'parameters' => [
+                'type' => 'object',
+                'properties' => [
+                    'from' => ['type' => 'string', 'description' => 'Start date (YYYY-MM-DD), defaults to today'],
+                    'to' => ['type' => 'string', 'description' => 'End date (YYYY-MM-DD), defaults to from'],
+                    'pet' => $pet,
+                ],
+            ]],
+            ['name' => 'complete_task', 'description' => 'Mark a task as done. Requires user confirmation.', 'parameters' => [
+                'type' => 'object', 'properties' => ['task_id' => ['type' => 'integer']], 'required' => ['task_id'],
+            ]],
+            ['name' => 'log_feeding', 'description' => 'Log that a pet was fed. Checks for duplicate feedings. Requires user confirmation.', 'parameters' => [
+                'type' => 'object', 'properties' => ['pet' => $pet], 'required' => ['pet'],
+            ]],
+            ['name' => 'add_medical_note', 'description' => 'Add a personal medical note or record for a pet. Requires user confirmation.', 'parameters' => [
+                'type' => 'object',
+                'properties' => [
+                    'pet' => $pet,
+                    'title' => ['type' => 'string'],
+                    'date' => ['type' => 'string', 'description' => 'YYYY-MM-DD'],
+                    'next_due_date' => ['type' => 'string', 'description' => 'YYYY-MM-DD (optional)'],
+                ],
+                'required' => ['pet', 'title', 'date'],
+            ]],
+            ['name' => 'get_pet_summary', 'description' => 'Get a summary of a pet: feeding, tasks and records.', 'parameters' => [
+                'type' => 'object', 'properties' => ['pet' => $pet], 'required' => ['pet'],
+            ]],
+        ];
+    }
+
+    /**
+     * Resolve names to ids and validate with the same rules as the REST endpoints.
+     *
+     * @return array<string, mixed> normalized arguments
+     *
+     * @throws ValidationException
+     */
+    public function validate(string $tool, array $args, User $user): array
+    {
+        $household = $user->activeHousehold();
+        throw_unless($household, ValidationException::withMessages(['household' => ['No household found.']]));
+
+        return match ($tool) {
+            'create_task' => $this->validateCreateTask($args, $user, $household),
+            'complete_task' => $this->validateComplete($args, $household),
+            'log_feeding', 'get_pet_summary' => ['pet_id' => $this->resolvePet($household, $args['pet'] ?? null)->id],
+            'add_medical_note' => $this->validateNote($args, $household),
+            'list_tasks' => $this->validateList($args, $household),
+            default => throw ValidationException::withMessages(['tool' => ["Unknown tool {$tool}."]]),
+        };
+    }
+
+    public function execute(string $tool, array $normalized, User $user): array
+    {
+        $household = $user->activeHousehold();
+        Log::info('assistant.tool', ['user_id' => $user->id, 'household_id' => $household?->id, 'tool' => $tool, 'arguments' => $normalized]);
+
+        return match ($tool) {
+            'create_task' => $this->createTask($normalized, $user),
+            'complete_task' => $this->completeTask($normalized, $user, $household),
+            'log_feeding' => $this->logFeeding($normalized, $user),
+            'add_medical_note' => $this->addNote($normalized, $user),
+            'list_tasks' => $this->listTasks($normalized, $household),
+            'get_pet_summary' => $this->petSummary($normalized, $user),
+        };
+    }
+
+    public function describe(string $tool, array $normalized, User $user): string
+    {
+        $pet = isset($normalized['pet_id']) ? Pet::find($normalized['pet_id']) : null;
+
+        return match ($tool) {
+            'create_task' => sprintf(
+                "Create '%s' for %s at %s%s?",
+                $normalized['title'], $pet?->name,
+                Carbon::parse($normalized['due_at'])->format('M j, g:i A'),
+                isset($normalized['assigned_user_id']) ? ' for '.User::find($normalized['assigned_user_id'])?->name : '',
+            ),
+            'complete_task' => "Mark '".CareTask::find($normalized['task_id'])?->title."' as done?",
+            'log_feeding' => "Log that {$pet?->name} was fed just now?",
+            'add_medical_note' => "Add '{$normalized['title']}' to {$pet?->name}'s records?",
+            default => 'Continue?',
+        };
+    }
+
+    private function validateCreateTask(array $args, User $user, Household $household): array
+    {
+        $pet = $this->resolvePet($household, $args['pet'] ?? null);
+        $assignee = isset($args['assignee']) ? $this->resolveMember($household, $args['assignee']) : null;
+        $data = [
+            'pet_id' => $pet->id, 'assigned_user_id' => $assignee?->id,
+            'type' => $args['type'] ?? null, 'title' => $args['title'] ?? null, 'due_at' => $args['due_at'] ?? null,
+            'auto_remind' => (bool) ($args['auto_remind'] ?? false),
+        ];
+
+        return $this->check($data, StoreTaskRequest::rulesFor($user));
+    }
+
+    private function validateComplete(array $args, Household $household): array
+    {
+        $data = $this->check($args, ['task_id' => ['required', 'integer']]);
+        $exists = CareTask::whereIn('pet_id', $household->pets()->select('id'))->whereKey($data['task_id'])->exists();
+        throw_unless($exists, ValidationException::withMessages(['task_id' => ['No such task in this household.']]));
+
+        return $data;
+    }
+
+    private function validateNote(array $args, Household $household): array
+    {
+        $pet = $this->resolvePet($household, $args['pet'] ?? null);
+        $data = ['title' => $args['title'] ?? null, 'date' => $args['date'] ?? null, 'next_due_date' => $args['next_due_date'] ?? null];
+
+        return ['pet_id' => $pet->id] + $this->check($data, StoreMedicalRecordRequest::rulesFor());
+    }
+
+    private function validateList(array $args, Household $household): array
+    {
+        $out = $this->check($args, ['from' => ['nullable', 'date'], 'to' => ['nullable', 'date'], 'pet' => ['nullable', 'string']]);
+        $out['pet_id'] = ! empty($args['pet']) ? $this->resolvePet($household, $args['pet'])->id : null;
+
+        return $out;
+    }
+
+    private function check(array $data, array $rules): array
+    {
+        return Validator::make($data, $rules)->validate();
+    }
+
+    private function resolvePet(Household $household, ?string $name): Pet
+    {
+        throw_if(blank($name), ValidationException::withMessages(['pet' => ['Which pet do you mean?']]));
+        $pets = $household->pets()->get();
+        $matches = $pets->filter(fn ($p) => strcasecmp($p->name, $name) === 0);
+        if ($matches->isEmpty()) {
+            $matches = $pets->filter(fn ($p) => str_contains(strtolower($p->name), strtolower($name)));
+        }
+        throw_if($matches->isEmpty(), ValidationException::withMessages(['pet' => ["No pet named '{$name}' in this household. Pets: ".$pets->pluck('name')->implode(', ').'.']]));
+        throw_if($matches->count() > 1, ValidationException::withMessages(['pet' => ["'{$name}' could be: ".$matches->pluck('name')->implode(', ').'. Which one?']]));
+
+        return $matches->first();
+    }
+
+    private function resolveMember(Household $household, string $name): User
+    {
+        $members = $household->members()->get();
+        $matches = $members->filter(fn ($m) => str_contains(strtolower($m->name), strtolower($name)));
+        $exact = $matches->filter(fn ($m) => strcasecmp($m->name, $name) === 0);
+        $matches = $exact->count() === 1 ? $exact : $matches;
+        throw_if($matches->isEmpty(), ValidationException::withMessages(['assignee' => ["No member named '{$name}'. Members: ".$members->pluck('name')->implode(', ').'.']]));
+        throw_if($matches->count() > 1, ValidationException::withMessages(['assignee' => ["'{$name}' could be: ".$matches->pluck('name')->implode(', ').'. Which one?']]));
+
+        return $matches->first();
+    }
+
+    private function createTask(array $n, User $user): array
+    {
+        $pet = Pet::findOrFail($n['pet_id']);
+        Gate::forUser($user)->authorize('update', $pet);
+        $task = CareTask::create($n);
+
+        return ['ok' => true, 'task_id' => $task->id, 'title' => $task->title, 'due_at' => $task->due_at->toIso8601String(), 'action' => ['type' => 'task_created', 'label' => 'Task created', 'payload' => ['task_id' => $task->id, 'screen' => 'schedule', 'due_at' => $task->due_at->toIso8601String()]]];
+    }
+
+    private function completeTask(array $n, User $user, Household $household): array
+    {
+        $task = CareTask::with('pet')->findOrFail($n['task_id']);
+        Gate::forUser($user)->authorize('update', $task);
+        $claimed = CareTask::whereKey($task->id)->whereNull('completed_at')->update(['completed_at' => now(), 'completed_by' => $user->id]);
+        if (! $claimed) {
+            return ['ok' => true, 'message' => 'That task was already done.', 'task_id' => $task->id];
+        }
+        $task->refresh();
+        $xp = $this->gamification->awardTaskCompletion($task, $user, $task->pet->household);
+
+        return ['ok' => true, 'task_id' => $task->id, 'title' => $task->title, 'xp_awarded' => $xp->points, 'action' => ['type' => 'task_completed', 'label' => 'Task completed', 'payload' => ['task_id' => $task->id, 'screen' => 'schedule']]];
+    }
+
+    private function logFeeding(array $n, User $user): array
+    {
+        $pet = Pet::findOrFail($n['pet_id']);
+        Gate::forUser($user)->authorize('update', $pet);
+        $result = $this->feeding->log($pet, $user);
+        if ($result['duplicate']) {
+            $d = $result['duplicate'];
+
+            return ['ok' => false, 'already_fed' => true, 'message' => "{$pet->name} was already fed at {$d->fed_at->format('g:i A')} by {$d->user->name}. Nothing was logged."];
+        }
+        $this->gamification->evaluate($pet->household, $user);
+
+        return ['ok' => true, 'message' => "Logged a feeding for {$pet->name}.", 'action' => ['type' => 'feeding_logged', 'label' => 'Feeding logged', 'payload' => ['pet_id' => $pet->id, 'screen' => 'home']]];
+    }
+
+    private function addNote(array $n, User $user): array
+    {
+        $pet = Pet::findOrFail($n['pet_id']);
+        Gate::forUser($user)->authorize('update', $pet);
+        $record = $pet->medicalRecords()->create(['type' => 'note', 'title' => $n['title'], 'date' => $n['date'], 'next_due_date' => $n['next_due_date'] ?? null]);
+
+        return ['ok' => true, 'record_id' => $record->id, 'action' => ['type' => 'record_added', 'label' => 'Note added', 'payload' => ['pet_id' => $pet->id, 'screen' => 'pet']]];
+    }
+
+    private function listTasks(array $n, Household $household): array
+    {
+        $from = Carbon::parse($n['from'] ?? now())->startOfDay();
+        $to = Carbon::parse($n['to'] ?? $n['from'] ?? now())->endOfDay();
+        $tasks = CareTask::with(['pet', 'assignee'])->whereIn('pet_id', $household->pets()->select('id'))
+            ->whereBetween('due_at', [$from, $to])->when($n['pet_id'] ?? null, fn ($q, $id) => $q->where('pet_id', $id))
+            ->orderBy('due_at')->limit(25)->get();
+
+        return ['tasks' => $tasks->map(fn ($t) => [
+            'id' => $t->id, 'pet' => $t->pet->name, 'title' => $t->title, 'due_at' => $t->due_at->toIso8601String(),
+            'done' => (bool) $t->completed_at, 'assignee' => $t->assignee?->name,
+        ])->all()];
+    }
+
+    private function petSummary(array $n, User $user): array
+    {
+        $pet = Pet::findOrFail($n['pet_id']);
+        Gate::forUser($user)->authorize('view', $pet);
+        $last = $pet->lastFeeding();
+
+        return [
+            'name' => $pet->name, 'species' => $pet->species, 'breed' => $pet->breed, 'birthdate' => $pet->birthdate?->toDateString(), 'weight' => $pet->weight,
+            'last_fed' => $last ? ['at' => $last->fed_at->toIso8601String(), 'by' => $last->user?->name] : null,
+            'open_tasks' => $pet->tasks()->whereNull('completed_at')->orderBy('due_at')->limit(5)->get(['id', 'title', 'due_at'])->toArray(),
+            'records' => $pet->medicalRecords()->latest('date')->limit(5)->get(['title', 'date', 'next_due_date'])->toArray(),
+        ];
+    }
+}

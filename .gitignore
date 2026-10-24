@@ -9,3 +9,5 @@ nul
 .idea/
 .vscode/
 *.md
+*.local.json
+petcare-mockup/dist/

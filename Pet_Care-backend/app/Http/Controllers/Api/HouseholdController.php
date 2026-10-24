@@ -1,0 +1,221 @@
+<?php
+
+namespace App\Http\Controllers\Api;
+
+use App\Http\Controllers\Controller;
+use App\Http\Requests\AddMemberRequest;
+use App\Http\Requests\StoreHouseholdRequest;
+use App\Http\Resources\HouseholdResource;
+use App\Http\Resources\UserResource;
+use App\Models\AppNotification;
+use App\Models\Household;
+use App\Models\User;
+use App\Notifications\HouseholdInviteCode;
+use App\Services\OcrService;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Notification;
+use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
+
+class HouseholdController extends Controller
+{
+    public function index(Request $request)
+    {
+        return HouseholdResource::collection($request->user()->households()->withCount(['members', 'pets'])->get())
+            ->additional(['current_household_id' => $request->user()->activeHousehold()?->id]);
+    }
+
+    public function store(StoreHouseholdRequest $request): JsonResponse
+    {
+        $household = Household::create($request->validated());
+        $household->members()->attach($request->user()->id, ['role' => 'owner']);
+        $request->user()->update(['current_household_id' => $household->id]);
+
+        return (new HouseholdResource($household))->response()->setStatusCode(201);
+    }
+
+    public function switch(Request $request, Household $household): HouseholdResource
+    {
+        $this->authorize('view', $household);
+        $request->user()->update(['current_household_id' => $household->id]);
+
+        return new HouseholdResource($household->loadCount(['members', 'pets']));
+    }
+
+    public function members(Request $request)
+    {
+        return UserResource::collection($this->household($request)->members()->get());
+    }
+
+    public function addMember(AddMemberRequest $request): JsonResponse
+    {
+        $household = $this->household($request);
+        abort_unless($household->members()->whereKey($request->user()->id)->wherePivot('role', 'owner')->exists(), 403, 'Only the household owner can add members.');
+
+        $email = $request->validated('email');
+        $member = User::where('email', $email)->first();
+        abort_if($member && $household->hasMember($member), 422, 'That person is already in this household.');
+        $role = $request->validated('role') ?? 'caregiver';
+
+        $invite = $this->storeInvite($household, $request->user(), $role, $email);
+        Notification::route('mail', $email)->notify(
+            new HouseholdInviteCode($invite['code'], $household->name, $request->user()->name, (bool) $member)
+        );
+
+        return response()->json(['invited' => true, 'email' => $email], 201);
+    }
+
+    public function createInvite(Request $request): JsonResponse
+    {
+        $household = $this->household($request);
+        abort_unless($household->members()->whereKey($request->user()->id)->wherePivot('role', 'owner')->exists(), 403, 'Only the household owner can invite members.');
+
+        $data = $request->validate([
+            'role' => ['nullable', 'in:caregiver,helper'],
+        ]);
+        $role = $data['role'] ?? 'caregiver';
+        $invite = $this->storeInvite($household, $request->user(), $role);
+
+        return response()->json([
+            'code' => $invite['code'],
+            'qr_payload' => "PETCARE-INVITE:{$invite['code']}",
+            'role' => $role,
+            'inviter_name' => $request->user()->name,
+            'expires_at' => $invite['expires_at'],
+            'household' => new HouseholdResource($household->loadCount(['members', 'pets'])),
+        ], 201);
+    }
+
+    public function previewInvite(Request $request, OcrService $ocr): JsonResponse
+    {
+        $request->validate([
+            'code' => ['nullable', 'string', 'max:100'],
+            'file' => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp,heic', 'max:10240'],
+        ]);
+
+        $rawCode = (string) $request->input('code', '');
+        if ($rawCode === '' && $request->hasFile('file')) {
+            $scan = $ocr->scan($request->file('file'));
+            $rawCode = $scan['raw_text'] ?? '';
+        }
+
+        $code = $this->extractInviteCode($rawCode);
+        $invite = $code ? Cache::get("hh_invite:{$code}") : null;
+        if (! $invite) {
+            throw ValidationException::withMessages([
+                'code' => ['Invalid or expired invite QR code. Ask the household owner for a fresh invite.'],
+            ]);
+        }
+
+        $household = Household::withCount(['members', 'pets'])->find($invite['household_id']);
+        if (! $household) {
+            throw ValidationException::withMessages(['code' => ['This household no longer exists.']]);
+        }
+
+        return response()->json([
+            'code' => $invite['code'],
+            'role' => $invite['role'],
+            'inviter_name' => $invite['inviter_name'] ?? 'Household Owner',
+            'already_member' => $household->hasMember($request->user()),
+            'household' => new HouseholdResource($household),
+        ]);
+    }
+
+    public function acceptInvite(Request $request): JsonResponse
+    {
+        $request->validate([
+            'code' => ['required', 'string', 'max:100'],
+        ]);
+
+        $code = $this->extractInviteCode((string) $request->input('code'));
+        $invite = $code ? Cache::get("hh_invite:{$code}") : null;
+        if (! $invite) {
+            throw ValidationException::withMessages([
+                'code' => ['Invalid or expired invite code. Ask the household owner for a fresh invite.'],
+            ]);
+        }
+
+        $household = Household::find($invite['household_id']);
+        if (! $household) {
+            throw ValidationException::withMessages(['code' => ['This household no longer exists.']]);
+        }
+
+        $user = $request->user();
+        if (isset($invite['email']) && strcasecmp((string) $invite['email'], (string) $user->email) !== 0) {
+            throw ValidationException::withMessages(['code' => ['This invite was sent to a different email address. Sign in with that account to accept it.']]);
+        }
+
+        $role = $invite['role'] ?? 'caregiver';
+        if (! $household->hasMember($user)) {
+            $household->members()->attach($user->id, ['role' => $role]);
+        }
+        $user->update(['current_household_id' => $household->id]);
+
+        $roleLabel = $role === 'helper' ? 'Pet helper' : 'Caregiver';
+        AppNotification::updateOrCreate(
+            ['user_id' => $user->id, 'key' => "household-joined:{$household->id}:{$user->id}"],
+            [
+                'title' => "Joined {$household->name} ".($household->emoji ?? '🏡'),
+                'body' => "Confirmation: You joined {$household->name} as {$roleLabel}. All pets and schedules are now synced.",
+                'data' => ['kind' => 'household', 'household_id' => $household->id],
+                'read_at' => null,
+            ],
+        );
+
+        if (! empty($invite['inviter_id']) && (int) $invite['inviter_id'] !== (int) $user->id) {
+            AppNotification::updateOrCreate(
+                ['user_id' => $invite['inviter_id'], 'key' => "household-member-joined:{$household->id}:{$user->id}"],
+                [
+                    'title' => "{$user->name} joined {$household->name} ".($household->emoji ?? '🏡'),
+                    'body' => "{$user->name} scanned your QR invite and is now synced as {$roleLabel}.",
+                    'data' => ['kind' => 'household', 'household_id' => $household->id],
+                    'read_at' => null,
+                ],
+            );
+        }
+
+        return response()->json([
+            'message' => "Joined {$household->name}! All pets and care schedules are now synced.",
+            'role' => $role,
+            'household' => new HouseholdResource($household->loadCount(['members', 'pets'])),
+        ]);
+    }
+
+    private function storeInvite(Household $household, User $inviter, string $role, ?string $email = null): array
+    {
+        $alphabet = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
+        $code = 'PC-'.collect(range(1, 6))->map(fn () => $alphabet[random_int(0, strlen($alphabet) - 1)])->implode('');
+        $expiresAt = now()->addHours(24);
+
+        $invite = [
+            'code' => $code,
+            'household_id' => $household->id,
+            'inviter_id' => $inviter->id,
+            'inviter_name' => $inviter->name,
+            'role' => $role,
+            'expires_at' => $expiresAt->toIso8601String(),
+        ];
+        if ($email) {
+            $invite['email'] = $email;
+        }
+        Cache::put("hh_invite:{$code}", $invite, $expiresAt);
+
+        return $invite;
+    }
+
+    private function extractInviteCode(string $input): ?string
+    {
+        $upper = Str::upper(trim($input));
+        if (preg_match('/\bPC[-\s]*([23456789ABCDEFGHJKLMNPQRSTUVWXYZ]{6})\b/', $upper, $m)) {
+            return 'PC-'.$m[1];
+        }
+        $clean = preg_replace('/[^A-Z0-9]/', '', $upper);
+        if (strlen($clean) === 6) {
+            return 'PC-'.$clean;
+        }
+
+        return null;
+    }
+}

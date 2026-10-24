@@ -1,0 +1,168 @@
+<?php
+
+namespace App\Http\Controllers\Api;
+
+use App\Http\Controllers\Controller;
+use App\Http\Requests\LoginRequest;
+use App\Http\Requests\RegisterRequest;
+use App\Http\Requests\UpdateProfileRequest;
+use App\Http\Resources\HouseholdResource;
+use App\Http\Resources\UserResource;
+use App\Models\Household;
+use App\Models\User;
+use App\Services\EmailVerificationService;
+use App\Services\GoogleTokenVerifier;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\ValidationException;
+use Throwable;
+
+class AuthController extends Controller
+{
+    public function register(RegisterRequest $request, EmailVerificationService $verification): JsonResponse
+    {
+        $data = $request->validated();
+        $user = User::create(['name' => $data['name'], 'email' => $data['email'], 'password' => $data['password']]);
+        $user = $this->onboard($user, $data['household_name'] ?? null);
+        try {
+            $verification->send($user);
+        } catch (Throwable $e) {
+            report($e);
+        }
+
+        return $this->session($user->refresh(), 'mobile', 201);
+    }
+
+    public function login(LoginRequest $request): JsonResponse
+    {
+        $user = User::where('email', $request->validated('email'))->first();
+        if (! $user || ! $user->password || ! Hash::check($request->validated('password'), $user->password)) {
+            throw ValidationException::withMessages(['email' => ['These credentials do not match our records.']]);
+        }
+
+        return $this->session($user, $request->validated('device_name') ?? 'mobile');
+    }
+
+    public function google(Request $request, GoogleTokenVerifier $google): JsonResponse
+    {
+        $data = $request->validate(['id_token' => ['required', 'string']]);
+        if (empty(config('petcare.google.client_ids'))) {
+            throw ValidationException::withMessages(['id_token' => ['Google sign-in is not configured on the server.']]);
+        }
+
+        $payload = $google->verify($data['id_token']);
+        if (! $payload || ($payload['email_verified'] ?? false) !== true || empty($payload['email'])) {
+            throw ValidationException::withMessages(['id_token' => ['Google sign-in failed. Please try again.']]);
+        }
+
+        $user = User::where('google_id', $payload['sub'])->first() ?? User::where('email', $payload['email'])->first();
+        if ($user) {
+            $user->forceFill([
+                'google_id' => $payload['sub'],
+                'email_verified_at' => $user->email_verified_at ?? now(),
+            ])->save();
+        } else {
+            $user = User::create([
+                'name' => $payload['name'] ?? strstr($payload['email'], '@', true),
+                'email' => $payload['email'],
+                'password' => null,
+                'google_id' => $payload['sub'],
+            ]);
+            $user = $this->onboard($user);
+            $user->forceFill(['email_verified_at' => now()])->save();
+        }
+
+        return $this->session($user->refresh(), 'google');
+    }
+
+    public function resendVerification(Request $request, EmailVerificationService $verification): JsonResponse
+    {
+        $user = $request->user();
+        if ($user->email_verified_at) {
+            return response()->json(['message' => 'Email already verified.']);
+        }
+
+        $verification->send($user);
+
+        return response()->json(['message' => 'Verification code sent.']);
+    }
+
+    public function verifyEmail(Request $request, EmailVerificationService $verification): JsonResponse
+    {
+        $request->validate(['code' => ['required', 'string', 'size:6']]);
+        $verification->verify($request->user(), $request->input('code'));
+
+        return response()->json($this->payload($request->user()->refresh()));
+    }
+
+    public function me(Request $request): JsonResponse
+    {
+        return response()->json($this->payload($request->user()));
+    }
+
+    public function update(UpdateProfileRequest $request, EmailVerificationService $verification): JsonResponse
+    {
+        $user = $request->user();
+        $data = $request->validated();
+        if (! empty($data['password']) && ! Hash::check($data['current_password'], $user->password)) {
+            throw ValidationException::withMessages(['current_password' => ['The current password you entered is incorrect.']]);
+        }
+        $user->update(collect($data)->only(['name', 'email', 'avatar', 'password'])->filter()->all());
+        if ($user->wasChanged('email')) {
+            $user->forceFill(['email_verified_at' => null])->save();
+            try {
+                $verification->send($user->refresh());
+            } catch (Throwable $e) {
+                report($e);
+            }
+        }
+        if ($request->hasFile('photo')) {
+            $user->avatar_photo && Storage::disk('public')->delete($user->avatar_photo);
+            $user->update(['avatar_photo' => $request->file('photo')->store('avatars', 'public')]);
+        } elseif ($request->boolean('remove_photo') && $user->avatar_photo) {
+            Storage::disk('public')->delete($user->avatar_photo);
+            $user->update(['avatar_photo' => null]);
+        }
+        if ($request->hasFile('cover')) {
+            $user->cover_photo && Storage::disk('public')->delete($user->cover_photo);
+            $user->update(['cover_photo' => $request->file('cover')->store('covers', 'public')]);
+        } elseif ($request->boolean('remove_cover') && $user->cover_photo) {
+            Storage::disk('public')->delete($user->cover_photo);
+            $user->update(['cover_photo' => null]);
+        }
+
+        return response()->json($this->payload($user->refresh()));
+    }
+
+    public function logout(Request $request): JsonResponse
+    {
+        $request->user()->currentAccessToken()->delete();
+
+        return response()->json(['message' => 'Logged out.']);
+    }
+
+    private function onboard(User $user, ?string $householdName = null): User
+    {
+        $household = Household::create(['name' => $householdName ?: $user->name."'s Home"]);
+        $household->members()->attach($user->id, ['role' => 'owner']);
+        $user->update(['current_household_id' => $household->id]);
+        $user->notificationPreference()->create();
+
+        return $user->refresh();
+    }
+
+    private function session(User $user, string $device, int $status = 200): JsonResponse
+    {
+        return response()->json($this->payload($user) + ['token' => $user->createToken($device)->plainTextToken], $status);
+    }
+
+    private function payload(User $user): array
+    {
+        return [
+            'user' => new UserResource($user),
+            'household' => ($h = $user->activeHousehold()) ? new HouseholdResource($h) : null,
+        ];
+    }
+}

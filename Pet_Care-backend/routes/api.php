@@ -1,0 +1,80 @@
+<?php
+
+use App\Http\Controllers\Api\AssistantController;
+use App\Http\Controllers\Api\AuthController;
+use App\Http\Controllers\Api\CareController;
+use App\Http\Controllers\Api\DashboardController;
+use App\Http\Controllers\Api\FeedingController;
+use App\Http\Controllers\Api\HouseholdController;
+use App\Http\Controllers\Api\MedicalRecordController;
+use App\Http\Controllers\Api\NotificationController;
+use App\Http\Controllers\Api\NotificationPreferenceController;
+use App\Http\Controllers\Api\PetController;
+use App\Http\Controllers\Api\RewardsController;
+use App\Http\Controllers\Api\TaskController;
+use App\Http\Middleware\SyncUserTimezone;
+use Illuminate\Support\Facades\Route;
+
+Route::get('/health', function () {
+    return response()->json([
+        'status' => 'ok',
+        'service' => config('app.name'),
+        'timestamp' => now()->toIso8601String(),
+    ]);
+})->name('api.health');
+
+Route::post('/auth/register', [AuthController::class, 'register'])->middleware('throttle:10,1');
+Route::post('/auth/login', [AuthController::class, 'login'])->middleware('throttle:10,1');
+Route::post('/auth/google', [AuthController::class, 'google'])->middleware('throttle:10,1');
+
+Route::get('/records/{record}/file', [MedicalRecordController::class, 'file'])
+    ->middleware('signed')->name('records.file');
+
+Route::middleware(['auth:sanctum', SyncUserTimezone::class])->group(function () {
+    Route::get('/auth/me', [AuthController::class, 'me']);
+    Route::post('/auth/email/resend', [AuthController::class, 'resendVerification'])->middleware('throttle:6,1');
+    Route::post('/auth/email/verify', [AuthController::class, 'verifyEmail'])->middleware('throttle:10,1');
+    Route::put('/auth/me', [AuthController::class, 'update']);
+    Route::post('/auth/logout', [AuthController::class, 'logout']);
+
+    Route::get('/households', [HouseholdController::class, 'index']);
+    Route::post('/households', [HouseholdController::class, 'store']);
+    Route::post('/households/{household}/switch', [HouseholdController::class, 'switch']);
+    Route::post('/households/invite', [HouseholdController::class, 'createInvite']);
+    Route::post('/households/invite/preview', [HouseholdController::class, 'previewInvite']);
+    Route::post('/households/invite/accept', [HouseholdController::class, 'acceptInvite']);
+    Route::get('/members', [HouseholdController::class, 'members']);
+    Route::post('/members', [HouseholdController::class, 'addMember']);
+
+    Route::apiResource('pets', PetController::class);
+    Route::get('/pets/{pet}/feedings', [FeedingController::class, 'index']);
+    Route::post('/pets/{pet}/feedings', [FeedingController::class, 'store']);
+    Route::get('/pets/{pet}/records', [MedicalRecordController::class, 'index']);
+    Route::post('/pets/{pet}/records', [MedicalRecordController::class, 'store']);
+    Route::post('/pets/{pet}/records/ocr', [MedicalRecordController::class, 'ocr'])->middleware('throttle:30,1');
+
+    Route::post('/tasks/check', [TaskController::class, 'check']);
+    Route::apiResource('tasks', TaskController::class);
+    Route::post('/tasks/{task}/complete', [TaskController::class, 'complete']);
+
+    Route::get('/records/{record}', [MedicalRecordController::class, 'show']);
+    Route::match(['put', 'patch', 'post'], '/records/{record}', [MedicalRecordController::class, 'update']);
+    Route::delete('/records/{record}', [MedicalRecordController::class, 'destroy']);
+
+    Route::get('/care/upcoming', [CareController::class, 'upcoming']);
+    Route::get('/care/recent', [CareController::class, 'recent']);
+
+    Route::get('/dashboard', DashboardController::class);
+    Route::get('/rewards', RewardsController::class);
+
+    Route::get('/assistant/conversations', [AssistantController::class, 'index']);
+    Route::get('/assistant/conversations/{conversation}', [AssistantController::class, 'show']);
+    Route::post('/assistant/messages', [AssistantController::class, 'store'])->middleware('throttle:assistant');
+
+    Route::get('/notification-preferences', [NotificationPreferenceController::class, 'show']);
+    Route::put('/notification-preferences', [NotificationPreferenceController::class, 'update']);
+    Route::post('/device-tokens', [NotificationPreferenceController::class, 'storeDeviceToken']);
+    Route::get('/notifications', [NotificationController::class, 'index']);
+    Route::post('/notifications/read-all', [NotificationController::class, 'readAll']);
+    Route::post('/notifications/{notification}/read', [NotificationController::class, 'read']);
+});

@@ -1,0 +1,174 @@
+<?php
+
+use App\Models\Household;
+use App\Models\User;
+use App\Notifications\HouseholdInviteCode;
+use App\Notifications\VerifyEmailCode;
+use App\Services\GoogleTokenVerifier;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Notification;
+use Laravel\Sanctum\Sanctum;
+
+function authMember(string $role = 'owner'): array
+{
+    $user = User::factory()->create();
+    $household = Household::factory()->create();
+    $household->members()->attach($user->id, ['role' => $role]);
+    $user->update(['current_household_id' => $household->id]);
+
+    return [$user->refresh(), $household];
+}
+
+function lastInviteCode(): ?string
+{
+    $code = null;
+    Notification::assertSentOnDemand(
+        HouseholdInviteCode::class,
+        function ($notification) use (&$code) {
+            $code = $notification->code;
+
+            return true;
+        }
+    );
+
+    return $code;
+}
+
+it('registers unverified and emails a 6-digit code', function () {
+    Notification::fake();
+
+    $this->postJson('/api/auth/register', [
+        'name' => 'Coca', 'email' => 'coca@example.com', 'password' => 'secret-pass',
+    ])->assertCreated()->assertJsonPath('user.email_verified', false);
+
+    $user = User::where('email', 'coca@example.com')->first();
+    expect($user->email_verified_at)->toBeNull();
+    Notification::assertSentTo($user, VerifyEmailCode::class);
+});
+
+it('verifies the email with the correct code and rejects wrong ones', function () {
+    [$user] = authMember();
+    Sanctum::actingAs($user);
+
+    Cache::put("email_verify:{$user->id}", Hash::make('123456'));
+
+    $this->postJson('/api/auth/email/verify', ['code' => '999999'])
+        ->assertUnprocessable()->assertJsonValidationErrors('code');
+
+    $this->postJson('/api/auth/email/verify', ['code' => '123456'])
+        ->assertOk()->assertJsonPath('user.email_verified', true);
+    expect($user->refresh()->email_verified_at)->not->toBeNull();
+});
+
+it('throttles resends with a cooldown', function () {
+    Notification::fake();
+    $user = User::factory()->unverified()->create();
+    $household = Household::factory()->create();
+    $household->members()->attach($user->id, ['role' => 'owner']);
+    $user->update(['current_household_id' => $household->id]);
+    Sanctum::actingAs($user->refresh());
+
+    $this->postJson('/api/auth/email/resend')->assertOk();
+    $this->postJson('/api/auth/email/resend')->assertUnprocessable();
+
+    Notification::assertSentToTimes($user, VerifyEmailCode::class, 1);
+});
+
+it('signs in with Google and creates a verified account', function () {
+    config(['petcare.google.client_ids' => ['web-client-id']]);
+    $this->mock(GoogleTokenVerifier::class)->shouldReceive('verify')->with('good-token')->andReturn([
+        'sub' => 'google-123', 'email' => 'new@gmail.com', 'email_verified' => true, 'name' => 'Google User',
+    ]);
+
+    $this->postJson('/api/auth/google', ['id_token' => 'good-token'])
+        ->assertOk()
+        ->assertJsonPath('user.email', 'new@gmail.com')
+        ->assertJsonPath('user.email_verified', true)
+        ->assertJsonStructure(['token', 'household' => ['id']]);
+
+    expect(User::where('google_id', 'google-123')->exists())->toBeTrue();
+});
+
+it('links Google to an existing account with the same email', function () {
+    config(['petcare.google.client_ids' => ['web-client-id']]);
+    [$user] = authMember();
+    $this->mock(GoogleTokenVerifier::class)->shouldReceive('verify')->andReturn([
+        'sub' => 'google-456', 'email' => $user->email, 'email_verified' => true, 'name' => 'Same User',
+    ]);
+
+    $this->postJson('/api/auth/google', ['id_token' => 'any'])
+        ->assertOk()->assertJsonPath('user.id', $user->id);
+
+    $user->refresh();
+    expect($user->google_id)->toBe('google-456');
+    expect($user->email_verified_at)->not->toBeNull();
+});
+
+it('rejects Google sign-in when the token is invalid or unconfigured', function () {
+    config(['petcare.google.client_ids' => []]);
+    $this->postJson('/api/auth/google', ['id_token' => 'x'])
+        ->assertUnprocessable()->assertJsonValidationErrors('id_token');
+
+    config(['petcare.google.client_ids' => ['web-client-id']]);
+    $this->mock(GoogleTokenVerifier::class)->shouldReceive('verify')->andReturn(null);
+    $this->postJson('/api/auth/google', ['id_token' => 'x'])
+        ->assertUnprocessable()->assertJsonValidationErrors('id_token');
+});
+
+it('emails an invite code instead of instantly adding a member', function () {
+    Notification::fake();
+    [$owner, $household] = authMember();
+    $invitee = User::factory()->create();
+    Sanctum::actingAs($owner);
+
+    $this->postJson('/api/members', ['email' => $invitee->email])
+        ->assertCreated()->assertJson(['invited' => true, 'email' => $invitee->email]);
+
+    expect($household->hasMember($invitee))->toBeFalse();
+    Notification::assertSentOnDemand(HouseholdInviteCode::class);
+});
+
+it('lets the invited email accept and land on the shared household', function () {
+    Notification::fake();
+    [$owner, $household] = authMember();
+    [$invitee, $ownHousehold] = authMember('caregiver');
+    Sanctum::actingAs($owner);
+
+    $this->postJson('/api/members', ['email' => $invitee->email])->assertCreated();
+    $code = lastInviteCode();
+    expect($code)->toStartWith('PC-');
+
+    Sanctum::actingAs($invitee);
+    $this->postJson('/api/households/invite/accept', ['code' => $code])
+        ->assertOk()->assertJsonPath('household.id', $household->id);
+
+    expect($household->hasMember($invitee))->toBeTrue();
+    expect($invitee->refresh()->current_household_id)->toBe($household->id);
+});
+
+it('rejects an email invite accepted by a different account', function () {
+    Notification::fake();
+    [$owner] = authMember();
+    [$other] = authMember();
+    Sanctum::actingAs($owner);
+    $this->postJson('/api/members', ['email' => 'target@example.com'])->assertCreated();
+    $code = lastInviteCode();
+
+    Sanctum::actingAs($other);
+    $this->postJson('/api/households/invite/accept', ['code' => $code])
+        ->assertUnprocessable()->assertJsonValidationErrors('code');
+});
+
+it('still allows QR invites without an email to be accepted by anyone', function () {
+    [$owner, $household] = authMember();
+    [$joiner] = authMember();
+    Sanctum::actingAs($owner);
+
+    $code = $this->postJson('/api/households/invite', ['role' => 'helper'])
+        ->assertCreated()->json('code');
+
+    Sanctum::actingAs($joiner);
+    $this->postJson('/api/households/invite/accept', ['code' => $code])
+        ->assertOk()->assertJsonPath('household.id', $household->id);
+});

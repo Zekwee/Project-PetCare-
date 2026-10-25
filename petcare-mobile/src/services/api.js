@@ -86,6 +86,7 @@ export const authApi = {
   resendVerification: () => unwrap(api.post('/auth/email/resend')),
   forgotPassword: (email) => unwrap(api.post('/auth/password/forgot', { email })),
   resetPassword: (body) => unwrap(api.post('/auth/password/reset', body)),
+  deleteAccount: (body) => unwrap(api.delete('/auth/me', { data: body })),
   me: () => unwrap(api.get('/auth/me')),
   update: (form) => {
     if (form instanceof FormData) {

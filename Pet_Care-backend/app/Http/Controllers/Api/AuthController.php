@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\DeleteAccountRequest;
 use App\Http\Requests\ForgotPasswordRequest;
 use App\Http\Requests\LoginRequest;
 use App\Http\Requests\RegisterRequest;
@@ -17,6 +18,7 @@ use App\Services\GoogleTokenVerifier;
 use App\Services\PasswordResetService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
@@ -178,6 +180,42 @@ class AuthController extends Controller
         $request->user()->currentAccessToken()->delete();
 
         return response()->json(['message' => 'Logged out.']);
+    }
+
+    public function destroy(DeleteAccountRequest $request): JsonResponse
+    {
+        $user = $request->user();
+        if ($user->password && ! Hash::check($request->validated('password'), $user->password)) {
+            throw ValidationException::withMessages(['password' => ['The password you entered is incorrect.']]);
+        }
+
+        DB::transaction(function () use ($user) {
+            foreach ($user->households()->get() as $household) {
+                if ($household->members()->count() <= 1) {
+                    $household->delete();
+                    continue;
+                }
+                $wasOnlyOwner = $household->members()->whereKey($user->id)->wherePivot('role', 'owner')->exists()
+                    && $household->members()->wherePivot('role', 'owner')->count() === 1;
+                if ($wasOnlyOwner) {
+                    $next = $household->members()->whereKeyNot($user->id)->orderByPivot('created_at')->first();
+                    if ($next) {
+                        $household->members()->updateExistingPivot($next->id, ['role' => 'owner']);
+                    }
+                }
+            }
+
+            if ($user->avatar_photo) {
+                Storage::disk('public')->delete($user->avatar_photo);
+            }
+            if ($user->cover_photo) {
+                Storage::disk('public')->delete($user->cover_photo);
+            }
+            $user->tokens()->delete();
+            $user->delete();
+        });
+
+        return response()->json(['message' => 'Account deleted.']);
     }
 
     private function onboard(User $user, ?string $householdName = null): User

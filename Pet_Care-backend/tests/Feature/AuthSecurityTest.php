@@ -2,6 +2,7 @@
 
 use App\Jobs\SendPushNotification;
 use App\Models\Household;
+use App\Models\Pet;
 use App\Models\User;
 use App\Notifications\HouseholdInviteCode;
 use App\Notifications\PasswordResetCode;
@@ -310,4 +311,45 @@ it('resets the password with the emailed code and revokes old tokens', function 
 
     $this->withToken($oldToken)->getJson('/api/auth/me')->assertUnauthorized();
     $this->postJson('/api/auth/login', ['email' => $user->email, 'password' => 'new-password-123'])->assertOk();
+});
+
+it('deletes a sole-owner account along with its household and pets', function () {
+    [$user, $household] = authMember();
+    $pet = Pet::factory()->create(['household_id' => $household->id]);
+    Sanctum::actingAs($user);
+
+    $this->deleteJson('/api/auth/me', ['password' => 'wrong-password'])
+        ->assertUnprocessable()->assertJsonValidationErrors('password');
+    expect(User::find($user->id))->not->toBeNull();
+
+    $this->deleteJson('/api/auth/me', ['password' => 'password'])->assertOk();
+    expect(User::find($user->id))->toBeNull()
+        ->and(Household::find($household->id))->toBeNull()
+        ->and(Pet::find($pet->id))->toBeNull()
+        ->and($user->tokens()->count())->toBe(0);
+});
+
+it('keeps a shared household and promotes another member on account deletion', function () {
+    [$user, $household] = authMember();
+    [$member] = authMember('caregiver');
+    $household->members()->attach($member->id, ['role' => 'caregiver']);
+    Sanctum::actingAs($user);
+
+    $this->deleteJson('/api/auth/me', ['password' => 'password'])->assertOk();
+
+    $household->refresh();
+    expect($household->hasMember($member))->toBeTrue()
+        ->and($household->members()->whereKey($member->id)->first()->pivot->role)->toBe('owner')
+        ->and($household->hasMember($user))->toBeFalse();
+});
+
+it('lets a Google-only account delete with a DELETE confirmation', function () {
+    $user = User::factory()->create(['password' => null, 'google_id' => 'google-xyz']);
+    Sanctum::actingAs($user);
+
+    $this->deleteJson('/api/auth/me', ['confirmation' => 'nope'])
+        ->assertUnprocessable()->assertJsonValidationErrors('confirmation');
+    $this->deleteJson('/api/auth/me', ['confirmation' => 'DELETE'])->assertOk();
+
+    expect(User::find($user->id))->toBeNull();
 });

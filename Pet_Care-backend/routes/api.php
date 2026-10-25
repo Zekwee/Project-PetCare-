@@ -37,6 +37,7 @@ Route::middleware(['auth:sanctum', SyncUserTimezone::class])->group(function () 
     Route::post('/auth/email/resend', [AuthController::class, 'resendVerification'])->middleware('throttle:6,1');
     Route::post('/auth/email/verify', [AuthController::class, 'verifyEmail'])->middleware('throttle:10,1');
     Route::put('/auth/me', [AuthController::class, 'update']);
+    Route::delete('/auth/me', [AuthController::class, 'destroy']);
     Route::post('/auth/logout', [AuthController::class, 'logout']);
 
     Route::get('/households', [HouseholdController::class, 'index']);

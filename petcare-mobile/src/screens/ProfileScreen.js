@@ -4,6 +4,7 @@ import { ActivityIndicator, Image, Linking, Pressable, RefreshControl, ScrollVie
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import AddMemberSheet from '../components/AddMemberSheet';
+import DeleteAccountSheet from '../components/DeleteAccountSheet';
 import EditProfileSheet from '../components/EditProfileSheet';
 import HouseholdSheet from '../components/HouseholdSheet';
 import { Card, ErrorState, PressableScale, PrimaryButton, ScreenHeader, SectionTitle, Skeleton, T, Toggle } from '../components/ui';
@@ -16,6 +17,8 @@ import { pushPermissionStatus, registerForPush } from '../services/push';
 import { colors } from '../theme';
 
 const ROLE = { owner: 'Owner', caregiver: 'Caregiver', helper: 'Pet helper' };
+const PRIVACY_URL = 'https://gist.github.com/Zekwee/b7dd77f3144b011c8ef85539ea2a15be';
+const TERMS_URL = 'https://gist.github.com/Zekwee/f9c116dc8f886104e05246403c4e0a1f';
 const TOGGLES = [
   ['feeding', 'Feeding reminders'],
   ['medication', 'Medication reminders'],
@@ -31,6 +34,7 @@ export default function ProfileScreen({ navigation }) {
   const [houseOpen, setHouseOpen] = useState(false);
   const [addOpen, setAddOpen] = useState(false);
   const [editOpen, setEditOpen] = useState(false);
+  const [deleteOpen, setDeleteOpen] = useState(false);
   const [coverBusy, setCoverBusy] = useState(false);
   const [push, setPush] = useState('unknown');
 
@@ -171,11 +175,25 @@ export default function ProfileScreen({ navigation }) {
           </View>
 
           <PrimaryButton title="Log out" color="#9A9189" onPress={logout} />
+          <PrimaryButton title="Delete account" small color="transparent" textColor={colors.red} onPress={() => setDeleteOpen(true)} />
+          <View style={{ flexDirection: 'row', justifyContent: 'center', gap: 20 }}>
+            <Pressable accessibilityRole="link" onPress={() => Linking.openURL(PRIVACY_URL)} style={{ minHeight: 32, justifyContent: 'center' }}>
+              <T w="bold" size={12} color={colors.mute}>
+                Privacy Policy
+              </T>
+            </Pressable>
+            <Pressable accessibilityRole="link" onPress={() => Linking.openURL(TERMS_URL)} style={{ minHeight: 32, justifyContent: 'center' }}>
+              <T w="bold" size={12} color={colors.mute}>
+                Terms of Service
+              </T>
+            </Pressable>
+          </View>
         </View>
       </ScrollView>
       <HouseholdSheet visible={houseOpen} onClose={() => setHouseOpen(false)} />
       <AddMemberSheet visible={addOpen} onClose={() => setAddOpen(false)} />
       <EditProfileSheet visible={editOpen} onClose={() => setEditOpen(false)} />
+      <DeleteAccountSheet visible={deleteOpen} onClose={() => setDeleteOpen(false)} />
     </SafeAreaView>
   );
 }

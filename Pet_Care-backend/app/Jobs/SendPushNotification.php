@@ -40,7 +40,7 @@ class SendPushNotification implements ShouldQueue
 
         $messages = $user->deviceTokens()->pluck('token')->map(fn ($token) => [
             'to' => $token, 'title' => $this->title, 'body' => $this->body, 'data' => $this->data,
-            'sound' => 'done.wav', 'channelId' => 'reminders', 'priority' => 'high',
+            'sound' => 'hxh_gi_notification.mp3', 'channelId' => 'reminders-v2', 'priority' => 'high',
         ])->values()->all();
 
         if (! $messages) {

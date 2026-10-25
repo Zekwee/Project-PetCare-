@@ -10,7 +10,8 @@ export const isExpoGoAndroid = Platform.OS === 'android' && Constants.appOwnersh
 
 const Notifications = Platform.OS === 'web' || isExpoGoAndroid ? null : require('expo-notifications');
 
-export const REMINDERS_CHANNEL = 'reminders';
+export const REMINDERS_CHANNEL = 'reminders-v2';
+export const REMINDER_SOUND = 'hxh_gi_notification.mp3';
 
 if (Notifications) {
   Notifications.setNotificationHandler({
@@ -25,10 +26,11 @@ if (Notifications) {
     // Channel sound/importance are immutable once created, so replace the
     // legacy silent 'default' channel rather than editing it in place.
     Notifications.deleteNotificationChannelAsync('default').catch(() => {});
+    Notifications.deleteNotificationChannelAsync('reminders').catch(() => {});
     Notifications.setNotificationChannelAsync(REMINDERS_CHANNEL, {
       name: 'PetCare+ reminders',
       importance: Notifications.AndroidImportance.HIGH,
-      sound: 'done.wav',
+      sound: REMINDER_SOUND,
     }).catch(() => {});
   }
 }
@@ -46,7 +48,7 @@ export const sendTestNotification = async () => {
       content: {
         title: 'PetCare+ reminder',
         body: 'Test notification — your reminder sound is working.',
-        sound: 'done.wav',
+        sound: REMINDER_SOUND,
         ...(Platform.OS === 'android' ? { channelId: REMINDERS_CHANNEL } : {}),
       },
       trigger: { type: Notifications.SchedulableTriggerInputTypes.TIME_INTERVAL, seconds: 3 },
@@ -65,7 +67,7 @@ export const registerForPush = async ({ ask = true, onError } = {}) => {
       await Notifications.setNotificationChannelAsync(REMINDERS_CHANNEL, {
         name: 'PetCare+ reminders',
         importance: Notifications.AndroidImportance.HIGH,
-        sound: 'done.wav',
+        sound: REMINDER_SOUND,
       });
     }
     let { status } = await Notifications.getPermissionsAsync();

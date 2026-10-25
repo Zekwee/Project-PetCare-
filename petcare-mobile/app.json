@@ -37,6 +37,7 @@
         "expo-notifications",
         {
           "sounds": [
+            "./assets/sounds/hxh_gi_notification.mp3",
             "./assets/sounds/done.wav"
           ]
         }

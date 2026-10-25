@@ -54,12 +54,19 @@ export const useCompleteTask = () => {
   const refresh = useRefreshAll();
   return useMutation({
     mutationFn: (id) => taskApi.complete(id),
-    onMutate: async (id) => {
-      await qc.cancelQueries({ queryKey: ['tasks'] });
+    onMutate: (id) => {
+      const nowIso = new Date().toISOString();
+      qc.cancelQueries({ queryKey: ['tasks'] });
       const snapshots = qc.getQueriesData({ queryKey: ['tasks'] });
-      qc.setQueriesData({ queryKey: ['tasks'] }, (old) =>
-        old?.data?.map?.((t) => (t.id === id ? { ...t, completed_at: new Date().toISOString() } : t)) ?? old,
-      );
+      qc.setQueriesData({ queryKey: ['tasks'] }, (old) => {
+        if (Array.isArray(old)) {
+          return old.map((t) => (t.id === id ? { ...t, completed_at: nowIso } : t));
+        }
+        if (Array.isArray(old?.data)) {
+          return { ...old, data: old.data.map((t) => (t.id === id ? { ...t, completed_at: nowIso } : t)) };
+        }
+        return old;
+      });
       return { snapshots };
     },
     onError: (_e, _id, ctx) => ctx?.snapshots?.forEach(([key, data]) => qc.setQueryData(key, data)),

@@ -51,8 +51,15 @@ function PetForm({ onClose, pet, onDeleted }) {
       if (form.birthdate.trim()) body.append('birthdate', form.birthdate.trim());
       if (form.weight.trim()) body.append('weight', form.weight.trim());
       if (photo) body.append('photo', await filePart(photo, 'pet.jpg'));
-      await (editing ? petApi.update(pet.id, body) : petApi.create(body));
-      await refreshData(qc);
+      const res = await (editing ? petApi.update(pet.id, body) : petApi.create(body));
+      const savedPet = res?.data ?? res;
+      if (savedPet?.id) {
+        qc.setQueryData(['pets'], (old) => {
+          if (!Array.isArray(old)) return old;
+          return editing ? old.map((p) => (p.id === savedPet.id ? savedPet : p)) : [...old, savedPet];
+        });
+      }
+      refreshData(qc);
       onClose();
     } catch (e) {
       setErrors(fieldErrors(e));
@@ -73,7 +80,8 @@ function PetForm({ onClose, pet, onDeleted }) {
     if (!ok) return;
     try {
       await petApi.remove(pet.id);
-      await refreshData(qc);
+      qc.setQueryData(['pets'], (old) => (Array.isArray(old) ? old.filter((p) => p.id !== pet.id) : old));
+      refreshData(qc);
       onClose();
       onDeleted?.();
     } catch (e) {
@@ -85,7 +93,7 @@ function PetForm({ onClose, pet, onDeleted }) {
   const preview = photo?.uri ?? pet?.photo_url;
 
   return (
-    <BottomSheet visible onClose={onClose} title={editing ? `Edit ${pet.name}` : 'Add a pet'}>
+    <>
       <Pressable accessibilityRole="button" accessibilityLabel="Choose pet photo" onPress={choosePhoto} style={{ alignSelf: 'center', marginBottom: 16 }}>
         <View style={{ width: 96, height: 96, borderRadius: 48, backgroundColor: '#FDE7C8', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>
           {preview ? <Image source={{ uri: preview }} style={{ width: 96, height: 96 }} /> : <T size={44}>{speciesEmoji[form.species]}</T>}
@@ -120,10 +128,14 @@ function PetForm({ onClose, pet, onDeleted }) {
       ) : null}
       <PrimaryButton title={editing ? 'Save changes' : 'Save pet'} loading={busy} disabled={!form.name.trim()} onPress={save} />
       {editing ? <PrimaryButton title="Remove pet" color={colors.red} small style={{ marginTop: 12 }} onPress={remove} /> : null}
-    </BottomSheet>
+    </>
   );
 }
 
-export default function AddPetSheet({ visible, ...props }) {
-  return visible ? <PetForm {...props} /> : null;
+export default function AddPetSheet({ visible, onClose, pet, onDeleted }) {
+  return (
+    <BottomSheet visible={visible} onClose={onClose} title={pet ? `Edit ${pet.name}` : 'Add a pet'}>
+      <PetForm onClose={onClose} pet={pet} onDeleted={onDeleted} />
+    </BottomSheet>
+  );
 }

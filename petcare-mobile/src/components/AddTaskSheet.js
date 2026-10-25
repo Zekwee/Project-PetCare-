@@ -113,9 +113,56 @@ const ALL = 'all';
     try {
       const base = { type, title: title.trim(), due_at: due.toISOString(), assigned_user_id: assignee };
       const repeatFields = { repeat, repeat_days: repeat === 'custom' ? repeatDays : undefined };
-      const checks = await Promise.all(
-        editing ? [taskApi.check({ ...base, pet_id: selectedPet, task_id: task.id })] : selectedPets.map((id) => taskApi.check({ ...base, ...repeatFields, pet_id: id })),
-      );
+      const mergeSavedTasks = (createdList) => {
+        const valid = createdList.map((r) => r?.data ?? r).filter((t) => t && t.id);
+        if (!valid.length) return;
+        qc.setQueriesData({ queryKey: ['tasks'] }, (old) => {
+          if (!Array.isArray(old)) return old;
+          if (editing) {
+            return old.map((t) => (t.id === valid[0].id ? valid[0] : t));
+          }
+          const existingIds = new Set(old.map((t) => t.id));
+          const added = valid.filter((t) => !existingIds.has(t.id));
+          return [...old, ...added].sort((a, b) => new Date(a.due_at) - new Date(b.due_at));
+        });
+      };
+
+      if (editing || selectedPets.length === 1) {
+        const targetPetId = editing ? selectedPet : selectedPets[0];
+        const submitOnce = (acknowledge_warnings) =>
+          editing
+            ? taskApi.update(task.id, { ...base, pet_id: targetPetId, acknowledge_warnings })
+            : taskApi.create({ ...base, ...repeatFields, pet_id: targetPetId, acknowledge_warnings });
+
+        let res;
+        try {
+          res = await submitOnce(false);
+        } catch (err) {
+          const data = err?.response?.data;
+          if (err?.response?.status === 409 && data?.code === 'schedule_warning') {
+            const review = splitScheduleWarnings([{ warnings: data.warnings ?? [], count: 1, duplicates: 0 }]);
+            const proceed = await confirmDialog({
+              title: 'Check this schedule',
+              message: review.warnings.join('\n\n') || data.message,
+              confirmText: 'Save anyway',
+              cancelText: 'Change it',
+            });
+            if (!proceed) return;
+            res = await submitOnce(true);
+          } else {
+            throw err;
+          }
+        }
+        mergeSavedTasks([res]);
+        refreshData(qc);
+        onClose();
+        const review = splitScheduleWarnings([{ warnings: res?.warnings ?? [], count: res?.created_count ?? 1, duplicates: res?.skipped_duplicates ?? 0 }]);
+        const notes = [...review.tips, review.duplicates ? `${review.duplicates} already-scheduled ${review.duplicates === 1 ? 'task was' : 'tasks were'} skipped.` : null].filter(Boolean);
+        if (notes.length) notify('Care tips', notes.join('\n\n'));
+        return;
+      }
+
+      const checks = await Promise.all(selectedPets.map((id) => taskApi.check({ ...base, ...repeatFields, pet_id: id })));
       const review = splitScheduleWarnings(checks);
       if (review.savable === 0) {
         setError('That task is already scheduled.');
@@ -131,12 +178,9 @@ const ALL = 'all';
         if (!proceed) return;
       }
       const acknowledge_warnings = review.warnings.length > 0;
-      if (editing) {
-        await taskApi.update(task.id, { ...base, pet_id: selectedPet, acknowledge_warnings });
-      } else {
-        await Promise.all(selectedPets.map((id) => taskApi.create({ ...base, ...repeatFields, pet_id: id, acknowledge_warnings })));
-      }
-      await refreshData(qc);
+      const created = await Promise.all(selectedPets.map((id) => taskApi.create({ ...base, ...repeatFields, pet_id: id, acknowledge_warnings })));
+      mergeSavedTasks(created);
+      refreshData(qc);
       onClose();
       const notes = [...review.tips, review.duplicates ? `${review.duplicates} already-scheduled ${review.duplicates === 1 ? 'task was' : 'tasks were'} skipped.` : null].filter(Boolean);
       if (notes.length) notify('Care tips', notes.join('\n\n'));
@@ -149,7 +193,7 @@ const ALL = 'all';
   };
 
   return (
-    <BottomSheet visible onClose={onClose} title={editing ? 'Edit task' : 'Add task'}>
+    <>
       {pets.data?.length === 0 ? (
         <EmptyState title="Add a pet first" message="Tasks belong to a pet in your household." />
       ) : (
@@ -226,10 +270,14 @@ const ALL = 'all';
           </View>
         </>
       )}
-    </BottomSheet>
+    </>
   );
 }
 
-export default function AddTaskSheet({ visible, ...props }) {
-  return visible ? <TaskForm {...props} /> : null;
+export default function AddTaskSheet({ visible, onClose, ...props }) {
+  return (
+    <BottomSheet visible={visible} onClose={onClose} title={props.task ? 'Edit task' : 'Add task'}>
+      <TaskForm onClose={onClose} {...props} />
+    </BottomSheet>
+  );
 }

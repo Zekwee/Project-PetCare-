@@ -1,5 +1,5 @@
 import { Check, Droplets, FileText, MoreHorizontal, Pill, Scissors, Sparkles, Utensils } from 'lucide-react-native';
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { View } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withSequence, withTiming } from 'react-native-reanimated';
 
@@ -19,28 +19,41 @@ export const taskSubtitle = (task) => {
 };
 
 export default function TaskItem({ task, next, onComplete, onManage, busy }) {
-  const done = !!task.completed_at;
+  const [optimisticDone, setOptimisticDone] = useState(false);
+  const done = !!task.completed_at || optimisticDone;
   const reduced = useReducedMotion();
   const prevDone = useRef(done);
   const dotScale = useSharedValue(1);
   const xpScale = useSharedValue(1);
 
+  const triggerPop = () => {
+    hapticLight();
+    if (!reduced) {
+      dotScale.set(0.5);
+      dotScale.set(withTiming(1, { duration: 180, easing: EASE_OUT }));
+      xpScale.set(
+        withSequence(
+          withTiming(1.15, { duration: 140, easing: EASE_OUT }),
+          withTiming(1, { duration: 160, easing: EASE_OUT }),
+        ),
+      );
+    }
+  };
+
   useEffect(() => {
     if (!prevDone.current && done) {
-      hapticLight();
-      if (!reduced) {
-        dotScale.set(0.5);
-        dotScale.set(withTiming(1, { duration: 180, easing: EASE_OUT }));
-        xpScale.set(
-          withSequence(
-            withTiming(1.15, { duration: 140, easing: EASE_OUT }),
-            withTiming(1, { duration: 160, easing: EASE_OUT }),
-          ),
-        );
-      }
+      triggerPop();
     }
     prevDone.current = done;
-  }, [done, dotScale, reduced, xpScale]);
+  });
+
+  const handleComplete = () => {
+    if (done || busy || (!done && task.can_complete === false)) return;
+    prevDone.current = true;
+    setOptimisticDone(true);
+    triggerPop();
+    onComplete?.(task);
+  };
 
   const dotStyle = useAnimatedStyle(() => ({
     transform: [{ scale: dotScale.get() }],
@@ -73,7 +86,7 @@ export default function TaskItem({ task, next, onComplete, onManage, busy }) {
         accessibilityLabel={`${task.title}, ${done ? 'done' : blocked ? 'not due yet' : 'mark as done'}`}
         accessibilityState={{ checked: done, disabled: done || busy || blocked }}
         disabled={done || busy || blocked}
-        onPress={() => onComplete?.(task)}
+        onPress={handleComplete}
         hitSlop={8}>
         <Animated.View
           style={[
@@ -135,7 +148,7 @@ export default function TaskItem({ task, next, onComplete, onManage, busy }) {
             accessibilityLabel={done ? `${task.title} done` : `Mark ${task.title} as done`}
             accessibilityState={{ busy }}
             disabled={done || busy || blocked}
-            onPress={() => onComplete?.(task)}
+            onPress={handleComplete}
             hitSlop={10}
             style={{ backgroundColor: status[1], borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4, opacity: blocked ? 0.7 : 1 }}>
             <T w="extra" size={12} color={status[2]}>

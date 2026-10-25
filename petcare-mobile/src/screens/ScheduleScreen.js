@@ -61,9 +61,10 @@ export default function ScheduleScreen({ route }) {
     return map;
   }, [tasks.data]);
 
+  const [completingIds, setCompletingIds] = useState([]);
   const dayList = tasksByDate[selectedKey] ?? [];
-  const pending = dayList.filter((t) => !t.completed_at);
-  const done = dayList.filter((t) => t.completed_at);
+  const pending = dayList.filter((t) => !t.completed_at || completingIds.includes(t.id));
+  const done = dayList.filter((t) => t.completed_at && !completingIds.includes(t.id));
 
   const chime = useAudioPlayer(require('../../assets/sounds/mark-done.wav'));
   useEffect(() => {
@@ -71,20 +72,27 @@ export default function ScheduleScreen({ route }) {
   }, []);
 
   const onComplete = (task) => {
+    try {
+      chime.pause();
+      chime.seekTo(0);
+      chime.play();
+    } catch {
+      // sound is best-effort
+    }
+    const estXp = task.xp ?? taskTypes[task.type]?.xp ?? 10;
+    setToast(`+${estXp} XP · nice work!`);
+    clearTimeout(toastTimer.current);
+    toastTimer.current = setTimeout(() => setToast(null), 2500);
+
+    setCompletingIds((ids) => (ids.includes(task.id) ? ids : [...ids, task.id]));
+    setTimeout(() => {
+      setCompletingIds((ids) => ids.filter((id) => id !== task.id));
+    }, 260);
+
     complete.mutate(task.id, {
-      onSuccess: (res) => {
-        try {
-          chime.pause();
-          chime.seekTo(0);
-          chime.play();
-        } catch {
-          // sound is best-effort
-        }
-        if (res.xp_awarded) {
-          setToast(`+${res.xp_awarded} XP · nice work!`);
-          clearTimeout(toastTimer.current);
-          toastTimer.current = setTimeout(() => setToast(null), 2500);
-        }
+      onError: () => {
+        setCompletingIds((ids) => ids.filter((id) => id !== task.id));
+        setToast(null);
       },
     });
   };

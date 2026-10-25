@@ -9,6 +9,7 @@ nul
 .idea/
 .vscode/
 *.md
+!README.md
 *.local.json
 petcare-mockup/dist/
 petcare-mobile/.git-off/

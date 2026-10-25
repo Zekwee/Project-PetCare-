@@ -12,7 +12,7 @@ import { chooseImageSource, pickImage } from '../utils/pickImage';
 import { useDashboard, useMembers, usePrefs, useUpdatePrefs } from '../hooks/useApi';
 import { errorMessage, filePart } from '../services/api';
 import { notify } from '../utils/dialog';
-import { pushPermissionStatus, registerForPush, sendTestNotification } from '../services/push';
+import { pushPermissionStatus, registerForPush } from '../services/push';
 import { colors } from '../theme';
 
 const ROLE = { owner: 'Owner', caregiver: 'Caregiver', helper: 'Pet helper' };
@@ -48,17 +48,6 @@ export default function ProfileScreen({ navigation }) {
   const enablePush = async () => {
     if (push === 'denied') return Linking.openSettings();
     setPush(await registerForPush());
-  };
-
-  const testPush = async () => {
-    let regErr = null;
-    const status = await registerForPush({ onError: (e) => { regErr = e?.message ?? String(e); } });
-    setPush(status);
-    if (status === 'denied') return Linking.openSettings();
-    if (regErr) notify('Push token registration failed', regErr);
-    const r = await sendTestNotification();
-    if (r === 'scheduled') notify('Test notification scheduled', 'It will arrive in about 3 seconds — listen for the chime. You can leave the app open or background it.');
-    else notify('Could not schedule test notification', r);
   };
 
   const refresh = () => Promise.all([members.refetch(), prefs.refetch(), dash.refetch()]);
@@ -160,9 +149,6 @@ export default function ProfileScreen({ navigation }) {
                 </T>
                 <PrimaryButton title={push === 'denied' ? 'Open Settings' : 'Enable notifications'} small onPress={enablePush} style={{ alignSelf: 'flex-start' }} />
               </Card>
-            ) : null}
-            {push !== 'unsupported' ? (
-              <PrimaryButton title="Send test notification" small onPress={testPush} style={{ alignSelf: 'flex-start', marginBottom: 12 }} />
             ) : null}
             {prefs.isError ? <ErrorState message={errorMessage(prefs.error)} onRetry={prefs.refetch} /> : null}
             {prefs.data ? (

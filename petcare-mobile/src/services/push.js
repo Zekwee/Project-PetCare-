@@ -40,25 +40,6 @@ export const pushPermissionStatus = async () => {
   return (await Notifications.getPermissionsAsync()).status;
 };
 
-/** Schedules a local reminder-style notification in ~3s, same sound/channel as real push. */
-export const sendTestNotification = async () => {
-  if (!Notifications) return 'unsupported';
-  try {
-    await Notifications.scheduleNotificationAsync({
-      content: {
-        title: 'PetCare+ reminder',
-        body: 'Test notification — your reminder sound is working.',
-        sound: REMINDER_SOUND,
-        ...(Platform.OS === 'android' ? { channelId: REMINDERS_CHANNEL } : {}),
-      },
-      trigger: { type: Notifications.SchedulableTriggerInputTypes.TIME_INTERVAL, seconds: 3 },
-    });
-    return 'scheduled';
-  } catch {
-    return 'error';
-  }
-};
-
 /** Returns 'granted' | 'denied' | 'unsupported' | 'error'. Never throws. onError gets the real error for debugging. */
 export const registerForPush = async ({ ask = true, onError } = {}) => {
   if (!Notifications || !Device.isDevice) return 'unsupported';

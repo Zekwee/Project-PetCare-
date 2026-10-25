@@ -172,3 +172,32 @@ it('still allows QR invites without an email to be accepted by anyone', function
     $this->postJson('/api/households/invite/accept', ['code' => $code])
         ->assertOk()->assertJsonPath('household.id', $household->id);
 });
+
+it('consumes an email invite on accept but keeps QR invites reusable', function () {
+    Notification::fake();
+    [$owner, $household] = authMember();
+    [$invitee] = authMember('caregiver');
+    [$invitee2] = authMember('caregiver');
+    [$joiner1] = authMember('helper');
+    [$joiner2] = authMember('helper');
+    Sanctum::actingAs($owner);
+
+    $this->postJson('/api/members', ['email' => $invitee->email])->assertCreated();
+    $emailCode = lastInviteCode();
+    $qrCode = $this->postJson('/api/households/invite', ['role' => 'helper'])
+        ->assertCreated()->json('code');
+
+    Sanctum::actingAs($invitee);
+    $this->postJson('/api/households/invite/accept', ['code' => $emailCode])->assertOk();
+    $this->postJson('/api/households/invite/accept', ['code' => $emailCode])
+        ->assertUnprocessable()->assertJsonValidationErrors('code');
+
+    Sanctum::actingAs($invitee2);
+    $this->postJson('/api/households/invite/accept', ['code' => $emailCode])
+        ->assertUnprocessable()->assertJsonValidationErrors('code');
+
+    Sanctum::actingAs($joiner1);
+    $this->postJson('/api/households/invite/accept', ['code' => $qrCode])->assertOk();
+    Sanctum::actingAs($joiner2);
+    $this->postJson('/api/households/invite/accept', ['code' => $qrCode])->assertOk();
+});

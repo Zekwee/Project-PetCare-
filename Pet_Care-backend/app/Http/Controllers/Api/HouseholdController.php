@@ -153,6 +153,10 @@ class HouseholdController extends Controller
         }
         $user->update(['current_household_id' => $household->id]);
 
+        if (isset($invite['email'])) {
+            Cache::forget("hh_invite:{$code}");
+        }
+
         $roleLabel = $role === 'helper' ? 'Pet helper' : 'Caregiver';
         AppNotification::updateOrCreate(
             ['user_id' => $user->id, 'key' => "household-joined:{$household->id}:{$user->id}"],

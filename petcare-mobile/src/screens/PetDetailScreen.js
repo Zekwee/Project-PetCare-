@@ -11,7 +11,7 @@ import HealthInfoSheet from '../components/HealthInfoSheet';
 import { PetPhoto, petBg } from '../components/PetCard';
 import RecordDetailModal from '../components/RecordDetailModal';
 import TaskItem, { taskIcons } from '../components/TaskItem';
-import { Card, EmptyState, ErrorState, IconBox, PrimaryButton, SectionTitle, Skeleton, StatusPill, T } from '../components/ui';
+import { Card, EmptyState, ErrorState, IconBox, PressableScale, PrimaryButton, SectionTitle, Skeleton, StatusPill, T } from '../components/ui';
 import { useAssistant } from '../context/AssistantContext';
 import { useAuth } from '../context/AuthContext';
 import { refreshData, useCompleteTask, usePet, useRecentCare, useRecords, useTasks, useUpcomingCare } from '../hooks/useApi';
@@ -65,7 +65,7 @@ function RecommendationCard({ item, onAction }) {
 }
 
 const Row = ({ icon: Icon, bg, title, sub, right, onPress }) => (
-  <Pressable accessibilityRole={onPress ? 'button' : undefined} disabled={!onPress} onPress={onPress} style={{ padding: 12, flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 56 }}>
+  <PressableScale accessibilityRole={onPress ? 'button' : undefined} disabled={!onPress} onPress={onPress} style={{ padding: 12, flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 56 }}>
     <IconBox bg={bg} size={42}>
       <Icon size={20} color={colors.ink} />
     </IconBox>
@@ -80,7 +80,7 @@ const Row = ({ icon: Icon, bg, title, sub, right, onPress }) => (
       ) : null}
     </View>
     {right}
-  </Pressable>
+  </PressableScale>
 );
 
 export default function PetDetailScreen({ route, navigation }) {
@@ -189,9 +189,9 @@ export default function PetDetailScreen({ route, navigation }) {
     <SafeAreaView style={{ flex: 1, backgroundColor: colors.cream }}>
       <ScrollView contentContainerStyle={{ padding: 20, paddingBottom: 60, gap: 16 }} refreshControl={<RefreshControl refreshing={pet.isRefetching} onRefresh={refetchAll} tintColor={colors.orange} colors={[colors.orange]} />}>
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-          <Pressable accessibilityRole="button" accessibilityLabel="Go back" onPress={() => navigation.goBack()} style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: '#fff', alignItems: 'center', justifyContent: 'center' }}>
+          <PressableScale accessibilityRole="button" accessibilityLabel="Go back" onPress={() => navigation.goBack()} style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: '#fff', alignItems: 'center', justifyContent: 'center' }}>
             <ArrowLeft size={20} color={colors.ink} />
-          </Pressable>
+          </PressableScale>
           <T w="black" size={20}>
             {p.name}
           </T>

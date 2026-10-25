@@ -1,13 +1,13 @@
 import { useNavigationState } from '@react-navigation/native';
 import { PawPrint } from 'lucide-react-native';
 import { useState } from 'react';
-import { Pressable, View } from 'react-native';
+import { View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { colors } from '../theme';
 import AssistantChat from './AssistantChat';
 import BottomSheet from './BottomSheet';
-import { T } from './ui';
+import { PressableScale, T } from './ui';
 
 export default function PawFab() {
   const insets = useSafeAreaInsets();
@@ -20,7 +20,7 @@ export default function PawFab() {
   if (tab === 'Paw AI') return null;
   return (
     <>
-      <Pressable
+      <PressableScale
         accessibilityRole="button"
         accessibilityLabel="Open Paw assistant"
         onPress={() => setOpen(true)}
@@ -41,7 +41,7 @@ export default function PawFab() {
           elevation: 6,
         }}>
         <PawPrint size={24} color="#fff" fill="#fff" />
-      </Pressable>
+      </PressableScale>
       <BottomSheet visible={open} onClose={() => setOpen(false)} title="Paw" scroll={false} height="80%">
         <AssistantChat
           header={

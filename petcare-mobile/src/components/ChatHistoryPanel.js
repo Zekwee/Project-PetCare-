@@ -1,13 +1,13 @@
 import { Plus } from 'lucide-react-native';
 import { useState } from 'react';
-import { ActivityIndicator, FlatList, Pressable, RefreshControl, View } from 'react-native';
+import { ActivityIndicator, FlatList, RefreshControl, View } from 'react-native';
 
 import { useAssistant } from '../context/AssistantContext';
 import { useConversations } from '../hooks/useApi';
 import { errorMessage } from '../services/api';
 import { colors } from '../theme';
 import { formatShortDate, formatTime } from '../utils/format';
-import { Card, EmptyState, ErrorState, PrimaryButton, Skeleton, T } from './ui';
+import { Card, EmptyState, ErrorState, PressableScale, PrimaryButton, Skeleton, T } from './ui';
 
 /** Lists past Paw sessions; opening one switches the chat to that session's own history. */
 export default function ChatHistoryPanel({ onDone }) {
@@ -56,7 +56,7 @@ export default function ChatHistoryPanel({ onDone }) {
       renderItem={({ item: c }) => {
         const current = c.id === activeId;
         return (
-          <Pressable accessibilityRole="button" accessibilityState={{ selected: current, busy: opening === c.id }} disabled={opening !== null} onPress={() => open(c.id)}>
+          <PressableScale accessibilityRole="button" accessibilityState={{ selected: current, busy: opening === c.id }} disabled={opening !== null} onPress={() => open(c.id)}>
             <Card style={{ padding: 14, borderWidth: current ? 2 : 0, borderColor: colors.orange }}>
               <T w="extra" size={15} numberOfLines={2}>
                 {c.preview}
@@ -73,7 +73,7 @@ export default function ChatHistoryPanel({ onDone }) {
                 ) : null}
               </View>
             </Card>
-          </Pressable>
+          </PressableScale>
         );
       }}
       ListEmptyComponent={

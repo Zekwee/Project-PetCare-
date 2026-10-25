@@ -1,11 +1,11 @@
 import { FileText, Utensils } from 'lucide-react-native';
-import { Pressable, View } from 'react-native';
+import { View } from 'react-native';
 
 import { colors, taskTypes } from '../theme';
 import { recentSubtitle, statusInfo } from '../utils/care';
 import { formatShortDate, formatTime } from '../utils/format';
 import { taskIcons } from './TaskItem';
-import { Card, IconBox, StatusPill, T } from './ui';
+import { Card, IconBox, PressableScale, StatusPill, T } from './ui';
 
 const whenText = (iso, group) => (group === 'today' ? formatTime(iso) : `${formatShortDate(iso)}, ${formatTime(iso)}`);
 
@@ -13,7 +13,7 @@ const pillBlock = { alignSelf: 'stretch', alignItems: 'center' };
 
 function RowShell({ icon: Icon = FileText, bg, title, subtitle, right, onPress, label }) {
   return (
-    <Pressable accessibilityRole={onPress ? 'button' : undefined} accessibilityLabel={label} disabled={!onPress} onPress={onPress}>
+    <PressableScale accessibilityRole={onPress ? 'button' : undefined} accessibilityLabel={label} disabled={!onPress} onPress={onPress}>
       <Card style={{ padding: 12, flexDirection: 'row', alignItems: 'center', gap: 12 }}>
         <IconBox bg={bg} size={44}>
           <Icon size={20} color={colors.ink} />
@@ -30,7 +30,7 @@ function RowShell({ icon: Icon = FileText, bg, title, subtitle, right, onPress, 
         </View>
         {right}
       </Card>
-    </Pressable>
+    </PressableScale>
   );
 }
 
@@ -54,7 +54,7 @@ export function UpcomingRow({ item, onPress, onComplete, busy }) {
           </T>
           {overdue ? <StatusPill label="Overdue" ok={false} style={pillBlock} /> : null}
           {onComplete && item.can_complete ? (
-            <Pressable
+            <PressableScale
               accessibilityRole="button"
               accessibilityLabel={`Mark ${item.title} as done`}
               disabled={busy}
@@ -64,7 +64,7 @@ export function UpcomingRow({ item, onPress, onComplete, busy }) {
               <T w="extra" size={13} color={colors.pill.warnFg}>
                 Mark done
               </T>
-            </Pressable>
+            </PressableScale>
           ) : null}
         </View>
       }

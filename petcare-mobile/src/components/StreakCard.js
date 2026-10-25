@@ -4,7 +4,7 @@ import { Pressable, View } from 'react-native';
 
 import { colors } from '../theme';
 import { streakProgress } from '../utils/care';
-import { Card, T } from './ui';
+import { Card, PressableScale, T } from './ui';
 
 const DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 const PERIOD_LABELS = { morning: 'Morning', afternoon: 'Afternoon', evening: 'Evening' };
@@ -89,9 +89,9 @@ export default function StreakCard({ streak, onPress, compact }) {
     </Card>
   );
   return onPress ? (
-    <Pressable accessibilityRole="button" accessibilityLabel={`${days} day care streak. Open rewards`} onPress={onPress}>
+    <PressableScale accessibilityRole="button" accessibilityLabel={`${days} day care streak. Open rewards`} onPress={onPress}>
       {Body}
-    </Pressable>
+    </PressableScale>
   ) : (
     Body
   );

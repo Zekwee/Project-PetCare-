@@ -6,7 +6,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import AddMemberSheet from '../components/AddMemberSheet';
 import EditProfileSheet from '../components/EditProfileSheet';
 import HouseholdSheet from '../components/HouseholdSheet';
-import { Card, ErrorState, PrimaryButton, ScreenHeader, SectionTitle, Skeleton, T, Toggle } from '../components/ui';
+import { Card, ErrorState, PressableScale, PrimaryButton, ScreenHeader, SectionTitle, Skeleton, T, Toggle } from '../components/ui';
 import { useAuth } from '../context/AuthContext';
 import { chooseImageSource, pickImage } from '../utils/pickImage';
 import { useDashboard, useMembers, usePrefs, useUpdatePrefs } from '../hooks/useApi';
@@ -143,13 +143,13 @@ export default function ProfileScreen({ navigation }) {
             ) : null}
           </View>
 
-          <Pressable accessibilityRole="button" accessibilityLabel="Rewards and achievements" onPress={() => navigation.navigate('Rewards')} style={{ minHeight: 56, borderRadius: 24, padding: 16, flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.orangeDark }}>
+          <PressableScale accessibilityRole="button" accessibilityLabel="Rewards and achievements" onPress={() => navigation.navigate('Rewards')} style={{ minHeight: 56, borderRadius: 24, padding: 16, flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.orangeDark }}>
             <Trophy size={22} color="#fff" />
             <T w="extra" size={16} color="#fff" style={{ flex: 1 }}>
               Rewards & Achievements
             </T>
             <ChevronRight size={22} color="#fff" />
-          </Pressable>
+          </PressableScale>
 
           <View>
             <SectionTitle>Notifications</SectionTitle>

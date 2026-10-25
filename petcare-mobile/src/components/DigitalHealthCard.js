@@ -1,11 +1,11 @@
 import { CheckCircle2, FileText, PawPrint, ScanLine, XCircle } from 'lucide-react-native';
-import { Pressable, View } from 'react-native';
+import { View } from 'react-native';
 
 import { colors, shadow, speciesLabel } from '../theme';
 import { formatDate, toDateKey } from '../utils/format';
 import { expandRecordsForHealthCard } from '../utils/ocrFormat';
 import { PetPhoto } from './PetCard';
-import { PrimaryButton, T } from './ui';
+import { PressableScale, PrimaryButton, T } from './ui';
 
 export default function DigitalHealthCard({ pet, ownerName, records = [], onScan, onOpenRecord }) {
   const today = toDateKey(new Date());
@@ -110,7 +110,7 @@ export default function DigitalHealthCard({ pet, ownerName, records = [], onScan
               const StatusIcon = expired ? XCircle : CheckCircle2;
 
               return (
-                <Pressable
+                <PressableScale
                   key={r.cardKey ?? r.id}
                   accessibilityRole="button"
                   accessibilityLabel={`${r.title}, given ${formatDate(r.date)}, ${statusLabel.replace(':', '').toLowerCase()} ${statusDate}`}
@@ -145,7 +145,7 @@ export default function DigitalHealthCard({ pet, ownerName, records = [], onScan
                       {r.file_url ? <FileText size={13} color={colors.orange} style={{ marginLeft: 2 }} /> : null}
                     </View>
                   </View>
-                </Pressable>
+                </PressableScale>
               );
             })
           )}

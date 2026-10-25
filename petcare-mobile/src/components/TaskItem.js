@@ -1,9 +1,11 @@
 import { Check, Droplets, FileText, MoreHorizontal, Pill, Scissors, Sparkles, Utensils } from 'lucide-react-native';
-import { Pressable, View } from 'react-native';
+import { useEffect, useRef } from 'react';
+import { View } from 'react-native';
+import Animated, { useAnimatedStyle, useSharedValue, withSequence, withTiming } from 'react-native-reanimated';
 
-import { colors, taskTypes } from '../theme';
+import { colors, radius, shadow, taskTypes } from '../theme';
 import { formatTime } from '../utils/format';
-import { Card, IconBox, T } from './ui';
+import { EASE_OUT, hapticLight, IconBox, PressableScale, T, useReducedMotion } from './ui';
 
 export const taskIcons = { feeding: Utensils, water: Droplets, medication: Pill, grooming: Scissors, cleaning: Sparkles, records: FileText };
 
@@ -18,6 +20,36 @@ export const taskSubtitle = (task) => {
 
 export default function TaskItem({ task, next, onComplete, onManage, busy }) {
   const done = !!task.completed_at;
+  const reduced = useReducedMotion();
+  const prevDone = useRef(done);
+  const dotScale = useSharedValue(1);
+  const xpScale = useSharedValue(1);
+
+  useEffect(() => {
+    if (!prevDone.current && done) {
+      hapticLight();
+      if (!reduced) {
+        dotScale.set(0.5);
+        dotScale.set(withTiming(1, { duration: 180, easing: EASE_OUT }));
+        xpScale.set(
+          withSequence(
+            withTiming(1.15, { duration: 140, easing: EASE_OUT }),
+            withTiming(1, { duration: 160, easing: EASE_OUT }),
+          ),
+        );
+      }
+    }
+    prevDone.current = done;
+  }, [done, dotScale, reduced, xpScale]);
+
+  const dotStyle = useAnimatedStyle(() => ({
+    transform: [{ scale: dotScale.get() }],
+  }));
+
+  const xpStyle = useAnimatedStyle(() => ({
+    transform: [{ scale: xpScale.get() }],
+  }));
+
   const Icon = taskIcons[task.type] ?? FileText;
   const dot = done ? colors.sageDark : next ? colors.orange : '#D6CEC2';
   const blocked = !done && task.can_complete === false;
@@ -30,29 +62,58 @@ export default function TaskItem({ task, next, onComplete, onManage, busy }) {
         <T w="bold" size={13} color={colors.mute}>
           {formatTime(task.due_at)}
         </T>
-        <View style={{ backgroundColor: '#FDF0B8', borderRadius: 999, paddingHorizontal: 6, paddingVertical: 1 }}>
+        <Animated.View style={[{ backgroundColor: '#FDF0B8', borderRadius: 999, paddingHorizontal: 6, paddingVertical: 1 }, xpStyle]}>
           <T w="extra" size={10} color="#B7791F">
             +{xp} XP
           </T>
-        </View>
+        </Animated.View>
       </View>
-      <Pressable
+      <PressableScale
         accessibilityRole="checkbox"
         accessibilityLabel={`${task.title}, ${done ? 'done' : blocked ? 'not due yet' : 'mark as done'}`}
         accessibilityState={{ checked: done, disabled: done || busy || blocked }}
         disabled={done || busy || blocked}
         onPress={() => onComplete?.(task)}
-        hitSlop={8}
-        style={{ width: 26, height: 26, borderRadius: 13, backgroundColor: dot, alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: colors.cream }}>
-        {done ? <Check size={14} color="#fff" strokeWidth={4} /> : null}
-      </Pressable>
-      <Pressable
+        hitSlop={8}>
+        <Animated.View
+          style={[
+            {
+              width: 26,
+              height: 26,
+              borderRadius: 13,
+              backgroundColor: dot,
+              alignItems: 'center',
+              justifyContent: 'center',
+              borderWidth: 2,
+              borderColor: colors.cream,
+            },
+            dotStyle,
+          ]}>
+          {done ? <Check size={14} color="#fff" strokeWidth={4} /> : null}
+        </Animated.View>
+      </PressableScale>
+      <PressableScale
         accessibilityRole="button"
         accessibilityLabel={`${task.title}${task.pet_name ? ` for ${task.pet_name}` : ''}. Tap for details`}
         disabled={!onManage}
         onPress={() => onManage?.(task)}
         style={{ flex: 1 }}>
-        <Card style={{ padding: 12, flexDirection: 'row', alignItems: 'center', gap: 10, opacity: done ? 0.75 : 1 }}>
+        <Animated.View
+          style={[
+            {
+              backgroundColor: colors.white,
+              borderRadius: radius.card,
+              padding: 12,
+              flexDirection: 'row',
+              alignItems: 'center',
+              gap: 10,
+              opacity: done ? 0.75 : 1,
+              transitionProperty: 'opacity',
+              transitionDuration: '180ms',
+              transitionTimingFunction: 'cubic-bezier(0.23, 1, 0.32, 1)',
+            },
+            shadow,
+          ]}>
           <IconBox bg={taskTypes[task.type]?.bg ?? colors.yellow} size={40}>
             <Icon size={20} color={colors.ink} />
           </IconBox>
@@ -65,11 +126,11 @@ export default function TaskItem({ task, next, onComplete, onManage, busy }) {
             </T>
           </View>
           {onManage ? (
-            <Pressable accessibilityRole="button" accessibilityLabel={`Details for ${task.title}`} disabled={busy} onPress={() => onManage(task)} hitSlop={8} style={{ width: 28, height: 28, borderRadius: 14, alignItems: 'center', justifyContent: 'center' }}>
+            <PressableScale accessibilityRole="button" accessibilityLabel={`Details for ${task.title}`} disabled={busy} onPress={() => onManage(task)} hitSlop={8} style={{ width: 28, height: 28, borderRadius: 14, alignItems: 'center', justifyContent: 'center' }}>
               <MoreHorizontal size={18} color={colors.mute} />
-            </Pressable>
+            </PressableScale>
           ) : null}
-          <Pressable
+          <PressableScale
             accessibilityRole="button"
             accessibilityLabel={done ? `${task.title} done` : `Mark ${task.title} as done`}
             accessibilityState={{ busy }}
@@ -80,9 +141,9 @@ export default function TaskItem({ task, next, onComplete, onManage, busy }) {
             <T w="extra" size={12} color={status[2]}>
               {done || blocked ? status[0] : 'Mark done'}
             </T>
-          </Pressable>
-        </Card>
-      </Pressable>
+          </PressableScale>
+        </Animated.View>
+      </PressableScale>
     </View>
   );
 }

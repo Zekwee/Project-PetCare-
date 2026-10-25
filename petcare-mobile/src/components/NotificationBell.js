@@ -9,7 +9,7 @@ import useFadingList from '../hooks/useFadingList';
 import { notificationsApi } from '../services/api';
 import { colors } from '../theme';
 import { dayRange, formatDate, formatTime } from '../utils/format';
-import { Card, EmptyState, T } from './ui';
+import { Card, EmptyState, PressableScale, T } from './ui';
 
 const EMOJI = { pet: '🐾', schedule: '⏰', rewards: '🏆' };
 
@@ -75,7 +75,7 @@ export default function NotificationBell({ onOpenSchedule, onOpenPet }) {
 
   return (
     <>
-      <Pressable accessibilityRole="button" accessibilityLabel={`Notifications, ${badge} new`} onPress={openPanel} style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: colors.white, alignItems: 'center', justifyContent: 'center' }}>
+      <PressableScale accessibilityRole="button" accessibilityLabel={`Notifications, ${badge} new`} onPress={openPanel} style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: colors.white, alignItems: 'center', justifyContent: 'center' }}>
         <Bell size={22} color={colors.orange} fill={colors.orange} />
         {badge ? (
           <View style={{ position: 'absolute', top: 4, right: 4, minWidth: 18, height: 18, borderRadius: 9, backgroundColor: colors.red, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 4 }}>
@@ -84,7 +84,7 @@ export default function NotificationBell({ onOpenSchedule, onOpenPet }) {
             </T>
           </View>
         ) : null}
-      </Pressable>
+      </PressableScale>
       {open ? (
         <Modal visible transparent animationType="fade" onRequestClose={() => setOpen(false)} statusBarTranslucent>
           <Pressable accessibilityLabel="Close" style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.35)' }} onPress={() => setOpen(false)}>
@@ -96,15 +96,15 @@ export default function NotificationBell({ onOpenSchedule, onOpenPet }) {
                 <T w="black" size={20} style={{ flex: 1 }}>
                   Notifications
                 </T>
-                <Pressable accessibilityRole="button" accessibilityLabel="Close" onPress={() => setOpen(false)} style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}>
+                <PressableScale accessibilityRole="button" accessibilityLabel="Close" onPress={() => setOpen(false)} style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}>
                   <X size={22} color={colors.mute} />
-                </Pressable>
+                </PressableScale>
               </View>
               <ScrollView>
           {items.length === 0 ? <EmptyState emoji="🔔" title="All caught up" message="No reminders right now." /> : null}
           {items.map((n) => (
             <FadeRow key={n.key} itemKey={n.key} leaving={n.leaving} onGone={onGone}>
-              <Pressable
+              <PressableScale
                 accessibilityRole="button"
                 disabled={n.leaving}
                 onPress={() => {
@@ -126,7 +126,7 @@ export default function NotificationBell({ onOpenSchedule, onOpenPet }) {
                   </View>
                   {n.unread ? <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: colors.orange }} /> : null}
                 </Card>
-              </Pressable>
+              </PressableScale>
             </FadeRow>
           ))}
               </ScrollView>

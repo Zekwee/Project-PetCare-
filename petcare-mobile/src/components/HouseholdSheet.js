@@ -1,6 +1,6 @@
 import { Check, CheckCircle2, QrCode, Users } from 'lucide-react-native';
 import { useState } from 'react';
-import { ActivityIndicator, Pressable, ScrollView, View } from 'react-native';
+import { ActivityIndicator, ScrollView, View } from 'react-native';
 
 import { useAuth } from '../context/AuthContext';
 import { useHouseholds } from '../hooks/useApi';
@@ -9,7 +9,7 @@ import { colors } from '../theme';
 import { notify } from '../utils/dialog';
 import { chooseImageSource, pickImage } from '../utils/pickImage';
 import BottomSheet from './BottomSheet';
-import { Card, ErrorState, Field, PrimaryButton, T } from './ui';
+import { Card, ErrorState, Field, PressableScale, PrimaryButton, T } from './ui';
 
 const ROLE_LABEL = { owner: 'Owner', caregiver: 'Caregiver', helper: 'Pet helper' };
 
@@ -192,7 +192,7 @@ export default function HouseholdSheet({ visible, onClose }) {
           {query.isLoading ? <ActivityIndicator color={colors.orange} /> : null}
           {query.isError ? <ErrorState message={errorMessage(query.error)} onRetry={query.refetch} /> : null}
           {query.data?.data?.map((h) => (
-            <Pressable
+            <PressableScale
               key={h.id}
               accessibilityRole="button"
               accessibilityLabel={`Switch to ${h.name}`}
@@ -211,7 +211,7 @@ export default function HouseholdSheet({ visible, onClose }) {
                 </View>
                 {h.id === household?.id ? <Check size={22} color={colors.sage} strokeWidth={3} /> : null}
               </Card>
-            </Pressable>
+            </PressableScale>
           ))}
           <View style={{ marginTop: 12 }}>
             <Field label="Create a new household" value={name} onChangeText={setName} placeholder="e.g. Beach House" error={error} />

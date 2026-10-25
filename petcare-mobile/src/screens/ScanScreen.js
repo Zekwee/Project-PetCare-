@@ -1,13 +1,13 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { Check, ChevronRight, FileText, Pill, ScanLine, Syringe } from 'lucide-react-native';
 import { useEffect, useRef, useState } from 'react';
-import { Animated, Image, Pressable, ScrollView, View } from 'react-native';
+import { Animated, Image, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import BottomSheet from '../components/BottomSheet';
 import RecordDetailModal from '../components/RecordDetailModal';
 import ScannedDocumentView from '../components/ScannedDocumentView';
-import { Card, Chip, EmptyState, ErrorState, Field, IconBox, PrimaryButton, ScreenHeader, SectionTitle, T, useReducedMotion } from '../components/ui';
+import { Card, Chip, EmptyState, ErrorState, Field, IconBox, PressableScale, PrimaryButton, ScreenHeader, SectionTitle, T, useReducedMotion } from '../components/ui';
 import { refreshData, usePets, useRecords } from '../hooks/useApi';
 import { errorMessage, fieldErrors, filePart, isOffline, petApi } from '../services/api';
 import { colors } from '../theme';
@@ -168,7 +168,7 @@ export default function ScanScreen({ route }) {
               {records.data?.length ? (
                 <Card>
                   {records.data.map((r, i) => (
-                    <Pressable
+                    <PressableScale
                       key={r.id}
                       accessibilityRole="button"
                       onPress={() => setSelectedRecord(r)}
@@ -186,7 +186,7 @@ export default function ScanScreen({ route }) {
                         </T>
                       </View>
                       <ChevronRight size={18} color={colors.mute} />
-                    </Pressable>
+                    </PressableScale>
                   ))}
                 </Card>
               ) : null}

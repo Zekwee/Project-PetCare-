@@ -1,9 +1,9 @@
 import { ChevronRight } from 'lucide-react-native';
-import { Image, Pressable, View } from 'react-native';
+import { Image, View } from 'react-native';
 
 import { colors, pastel, speciesEmoji } from '../theme';
 import { lastFedText } from '../utils/format';
-import { Card, StatusPill, T } from './ui';
+import { Card, PressableScale, StatusPill, T } from './ui';
 
 export const petBg = (pet) => pastel[pet.id % pastel.length];
 
@@ -22,7 +22,7 @@ export function PetPhoto({ pet, height = 112, radius = 16, emojiSize = 56, style
 export default function PetCard({ pet, onPress }) {
   const subtitle = [pet.breed, pet.age_label].filter(Boolean).join(' · ');
   return (
-    <Pressable accessibilityRole="button" accessibilityLabel={`${pet.name}, ${pet.status.label}`} onPress={onPress} style={{ width: '48%' }}>
+    <PressableScale accessibilityRole="button" accessibilityLabel={`${pet.name}, ${pet.status.label}`} onPress={onPress} style={{ width: '48%' }}>
       <Card style={{ padding: 10, minHeight: 230 }}>
         <View>
           <PetPhoto pet={pet} />
@@ -45,6 +45,6 @@ export default function PetCard({ pet, onPress }) {
           </T>
         </View>
       </Card>
-    </Pressable>
+    </PressableScale>
   );
 }

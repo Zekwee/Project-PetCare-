@@ -1,17 +1,25 @@
 import { ArrowLeft, Trophy } from 'lucide-react-native';
-import { Image, Pressable, RefreshControl, ScrollView, View } from 'react-native';
+import { Image, RefreshControl, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import Badge from '../components/Badge';
+import CelebrationOverlay, { useMilestoneCelebration } from '../components/CelebrationOverlay';
 import StreakCard from '../components/StreakCard';
-import { Card, ErrorState, ProgressBar, SectionTitle, Skeleton, T } from '../components/ui';
+import { Card, ErrorState, FadeIn, PressableScale, ProgressBar, SectionTitle, Skeleton, T } from '../components/ui';
+import { useAuth } from '../context/AuthContext';
 import { useRewards } from '../hooks/useApi';
 import { errorMessage } from '../services/api';
 import { colors } from '../theme';
 
 export default function RewardsScreen({ navigation }) {
+  const { user } = useAuth();
   const q = useRewards();
   const d = q.data;
+  const [celebration, dismissCelebration] = useMilestoneCelebration({
+    userId: user?.id,
+    streakDays: d?.streak?.days,
+    badges: d?.badges,
+  });
   const progress = d?.household_progress;
   const ratio = progress && progress.total ? progress.done / progress.total : 0;
 
@@ -19,9 +27,9 @@ export default function RewardsScreen({ navigation }) {
     <SafeAreaView style={{ flex: 1, backgroundColor: colors.cream }}>
       <ScrollView contentContainerStyle={{ padding: 20, gap: 16, paddingBottom: 60 }} refreshControl={<RefreshControl refreshing={q.isRefetching} onRefresh={q.refetch} tintColor={colors.orange} colors={[colors.orange]} />}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-          <Pressable accessibilityRole="button" accessibilityLabel="Go back" onPress={() => navigation.goBack()} style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: '#fff', alignItems: 'center', justifyContent: 'center' }}>
+          <PressableScale accessibilityRole="button" accessibilityLabel="Go back" onPress={() => navigation.goBack()} style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: '#fff', alignItems: 'center', justifyContent: 'center' }}>
             <ArrowLeft size={20} color={colors.ink} />
-          </Pressable>
+          </PressableScale>
           <T w="black" size={24}>
             Rewards
           </T>
@@ -38,7 +46,7 @@ export default function RewardsScreen({ navigation }) {
 
         {d ? (
           <>
-            <View style={{ borderRadius: 24, padding: 20, backgroundColor: '#F2701C' }}>
+            <FadeIn delay={0} style={{ borderRadius: 24, padding: 20, backgroundColor: '#F2701C' }}>
               <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
                 <View>
                   <T w="bold" size={14} color="#fff">
@@ -56,20 +64,22 @@ export default function RewardsScreen({ navigation }) {
               <T w="bold" size={14} color="#fff" style={{ marginTop: 8 }}>
                 {d.xp.xp} / {d.xp.next_level_xp ?? d.xp.xp} XP{d.xp.next_level_xp ? ` · ${d.xp.xp_to_next} XP to go` : ''}
               </T>
-            </View>
+            </FadeIn>
 
-            <StreakCard streak={d.streak} />
+            <FadeIn delay={40}>
+              <StreakCard streak={d.streak} />
+            </FadeIn>
 
-            <View>
+            <FadeIn delay={80}>
               <SectionTitle>Achievements</SectionTitle>
               <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: 12 }}>
                 {d.badges.map((b) => (
                   <Badge key={b.key} badge={b} />
                 ))}
               </View>
-            </View>
+            </FadeIn>
 
-            <View>
+            <FadeIn delay={120}>
               <SectionTitle>Weekly goals</SectionTitle>
               <Card style={{ padding: 16, gap: 16 }}>
                 {d.weekly_goals.map((g) => (
@@ -88,9 +98,9 @@ export default function RewardsScreen({ navigation }) {
                   </View>
                 ))}
               </Card>
-            </View>
+            </FadeIn>
 
-            <View>
+            <FadeIn delay={160}>
               <SectionTitle>Household teamwork</SectionTitle>
               <Card style={{ padding: 16 }}>
                 <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
@@ -112,10 +122,11 @@ export default function RewardsScreen({ navigation }) {
                   {progress.total === 0 ? 'Add tasks to see how your household is doing this week.' : 'Great teamwork! Everyone at home is helping out.'}
                 </T>
               </Card>
-            </View>
+            </FadeIn>
           </>
         ) : null}
       </ScrollView>
+      <CelebrationOverlay celebration={celebration} onDismiss={dismissCelebration} />
     </SafeAreaView>
   );
 }

@@ -6,11 +6,12 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import AddPetSheet from '../components/AddPetSheet';
 import AvatarXP from '../components/AvatarXP';
 import { RecentRow, UpcomingRow } from '../components/CareRow';
+import CelebrationOverlay, { useMilestoneCelebration } from '../components/CelebrationOverlay';
 import NotificationBell from '../components/NotificationBell';
 import PetCard from '../components/PetCard';
 import StreakCard from '../components/StreakCard';
 import SummaryCard from '../components/SummaryCard';
-import { Card, Chip, EmptyState, ErrorState, IconBox, PrimaryButton, SectionTitle, Skeleton, T } from '../components/ui';
+import { Card, Chip, EmptyState, ErrorState, FadeIn, IconBox, PressableScale, PrimaryButton, SectionTitle, Skeleton, T } from '../components/ui';
 import { useAuth } from '../context/AuthContext';
 import { useDashboard } from '../hooks/useApi';
 import { errorMessage } from '../services/api';
@@ -55,6 +56,10 @@ export default function HomeScreen({ navigation }) {
   const offsets = useRef({ body: 0, pets: 0 });
 
   const data = dash.data;
+  const [celebration, dismissCelebration] = useMilestoneCelebration({
+    userId: user?.id,
+    streakDays: data?.streak?.days,
+  });
   useEffect(() => {
     if (data?.household?.id && data.household.id !== household?.id) {
       syncHousehold(data.household);
@@ -84,7 +89,7 @@ export default function HomeScreen({ navigation }) {
 
         {data ? (
           <View style={{ padding: 20, gap: 20 }} onLayout={(e) => (offsets.current.body = e.nativeEvent.layout.y)}>
-            <View style={{ borderRadius: 28, padding: 20, minHeight: 190, backgroundColor: '#EBD6BC', overflow: 'hidden' }}>
+            <FadeIn delay={0} style={{ borderRadius: 28, padding: 20, minHeight: 190, backgroundColor: '#EBD6BC', overflow: 'hidden' }}>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
                 <PawPrint size={16} color={colors.orange} fill={colors.orange} />
                 <T w="extra" size={14} color={colors.orange}>
@@ -101,9 +106,9 @@ export default function HomeScreen({ navigation }) {
               <T size={96} style={{ position: 'absolute', right: 2, bottom: -6 }}>
                 🐶
               </T>
-            </View>
+            </FadeIn>
 
-            <View onLayout={(e) => (offsets.current.pets = e.nativeEvent.layout.y)}>
+            <FadeIn delay={40} onLayout={(e) => (offsets.current.pets = e.nativeEvent.layout.y)}>
               <SectionTitle right={<PrimaryButton title="Add pet" small icon={<Plus size={16} color="#fff" strokeWidth={3} />} onPress={() => setAddOpen(true)} />}>My Pets</SectionTitle>
               <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, marginBottom: 12 }}>
                 {FILTERS.map((f) => (
@@ -124,17 +129,19 @@ export default function HomeScreen({ navigation }) {
                   ) : null}
                 </View>
               )}
-            </View>
+            </FadeIn>
 
-            <StreakCard streak={data.streak} onPress={() => navigation.navigate('Rewards')} />
+            <FadeIn delay={80}>
+              <StreakCard streak={data.streak} onPress={() => navigation.navigate('Rewards')} />
+            </FadeIn>
 
-            <View style={{ flexDirection: 'row', gap: 12 }}>
+            <FadeIn delay={120} style={{ flexDirection: 'row', gap: 12 }}>
               <SummaryCard label="Total Pets" value={data.counts.pets} emoji="🐾" bg="#FBE9D6" onPress={showAllPets} />
               <SummaryCard label="Care Tasks Today" value={data.counts.tasks_today} emoji="✅" bg="#DDF1E8" onPress={() => goTab('Schedule')} />
               <SummaryCard label="Upcoming Care" value={data.counts.upcoming_care} emoji="🔔" bg={colors.yellow} onPress={() => openCare('upcoming')} />
-            </View>
+            </FadeIn>
 
-            <View>
+            <FadeIn delay={160}>
               <SectionTitle right={<SeeAll label="See all upcoming care" onPress={() => openCare('upcoming')} />}>Upcoming Care</SectionTitle>
               {data.care.upcoming.length || data.upcoming_care.length ? (
                 <View style={{ gap: 8 }}>
@@ -143,7 +150,7 @@ export default function HomeScreen({ navigation }) {
                   ))}
                   {data.care.upcoming.length < 3
                     ? data.upcoming_care.slice(0, 3 - data.care.upcoming.length).map((r) => (
-                        <Pressable key={`r${r.id}`} accessibilityRole="button" onPress={() => navigation.navigate('PetDetail', { petId: r.pet_id })}>
+                        <PressableScale key={`r${r.id}`} accessibilityRole="button" onPress={() => navigation.navigate('PetDetail', { petId: r.pet_id })}>
                           <Card style={{ padding: 12, flexDirection: 'row', alignItems: 'center', gap: 12 }}>
                             <IconBox bg="#F3E3D0" size={44}>
                               <Syringe size={20} color={colors.orange} />
@@ -158,7 +165,7 @@ export default function HomeScreen({ navigation }) {
                             </View>
                             <ChevronRight size={20} color={colors.mute} />
                           </Card>
-                        </Pressable>
+                        </PressableScale>
                       ))
                     : null}
                 </View>
@@ -169,9 +176,9 @@ export default function HomeScreen({ navigation }) {
                   </T>
                 </Card>
               )}
-            </View>
+            </FadeIn>
 
-            <View>
+            <FadeIn delay={200}>
               <SectionTitle right={<SeeAll label="See all recent care" onPress={() => openCare('recent')} />}>Recent Care</SectionTitle>
               {data.care.recent.length ? (
                 <View style={{ gap: 8 }}>
@@ -186,11 +193,12 @@ export default function HomeScreen({ navigation }) {
                   </T>
                 </Card>
               )}
-            </View>
+            </FadeIn>
           </View>
         ) : null}
       </ScrollView>
       <AddPetSheet visible={addOpen} onClose={() => setAddOpen(false)} />
+      <CelebrationOverlay celebration={celebration} onDismiss={dismissCelebration} />
     </SafeAreaView>
   );
 }

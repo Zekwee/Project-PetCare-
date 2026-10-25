@@ -1,6 +1,6 @@
-import { Pressable, View } from 'react-native';
+import { View } from 'react-native';
 
-import { T } from './ui';
+import { PressableScale, T } from './ui';
 
 export default function SummaryCard({ label, value, emoji, bg, onPress }) {
   const Body = (
@@ -15,9 +15,9 @@ export default function SummaryCard({ label, value, emoji, bg, onPress }) {
     </View>
   );
   return onPress ? (
-    <Pressable accessibilityRole="button" accessibilityLabel={`${label}: ${value}. Open`} onPress={onPress} style={{ flex: 1 }}>
+    <PressableScale accessibilityRole="button" accessibilityLabel={`${label}: ${value}. Open`} onPress={onPress} style={{ flex: 1 }}>
       {Body}
-    </Pressable>
+    </PressableScale>
   ) : (
     Body
   );

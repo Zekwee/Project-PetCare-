@@ -1,9 +1,25 @@
 import { useNetInfo } from '@react-native-community/netinfo';
+import * as Haptics from 'expo-haptics';
 import { Eye, EyeOff } from 'lucide-react-native';
 import { useEffect, useState } from 'react';
-import { AccessibilityInfo, ActivityIndicator, Animated, Pressable, Switch, Text, TextInput, View } from 'react-native';
+import { AccessibilityInfo, ActivityIndicator, Animated as RNAnimated, Platform, Pressable, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
+import Animated, { Easing, useAnimatedStyle, useSharedValue, withDelay, withTiming } from 'react-native-reanimated';
 
 import { colors, fonts, radius, shadow } from '../theme';
+
+export const EASE_OUT = Easing.bezier(0.23, 1, 0.32, 1);
+export const EASE_IN_OUT = Easing.bezier(0.77, 0, 0.175, 1);
+export const EASE_SHEET = Easing.bezier(0.32, 0.72, 0, 1);
+
+export function hapticLight() {
+  if (Platform.OS === 'web') return;
+  Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
+}
+
+export function hapticSuccess() {
+  if (Platform.OS === 'web') return;
+  Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
+}
 
 export function useReducedMotion() {
   const [reduced, setReduced] = useState(false);
@@ -19,6 +35,129 @@ export function useReducedMotion() {
   return reduced;
 }
 
+const OUTER_STYLE_KEYS = new Set([
+  'flex',
+  'flexGrow',
+  'flexShrink',
+  'flexBasis',
+  'alignSelf',
+  'width',
+  'minWidth',
+  'maxWidth',
+  'margin',
+  'marginTop',
+  'marginRight',
+  'marginBottom',
+  'marginLeft',
+  'marginHorizontal',
+  'marginVertical',
+  'position',
+  'top',
+  'right',
+  'bottom',
+  'left',
+  'zIndex',
+]);
+
+function splitOuterStyle(style) {
+  const flat = StyleSheet.flatten(style);
+  if (!flat) return [ null, null ];
+  const outer = {};
+  const inner = {};
+  let hasOuter = false;
+  let hasInner = false;
+  for (const [k, v] of Object.entries(flat)) {
+    if (OUTER_STYLE_KEYS.has(k)) {
+      outer[k] = v;
+      hasOuter = true;
+    } else {
+      inner[k] = v;
+      hasInner = true;
+    }
+  }
+  return [hasOuter ? outer : null, hasInner ? inner : null];
+}
+
+export function PressableScale({
+  onPress,
+  onPressIn,
+  onPressOut,
+  disabled,
+  hitSlop = 8,
+  pressRetentionOffset = 16,
+  scaleTo = 0.97,
+  style,
+  containerStyle,
+  children,
+  ...props
+}) {
+  const [pressed, setPressed] = useState(false);
+  const reduced = useReducedMotion();
+  const [outerStyle, innerStyle] = splitOuterStyle(style);
+  const active = pressed && !disabled;
+
+  return (
+    <Pressable
+      {...props}
+      disabled={disabled}
+      hitSlop={hitSlop}
+      pressRetentionOffset={pressRetentionOffset}
+      onPress={onPress}
+      onPressIn={(e) => {
+        setPressed(true);
+        onPressIn?.(e);
+      }}
+      onPressOut={(e) => {
+        setPressed(false);
+        onPressOut?.(e);
+      }}
+      style={[outerStyle, containerStyle]}>
+      <Animated.View
+        style={[
+          innerStyle,
+          reduced
+            ? {
+                opacity: disabled ? (innerStyle?.opacity ?? 1) : active ? 0.85 : (innerStyle?.opacity ?? 1),
+                transitionProperty: 'opacity',
+                transitionDuration: '120ms',
+              }
+            : {
+                transform: [{ scale: active ? scaleTo : 1 }],
+                transitionProperty: 'transform',
+                transitionDuration: '120ms',
+                transitionTimingFunction: 'cubic-bezier(0.23, 1, 0.32, 1)',
+              },
+        ]}>
+        {children}
+      </Animated.View>
+    </Pressable>
+  );
+}
+
+export function FadeIn({ delay = 0, style, children, ...props }) {
+  const reduced = useReducedMotion();
+  const progress = useSharedValue(0);
+
+  useEffect(() => {
+    const anim = withTiming(1, { duration: reduced ? 180 : 250, easing: EASE_OUT });
+    progress.set(delay > 0 && !reduced ? withDelay(delay, anim) : anim);
+  }, [delay, progress, reduced]);
+
+  const animStyle = useAnimatedStyle(() => {
+    const p = progress.get();
+    return {
+      opacity: p,
+      transform: [{ translateY: reduced ? 0 : (1 - p) * 8 }],
+    };
+  });
+
+  return (
+    <Animated.View {...props} style={[style, animStyle]}>
+      {children}
+    </Animated.View>
+  );
+}
+
 export const T = ({ w = 'bold', size = 15, color = colors.ink, style, ...props }) => (
   <Text {...props} style={[{ fontFamily: fonts[w], fontSize: size, color }, style]} />
 );
@@ -30,13 +169,13 @@ export const Card = ({ style, ...props }) => (
 export function PrimaryButton({ title, onPress, loading, disabled, icon, color = colors.orangeDark, textColor = '#fff', style, small }) {
   const off = disabled || loading;
   return (
-    <Pressable
+    <PressableScale
       accessibilityRole="button"
       accessibilityLabel={title}
       accessibilityState={{ disabled: !!off, busy: !!loading }}
       disabled={off}
       onPress={onPress}
-      style={({ pressed }) => [
+      style={[
         {
           minHeight: small ? 44 : 52,
           paddingHorizontal: small ? 16 : 24,
@@ -46,7 +185,7 @@ export function PrimaryButton({ title, onPress, loading, disabled, icon, color =
           justifyContent: 'center',
           flexDirection: 'row',
           gap: 8,
-          opacity: off ? 0.6 : pressed ? 0.85 : 1,
+          opacity: off ? 0.6 : 1,
         },
         style,
       ]}>
@@ -54,12 +193,12 @@ export function PrimaryButton({ title, onPress, loading, disabled, icon, color =
       <T w="extra" size={small ? 14 : 16} color={textColor}>
         {title}
       </T>
-    </Pressable>
+    </PressableScale>
   );
 }
 
-export const Chip = ({ label, on, onPress, color = colors.orangeDark }) => (
-  <Pressable
+export const Chip = ({ label, icon, on, onPress, color = colors.orangeDark }) => (
+  <PressableScale
     accessibilityRole="button"
     accessibilityState={{ selected: !!on }}
     onPress={onPress}
@@ -67,15 +206,19 @@ export const Chip = ({ label, on, onPress, color = colors.orangeDark }) => (
       minHeight: 44,
       paddingHorizontal: 16,
       borderRadius: radius.pill,
+      flexDirection: 'row',
+      alignItems: 'center',
       justifyContent: 'center',
+      gap: 6,
       backgroundColor: on ? color : colors.white,
       borderWidth: on ? 0 : 1,
       borderColor: on ? 'transparent' : '#D5C9B8',
     }}>
+    {icon}
     <T w="extra" size={14} color={on ? '#fff' : '#5B534C'}>
       {label}
     </T>
-  </Pressable>
+  </PressableScale>
 );
 
 export const StatusPill = ({ label, ok, style }) => (
@@ -103,27 +246,41 @@ export const IconBox = ({ bg, size = 44, round, children }) => (
   </View>
 );
 
-export const ProgressBar = ({ value, color = colors.sage, track = colors.track, height = 10 }) => (
-  <View style={{ height, borderRadius: height, backgroundColor: track, overflow: 'hidden' }}>
-    <View style={{ width: `${Math.max(0, Math.min(1, value)) * 100}%`, height: '100%', borderRadius: height, backgroundColor: color }} />
-  </View>
-);
+export function ProgressBar({ value, color = colors.sage, track = colors.track, height = 10 }) {
+  const reduced = useReducedMotion();
+  const target = Math.max(0, Math.min(1, value ?? 0)) * 100;
+  const pct = useSharedValue(reduced ? target : 0);
+
+  useEffect(() => {
+    pct.set(reduced ? target : withTiming(target, { duration: 400, easing: EASE_OUT }));
+  }, [pct, reduced, target]);
+
+  const fillStyle = useAnimatedStyle(() => ({
+    width: `${pct.get()}%`,
+  }));
+
+  return (
+    <View style={{ height, borderRadius: height, backgroundColor: track, overflow: 'hidden' }}>
+      <Animated.View style={[{ height: '100%', borderRadius: height, backgroundColor: color }, fillStyle]} />
+    </View>
+  );
+}
 
 export function Skeleton({ height = 20, width = '100%', radius: r = 12, style }) {
-  const [opacity] = useState(() => new Animated.Value(0.4));
+  const [opacity] = useState(() => new RNAnimated.Value(0.4));
   const reduced = useReducedMotion();
   useEffect(() => {
     if (reduced) return undefined;
-    const loop = Animated.loop(
-      Animated.sequence([
-        Animated.timing(opacity, { toValue: 1, duration: 700, useNativeDriver: true }),
-        Animated.timing(opacity, { toValue: 0.4, duration: 700, useNativeDriver: true }),
+    const loop = RNAnimated.loop(
+      RNAnimated.sequence([
+        RNAnimated.timing(opacity, { toValue: 1, duration: 700, useNativeDriver: true }),
+        RNAnimated.timing(opacity, { toValue: 0.4, duration: 700, useNativeDriver: true }),
       ]),
     );
     loop.start();
     return () => loop.stop();
   }, [opacity, reduced]);
-  return <Animated.View style={[{ height, width, borderRadius: r, backgroundColor: '#EDE6DA', opacity: reduced ? 0.7 : opacity }, style]} />;
+  return <RNAnimated.View style={[{ height, width, borderRadius: r, backgroundColor: '#EDE6DA', opacity: reduced ? 0.7 : opacity }, style]} />;
 }
 
 export const EmptyState = ({ emoji = '🐾', title, message, action }) => (

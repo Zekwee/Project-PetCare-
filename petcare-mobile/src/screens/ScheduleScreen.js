@@ -8,7 +8,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import AddTaskSheet from '../components/AddTaskSheet';
 import BottomSheet from '../components/BottomSheet';
 import TaskItem, { taskIcons } from '../components/TaskItem';
-import { Card, EmptyState, ErrorState, IconBox, PrimaryButton, ScreenHeader, Skeleton, StatusPill, T } from '../components/ui';
+import { Card, EmptyState, ErrorState, FadeIn, IconBox, PressableScale, PrimaryButton, ScreenHeader, Skeleton, StatusPill, T } from '../components/ui';
 import { refreshData, useCompleteTask, useTasks } from '../hooks/useApi';
 import { errorMessage, taskApi } from '../services/api';
 import { colors, shadow, taskTypes } from '../theme';
@@ -134,37 +134,37 @@ export default function ScheduleScreen({ route }) {
               borderBottomWidth: 1,
               borderBottomColor: colors.border,
             }}>
-            <Pressable
+            <PressableScale
               accessibilityRole="button"
               accessibilityLabel="Previous month"
               onPress={() => setMonth((m) => shiftMonths(m, -1))}
               style={{ width: 38, height: 38, borderRadius: 12, backgroundColor: colors.white, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: colors.border }}>
               <ChevronLeft size={20} color={colors.ink} />
-            </Pressable>
+            </PressableScale>
 
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
               <T w="black" size={18} color={colors.ink}>
                 {formatMonthYear(month)}
               </T>
               {selectedKey !== todayKey ? (
-                <Pressable
+                <PressableScale
                   accessibilityRole="button"
                   onPress={jumpToToday}
                   style={{ backgroundColor: colors.orange, paddingHorizontal: 10, paddingVertical: 4, borderRadius: 999 }}>
                   <T w="extra" size={11} color="#fff">
                     Today
                   </T>
-                </Pressable>
+                </PressableScale>
               ) : null}
             </View>
 
-            <Pressable
+            <PressableScale
               accessibilityRole="button"
               accessibilityLabel="Next month"
               onPress={() => setMonth((m) => shiftMonths(m, 1))}
               style={{ width: 38, height: 38, borderRadius: 12, backgroundColor: colors.white, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: colors.border }}>
               <ChevronRight size={20} color={colors.ink} />
-            </Pressable>
+            </PressableScale>
           </View>
 
           <View style={{ flexDirection: 'row', backgroundColor: '#FAF6F0', borderBottomWidth: 1, borderBottomColor: colors.border }}>
@@ -275,32 +275,36 @@ export default function ScheduleScreen({ route }) {
           ))}
         </View>
 
-        {tasks.isLoading ? <Skeleton height={84} radius={22} /> : null}
+        {tasks.isLoading ? (
+          <Skeleton height={84} radius={22} />
+        ) : (
+          <FadeIn>
+            <PressableScale
+              accessibilityRole="button"
+              onPress={() => setDayModalOpen(true)}
+              style={[{ backgroundColor: colors.white, borderRadius: 22, padding: 16, borderWidth: 1, borderColor: colors.border, flexDirection: 'row', alignItems: 'center', gap: 12 }, shadow]}>
+              <IconBox bg="#FDE7C8" size={44} radius={14}>
+                <CalendarIcon size={20} color={colors.orangeDark} />
+              </IconBox>
+              <View style={{ flex: 1, gap: 2 }}>
+                <T w="black" size={16} color={colors.ink}>
+                  {formatLongDay(day)}
+                </T>
+                <T w="regular" size={13} color={colors.mute}>
+                  {dayList.length === 0
+                    ? 'No tasks scheduled — tap to add or view'
+                    : `${pending.length} to do · ${done.length} completed — tap to view`}
+                </T>
+              </View>
+              <View style={{ backgroundColor: colors.orangeDark, borderRadius: 999, minHeight: 36, paddingHorizontal: 16, alignItems: 'center', justifyContent: 'center' }}>
+                <T w="extra" size={14} color="#fff">
+                  Open
+                </T>
+              </View>
+            </PressableScale>
+          </FadeIn>
+        )}
         {tasks.isError ? <ErrorState message={errorMessage(tasks.error)} onRetry={tasks.refetch} /> : null}
-
-        <Pressable
-          accessibilityRole="button"
-          onPress={() => setDayModalOpen(true)}
-          style={[{ backgroundColor: colors.white, borderRadius: 22, padding: 16, borderWidth: 1, borderColor: colors.border, flexDirection: 'row', alignItems: 'center', gap: 12 }, shadow]}>
-          <IconBox bg="#FDE7C8" size={44} radius={14}>
-            <CalendarIcon size={20} color={colors.orangeDark} />
-          </IconBox>
-          <View style={{ flex: 1, gap: 2 }}>
-            <T w="black" size={16} color={colors.ink}>
-              {formatLongDay(day)}
-            </T>
-            <T w="regular" size={13} color={colors.mute}>
-              {dayList.length === 0
-                ? 'No tasks scheduled — tap to add or view'
-                : `${pending.length} to do · ${done.length} completed — tap to view`}
-            </T>
-          </View>
-          <View style={{ backgroundColor: colors.orangeDark, borderRadius: 999, minHeight: 36, paddingHorizontal: 16, alignItems: 'center', justifyContent: 'center' }}>
-            <T w="extra" size={14} color="#fff">
-              Open
-            </T>
-          </View>
-        </Pressable>
       </ScrollView>
 
       <BottomSheet
@@ -335,7 +339,7 @@ export default function ScheduleScreen({ route }) {
               action={<PrimaryButton title="Add a task" small onPress={() => setAddOpen(true)} />}
             />
           ) : (
-            <View>
+            <FadeIn>
               {pending.map((t, i) => (
                 <TaskItem
                   key={t.id}
@@ -357,7 +361,7 @@ export default function ScheduleScreen({ route }) {
                   ))}
                 </View>
               ) : null}
-            </View>
+            </FadeIn>
           )}
         </ScrollView>
       </BottomSheet>

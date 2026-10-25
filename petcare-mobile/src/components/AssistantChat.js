@@ -6,7 +6,7 @@ import { useAssistant } from '../context/AssistantContext';
 import { navigate } from '../navigation/navigationRef';
 import { colors, fonts, radius, shadow } from '../theme';
 import ChatHistoryPanel from './ChatHistoryPanel';
-import { PrimaryButton, T } from './ui';
+import { PressableScale, PrimaryButton, T } from './ui';
 
 const SUGGESTIONS = [
   'How can I keep a regular feeding routine?',
@@ -83,7 +83,7 @@ function Bubble({ message, onResolve, busy }) {
 
 function ToolbarButton({ icon: Icon, label, onPress, disabled, on }) {
   return (
-    <Pressable
+    <PressableScale
       accessibilityRole="button"
       accessibilityLabel={label}
       accessibilityState={{ disabled: !!disabled, selected: !!on }}
@@ -94,7 +94,7 @@ function ToolbarButton({ icon: Icon, label, onPress, disabled, on }) {
       <T w="extra" size={14} color={on ? '#fff' : colors.ink}>
         {label}
       </T>
-    </Pressable>
+    </PressableScale>
   );
 }
 
@@ -164,7 +164,7 @@ export default function AssistantChat({ header, style }) {
           <View style={{ marginHorizontal: 20, backgroundColor: colors.white, borderRadius: 24, paddingVertical: 6, paddingHorizontal: 6, ...shadow }}>
             <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ flexGrow: 0 }} contentContainerStyle={{ gap: 8, paddingHorizontal: 10, paddingVertical: 6 }} keyboardShouldPersistTaps="handled">
               {SUGGESTIONS.map((s) => (
-                <Pressable
+                <PressableScale
                   key={s}
                   accessibilityRole="button"
                   onPress={() => submit(s)}
@@ -173,7 +173,7 @@ export default function AssistantChat({ header, style }) {
                   <T w="extra" size={14} color="#4B443E">
                     {s}
                   </T>
-                </Pressable>
+                </PressableScale>
               ))}
             </ScrollView>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingLeft: 10 }}>
@@ -188,14 +188,14 @@ export default function AssistantChat({ header, style }) {
                 onSubmitEditing={() => submit(text)}
                 style={{ flex: 1, minHeight: 44, fontFamily: fonts.regular, fontSize: 15, color: colors.ink }}
               />
-              <Pressable
+              <PressableScale
                 accessibilityRole="button"
                 accessibilityLabel="Send message"
                 disabled={!text.trim() || loading}
                 onPress={() => submit(text)}
                 style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: colors.orange, alignItems: 'center', justifyContent: 'center', opacity: !text.trim() || loading ? 0.5 : 1 }}>
                 <Send size={18} color="#fff" />
-              </Pressable>
+              </PressableScale>
             </View>
           </View>
           <T w="regular" size={13} color={colors.mute} style={{ textAlign: 'center', marginTop: 8, marginBottom: 4, paddingHorizontal: 20 }}>

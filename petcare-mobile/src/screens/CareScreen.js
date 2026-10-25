@@ -1,10 +1,10 @@
 import { ArrowLeft, Syringe } from 'lucide-react-native';
 import { useState } from 'react';
-import { ActivityIndicator, FlatList, Pressable, RefreshControl, SectionList, View } from 'react-native';
+import { ActivityIndicator, FlatList, RefreshControl, SectionList, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { RecentRow, UpcomingRow } from '../components/CareRow';
-import { Card, Chip, EmptyState, ErrorState, IconBox, PrimaryButton, Skeleton, T } from '../components/ui';
+import { Card, Chip, EmptyState, ErrorState, IconBox, PressableScale, PrimaryButton, Skeleton, T } from '../components/ui';
 import { useCompleteTask, usePets, useRecentCare, useUpcomingCare } from '../hooks/useApi';
 import { errorMessage } from '../services/api';
 import { colors, taskTypes } from '../theme';
@@ -87,7 +87,7 @@ export default function CareScreen({ route, navigation }) {
             Vaccines &amp; records due
           </T>
           {upcoming.records.map((r) => (
-            <Pressable key={`r${r.id}`} accessibilityRole="button" onPress={() => navigation.navigate('PetDetail', { petId: r.pet_id })}>
+            <PressableScale key={`r${r.id}`} accessibilityRole="button" onPress={() => navigation.navigate('PetDetail', { petId: r.pet_id })}>
               <Card style={{ padding: 12, flexDirection: 'row', alignItems: 'center', gap: 12 }}>
                 <IconBox bg="#E4ECFB" size={44}>
                   <Syringe size={20} color={colors.ink} />
@@ -101,7 +101,7 @@ export default function CareScreen({ route, navigation }) {
                   </T>
                 </View>
               </Card>
-            </Pressable>
+            </PressableScale>
           ))}
         </View>
       ) : null}
@@ -111,9 +111,9 @@ export default function CareScreen({ route, navigation }) {
   return (
     <SafeAreaView edges={['top']} style={{ flex: 1, backgroundColor: colors.cream }}>
       <View style={{ paddingHorizontal: 20, paddingTop: 12, flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-        <Pressable accessibilityRole="button" accessibilityLabel="Go back" onPress={() => navigation.goBack()} style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: '#fff', alignItems: 'center', justifyContent: 'center' }}>
+        <PressableScale accessibilityRole="button" accessibilityLabel="Go back" onPress={() => navigation.goBack()} style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: '#fff', alignItems: 'center', justifyContent: 'center' }}>
           <ArrowLeft size={20} color={colors.ink} />
-        </Pressable>
+        </PressableScale>
         <T w="black" size={26}>
           Care
         </T>
@@ -121,7 +121,7 @@ export default function CareScreen({ route, navigation }) {
 
       <View style={{ flexDirection: 'row', gap: 8, paddingHorizontal: 20, paddingTop: 12 }}>
         {TABS.map(([key, label]) => (
-          <Pressable
+          <PressableScale
             key={key}
             accessibilityRole="tab"
             accessibilityState={{ selected: tab === key }}
@@ -130,7 +130,7 @@ export default function CareScreen({ route, navigation }) {
             <T w="extra" size={15} color={tab === key ? '#fff' : colors.mute}>
               {label}
             </T>
-          </Pressable>
+          </PressableScale>
         ))}
       </View>
 

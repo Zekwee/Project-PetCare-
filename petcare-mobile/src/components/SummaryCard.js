@@ -4,7 +4,7 @@ import { T } from './ui';
 
 export default function SummaryCard({ label, value, emoji, bg, onPress }) {
   const Body = (
-    <View accessible accessibilityLabel={`${label}: ${value}`} style={{ flex: 1, backgroundColor: bg, borderRadius: 24, padding: 12 }}>
+    <View style={{ flex: 1, backgroundColor: bg, borderRadius: 24, padding: 12 }}>
       <T size={18}>{emoji}</T>
       <T w="black" size={26} style={{ marginTop: 4 }}>
         {value}

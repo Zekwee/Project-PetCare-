@@ -88,8 +88,9 @@ export default function NotificationBell({ onOpenSchedule, onOpenPet }) {
       {open ? (
         <Modal visible transparent animationType="fade" onRequestClose={() => setOpen(false)} statusBarTranslucent>
           <Pressable accessibilityLabel="Close" style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.35)' }} onPress={() => setOpen(false)}>
-            <Pressable
-              onPress={() => {}}
+            <View
+              accessibilityViewIsModal
+              onStartShouldSetResponder={() => true}
               style={{ marginTop: insets.top + 8, marginHorizontal: 12, maxHeight: '70%', backgroundColor: colors.cream, borderRadius: 28, padding: 16, alignSelf: 'center', width: '100%', maxWidth: 640 }}>
               <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 12 }}>
                 <T w="black" size={20} style={{ flex: 1 }}>
@@ -129,7 +130,7 @@ export default function NotificationBell({ onOpenSchedule, onOpenPet }) {
             </FadeRow>
           ))}
               </ScrollView>
-            </Pressable>
+            </View>
           </Pressable>
         </Modal>
       ) : null}

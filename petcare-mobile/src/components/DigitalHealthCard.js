@@ -113,6 +113,7 @@ export default function DigitalHealthCard({ pet, ownerName, records = [], onScan
                 <Pressable
                   key={r.cardKey ?? r.id}
                   accessibilityRole="button"
+                  accessibilityLabel={`${r.title}, given ${formatDate(r.date)}, ${statusLabel.replace(':', '').toLowerCase()} ${statusDate}`}
                   onPress={() => onOpenRecord?.(r)}
                   style={{
                     paddingVertical: 12,

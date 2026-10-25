@@ -13,6 +13,7 @@ export default function BottomSheet({ visible, onClose, title, children, scroll 
       <KeyboardAvoidingView style={{ flex: 1 }} behavior="padding">
         <Pressable accessibilityLabel="Close" style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.35)' }} onPress={onClose} />
         <View
+          accessibilityViewIsModal
           style={{
             backgroundColor: colors.cream,
             borderTopLeftRadius: 32,

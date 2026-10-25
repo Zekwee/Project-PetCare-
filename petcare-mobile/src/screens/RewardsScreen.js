@@ -1,5 +1,5 @@
 import { ArrowLeft, Trophy } from 'lucide-react-native';
-import { Pressable, RefreshControl, ScrollView, View } from 'react-native';
+import { Image, Pressable, RefreshControl, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import Badge from '../components/Badge';
@@ -96,8 +96,8 @@ export default function RewardsScreen({ navigation }) {
                 <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
                   <View style={{ flexDirection: 'row' }}>
                     {progress.members.map((m, i) => (
-                      <View key={m.id} style={{ marginLeft: i ? -8 : 0, width: 40, height: 40, borderRadius: 20, backgroundColor: '#FDE7C8', borderWidth: 2, borderColor: '#fff', alignItems: 'center', justifyContent: 'center' }}>
-                        <T size={20}>{m.avatar}</T>
+                      <View key={m.id} style={{ marginLeft: i ? -8 : 0, width: 40, height: 40, borderRadius: 20, backgroundColor: '#FDE7C8', borderWidth: 2, borderColor: '#fff', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>
+                        {m.avatar_photo_url ? <Image source={{ uri: m.avatar_photo_url }} style={{ width: 36, height: 36 }} /> : <T size={20}>{m.avatar}</T>}
                       </View>
                     ))}
                   </View>

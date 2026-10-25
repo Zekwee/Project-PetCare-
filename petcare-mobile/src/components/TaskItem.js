@@ -36,13 +36,16 @@ export default function TaskItem({ task, next, onComplete, onManage, busy }) {
           </T>
         </View>
       </View>
-      <View
+      <Pressable
         accessibilityRole="checkbox"
-        accessibilityLabel={`${task.title}, ${done ? 'done' : 'not done'}`}
-        accessibilityState={{ checked: done }}
+        accessibilityLabel={`${task.title}, ${done ? 'done' : blocked ? 'not due yet' : 'mark as done'}`}
+        accessibilityState={{ checked: done, disabled: done || busy || blocked }}
+        disabled={done || busy || blocked}
+        onPress={() => onComplete?.(task)}
+        hitSlop={8}
         style={{ width: 26, height: 26, borderRadius: 13, backgroundColor: dot, alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: colors.cream }}>
         {done ? <Check size={14} color="#fff" strokeWidth={4} /> : null}
-      </View>
+      </Pressable>
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={`${task.title}${task.pet_name ? ` for ${task.pet_name}` : ''}. Tap for details`}

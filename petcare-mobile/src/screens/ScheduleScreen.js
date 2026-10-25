@@ -263,7 +263,7 @@ export default function ScheduleScreen({ route }) {
                         );
                       })}
                       {cellTasks.length > 2 ? (
-                        <T w="extra" size={9} color={colors.orangeDark} style={{ paddingLeft: 2 }}>
+                        <T w="extra" size={10} color={colors.orangeDark} style={{ paddingLeft: 2 }}>
                           +{cellTasks.length - 2} more
                         </T>
                       ) : null}
@@ -295,7 +295,11 @@ export default function ScheduleScreen({ route }) {
                 : `${pending.length} to do · ${done.length} completed — tap to view`}
             </T>
           </View>
-          <PrimaryButton title="Open" small onPress={() => setDayModalOpen(true)} />
+          <View style={{ backgroundColor: colors.orangeDark, borderRadius: 999, minHeight: 36, paddingHorizontal: 16, alignItems: 'center', justifyContent: 'center' }}>
+            <T w="extra" size={14} color="#fff">
+              Open
+            </T>
+          </View>
         </Pressable>
       </ScrollView>
 

@@ -71,7 +71,7 @@ export function DialogHost() {
   return (
     <Modal visible transparent animationType="fade" statusBarTranslucent onRequestClose={() => close(false)}>
       <View style={{ flex: 1, backgroundColor: 'rgba(43,38,35,0.45)', alignItems: 'center', justifyContent: 'center', padding: 24 }}>
-        <Pressable accessibilityLabel="Dismiss dialog" style={{ position: 'absolute', top: 0, right: 0, bottom: 0, left: 0 }} onPress={() => close(false)} />
+        <Pressable accessibilityRole="button" accessibilityLabel="Dismiss dialog" style={{ position: 'absolute', top: 0, right: 0, bottom: 0, left: 0 }} onPress={() => close(false)} />
         <View
           accessibilityViewIsModal
           style={[

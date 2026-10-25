@@ -17,12 +17,12 @@ export default function VetScreen() {
           <T w="black" size={22}>
             Paw AI
           </T>
-          <T w="bold" size={14} color={colors.sageDark}>
-            ● I&apos;m your AI assistant
-          </T>
-          <T w="bold" size={12} color={colors.sageDark} style={{ marginLeft: 13 }}>
-            Ready to help
-          </T>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+            <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: colors.sage }} />
+            <T w="bold" size={13} color={colors.sageDark}>
+              Ready to help
+            </T>
+          </View>
         </View>
       </View>
       <AssistantChat style={{ marginTop: 4 }} />

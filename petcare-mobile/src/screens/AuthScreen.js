@@ -2,7 +2,7 @@ import * as Google from 'expo-auth-session/providers/google';
 import * as WebBrowser from 'expo-web-browser';
 import { PawPrint } from 'lucide-react-native';
 import { useState } from 'react';
-import { KeyboardAvoidingView, ScrollView, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { PrimaryButton, Field, T } from '../components/ui';
@@ -18,6 +18,15 @@ const GOOGLE_CLIENTS = {
   iosClientId: process.env.EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID,
 };
 
+// Android OAuth clients only accept their own reversed client ID as the redirect scheme
+// (com.googleusercontent.apps.<guid>:/oauthredirect). The auth-session default of
+// <applicationId>:/oauthredirect is rejected by Google with "Custom URI scheme is not enabled".
+const ANDROID_GUID = (process.env.EXPO_PUBLIC_GOOGLE_ANDROID_CLIENT_ID ?? '').replace(/\.apps\.googleusercontent\.com$/, '');
+const GOOGLE_REDIRECT_URI = Platform.select({
+  android: ANDROID_GUID ? `com.googleusercontent.apps.${ANDROID_GUID}:/oauthredirect` : undefined,
+  default: undefined,
+});
+
 export default function AuthScreen() {
   const { login, register, loginWithGoogle } = useAuth();
   const [mode, setMode] = useState('login');
@@ -32,7 +41,7 @@ export default function AuthScreen() {
     process.env.EXPO_PUBLIC_GOOGLE_ANDROID_CLIENT_ID ||
     process.env.EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID
   );
-  const [, , googlePrompt] = Google.useIdTokenAuthRequest(GOOGLE_CLIENTS);
+  const [, , googlePrompt] = Google.useIdTokenAuthRequest({ ...GOOGLE_CLIENTS, redirectUri: GOOGLE_REDIRECT_URI });
 
   const set = (key) => (value) => setForm((f) => ({ ...f, [key]: value }));
   const isRegister = mode === 'register';

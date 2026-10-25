@@ -10,6 +10,7 @@ nul
 .vscode/
 *.md
 !README.md
+!training/README.md
 *.local.json
 petcare-mockup/dist/
 petcare-mobile/.git-off/

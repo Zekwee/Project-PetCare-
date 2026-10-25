@@ -1,7 +1,7 @@
 import { Check, Droplets, FileText, MoreHorizontal, Pill, Scissors, Sparkles, Utensils } from 'lucide-react-native';
 import { useEffect, useRef } from 'react';
 import { View } from 'react-native';
-import Animated, { useAnimatedStyle, useSharedValue, withSequence, withTiming } from './reanimated';
+import Animated, { useAnimatedStyle, useSharedValue, withSequence, withTiming } from 'react-native-reanimated';
 
 import { colors, radius, shadow, taskTypes } from '../theme';
 import { formatTime } from '../utils/format';

@@ -2,7 +2,7 @@ import * as SecureStore from 'expo-secure-store';
 import { Flame } from 'lucide-react-native';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Modal, Platform, Pressable, StyleSheet, View } from 'react-native';
-import Animated, { useAnimatedStyle, useSharedValue, withDelay, withSpring, withTiming } from './reanimated';
+import Animated, { useAnimatedStyle, useSharedValue, withDelay, withSpring, withTiming } from 'react-native-reanimated';
 
 import { colors, radius, shadow } from '../theme';
 import { EASE_OUT, hapticSuccess, T, useReducedMotion } from './ui';

@@ -65,6 +65,7 @@ function useNotificationNavigation() {
       const data = response?.notification?.request?.content?.data ?? {};
       if (data.screen === 'pet' && data.pet_id) navigate('PetDetail', { petId: data.pet_id });
       else if (data.screen === 'schedule') navigate('Tabs', { screen: 'Schedule', params: data.date ? { date: data.date } : undefined });
+      else if (data.screen === 'household') navigate('Tabs', { screen: 'Profile' });
       else if (data.screen === 'rewards') navigate('Rewards');
     };
     const sub = Notifications.addNotificationResponseReceivedListener(handle);

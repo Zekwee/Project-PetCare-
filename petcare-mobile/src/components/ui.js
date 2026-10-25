@@ -3,11 +3,12 @@ import * as Haptics from 'expo-haptics';
 import { Eye, EyeOff } from 'lucide-react-native';
 import { useEffect, useState } from 'react';
 import { AccessibilityInfo, ActivityIndicator, Animated as RNAnimated, Platform, Pressable, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
-import Animated, { Easing, useAnimatedStyle, useSharedValue, withDelay, withTiming } from 'react-native-reanimated';
+import Animated, { cubicBezier, Easing, useAnimatedStyle, useSharedValue, withDelay, withTiming } from 'react-native-reanimated';
 
 import { colors, fonts, radius, shadow } from '../theme';
 
 export const EASE_OUT = Easing.bezier(0.23, 1, 0.32, 1);
+export const CSS_EASE_OUT = cubicBezier(0.23, 1, 0.32, 1);
 export const EASE_IN_OUT = Easing.bezier(0.77, 0, 0.175, 1);
 export const EASE_SHEET = Easing.bezier(0.32, 0.72, 0, 1);
 
@@ -125,7 +126,7 @@ export function PressableScale({
                 transform: [{ scale: active ? scaleTo : 1 }],
                 transitionProperty: 'transform',
                 transitionDuration: '120ms',
-                transitionTimingFunction: 'cubic-bezier(0.23, 1, 0.32, 1)',
+                transitionTimingFunction: CSS_EASE_OUT,
               },
         ]}>
         {children}

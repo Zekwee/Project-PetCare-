@@ -5,7 +5,7 @@ import Animated, { useAnimatedStyle, useSharedValue, withSequence, withTiming } 
 
 import { colors, radius, shadow, taskTypes } from '../theme';
 import { formatTime } from '../utils/format';
-import { EASE_OUT, hapticLight, IconBox, PressableScale, T, useReducedMotion } from './ui';
+import { CSS_EASE_OUT, EASE_OUT, hapticLight, IconBox, PressableScale, T, useReducedMotion } from './ui';
 
 export const taskIcons = { feeding: Utensils, water: Droplets, medication: Pill, grooming: Scissors, cleaning: Sparkles, records: FileText };
 
@@ -110,7 +110,7 @@ export default function TaskItem({ task, next, onComplete, onManage, busy }) {
               opacity: done ? 0.75 : 1,
               transitionProperty: 'opacity',
               transitionDuration: '180ms',
-              transitionTimingFunction: 'cubic-bezier(0.23, 1, 0.32, 1)',
+              transitionTimingFunction: CSS_EASE_OUT,
             },
             shadow,
           ]}>

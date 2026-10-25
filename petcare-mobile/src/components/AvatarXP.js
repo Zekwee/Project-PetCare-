@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { Image, useWindowDimensions, View } from 'react-native';
-import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
+import Animated, { useAnimatedStyle, useSharedValue, withTiming } from './reanimated';
 
 import { colors, shadow } from '../theme';
 import { EASE_OUT, PressableScale, T, useReducedMotion } from './ui';

@@ -26,6 +26,7 @@ class SendPushNotification implements ShouldQueue
             'task' => 'task:'.($this->data['task_id'] ?? ''),
             'feeding' => 'feeding:'.($this->data['pet_id'] ?? ''),
             'record' => 'record:'.($this->data['record_id'] ?? ''),
+            'household_invite' => 'household-invite:'.($this->data['household_id'] ?? ''),
             default => null,
         };
         if ($key) {

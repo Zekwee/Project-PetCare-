@@ -1,12 +1,15 @@
 <?php
 
+use App\Jobs\SendPushNotification;
 use App\Models\Household;
 use App\Models\User;
 use App\Notifications\HouseholdInviteCode;
 use App\Notifications\VerifyEmailCode;
 use App\Services\GoogleTokenVerifier;
+use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Notification;
 use Laravel\Sanctum\Sanctum;
 
@@ -200,4 +203,45 @@ it('consumes an email invite on accept but keeps QR invites reusable', function 
     $this->postJson('/api/households/invite/accept', ['code' => $qrCode])->assertOk();
     Sanctum::actingAs($joiner2);
     $this->postJson('/api/households/invite/accept', ['code' => $qrCode])->assertOk();
+});
+
+it('pushes an invite notification to registered members only', function () {
+    Notification::fake();
+    Bus::fake();
+    [$owner, $household] = authMember();
+    [$invitee] = authMember('caregiver');
+    Sanctum::actingAs($owner);
+
+    $this->postJson('/api/members', ['email' => $invitee->email])->assertCreated();
+
+    Bus::assertDispatchedTimes(SendPushNotification::class, 1);
+    Bus::assertDispatched(SendPushNotification::class, fn ($job) => $job->userId === $invitee->id
+        && ($job->data['kind'] ?? null) === 'household_invite'
+        && ($job->data['household_id'] ?? null) === $household->id);
+
+    $this->postJson('/api/members', ['email' => 'nobody@example.com'])->assertCreated();
+    Bus::assertDispatchedTimes(SendPushNotification::class, 1);
+});
+
+it('shows the invite in-app until it is accepted', function () {
+    Notification::fake();
+    Http::fake(['*' => Http::response(['data' => []])]);
+    [$owner, $household] = authMember();
+    [$invitee] = authMember('caregiver');
+    Sanctum::actingAs($owner);
+
+    $this->postJson('/api/members', ['email' => $invitee->email])->assertCreated();
+    $code = lastInviteCode();
+
+    Sanctum::actingAs($invitee);
+    $listed = $this->getJson('/api/notifications')->assertOk()->json();
+    expect($listed['data'])->toHaveCount(1)
+        ->and($listed['data'][0]['data']['kind'])->toBe('household_invite')
+        ->and($listed['unread'])->toBe(1);
+
+    $this->postJson('/api/households/invite/accept', ['code' => $code])->assertOk();
+
+    $after = $this->getJson('/api/notifications')->assertOk()->json();
+    expect(collect($after['data'])->pluck('data.kind')->all())
+        ->not->toContain('household_invite');
 });

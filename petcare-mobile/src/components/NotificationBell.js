@@ -8,16 +8,16 @@ import { useDashboard, useNotifications, useTasks } from '../hooks/useApi';
 import useFadingList from '../hooks/useFadingList';
 import { notificationsApi } from '../services/api';
 import { colors } from '../theme';
-import { dayRange, formatDate, formatTime } from '../utils/format';
+import { dayRange, formatDate, formatTime, timeAgo } from '../utils/format';
 import { Card, EmptyState, PressableScale, T } from './ui';
 
-const EMOJI = { pet: '🐾', schedule: '⏰', rewards: '🏆' };
+const EMOJI = { pet: '🐾', schedule: '⏰', rewards: '🏆', household: '🏡' };
 
 function buildItems(taskList, data, dbNotifs) {
     const now = Date.now();
     const out = (dbNotifs ?? []).map((n) => ({
       key: `n-${n.id}`,
-      emoji: EMOJI[n.data?.screen] ?? '🔔',
+      emoji: EMOJI[n.data?.screen] ?? (n.data?.kind === 'household' ? '🏡' : '🔔'),
       title: n.title,
       body: n.body,
       petId: n.data?.pet_id,
@@ -25,6 +25,7 @@ function buildItems(taskList, data, dbNotifs) {
       date: n.data?.date,
       notifId: n.id,
       unread: !n.read_at,
+      time: n.created_at,
       taskId: n.data?.task_id,
       feedPetId: n.data?.kind === 'feeding' ? n.data?.pet_id : undefined,
     }));
@@ -32,7 +33,7 @@ function buildItems(taskList, data, dbNotifs) {
     const feedPetIds = new Set(out.map((o) => o.feedPetId).filter(Boolean));
     (taskList ?? []).filter((t) => !t.completed_at && !taskIds.has(t.id)).forEach((t) => {
       const late = new Date(t.due_at).getTime() < now;
-      out.push({ key: `task-${t.id}`, emoji: late ? '⏰' : '📝', title: late ? 'Task overdue' : 'Task today', body: `${t.title}${t.pet_name ? ` · ${t.pet_name}` : ''} at ${formatTime(t.due_at)}`, schedule: true });
+      out.push({ key: `task-${t.id}`, emoji: late ? '⏰' : '📝', title: late ? 'Task overdue' : 'Task today', body: `${t.title}${t.pet_name ? ` · ${t.pet_name}` : ''} at ${formatTime(t.due_at)}`, schedule: true, time: t.due_at });
     });
     (data?.pets ?? []).filter((p) => p.status?.key === 'needs_feeding' && !feedPetIds.has(p.id)).forEach((p) =>
       out.push({ key: `feed-${p.id}`, emoji: '🍽️', title: 'Mealtime check-in', body: `${p.name} could use a meal.`, petId: p.id }),
@@ -123,6 +124,11 @@ export default function NotificationBell({ onOpenSchedule, onOpenPet }) {
                     <T w="regular" size={14} color={colors.mute}>
                       {n.body}
                     </T>
+                    {n.time ? (
+                      <T w="regular" size={12} color={colors.mute} style={{ marginTop: 2 }}>
+                        {timeAgo(n.time)}
+                      </T>
+                    ) : null}
                   </View>
                   {n.unread ? <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: colors.orange }} /> : null}
                 </Card>

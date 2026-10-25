@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\AddMemberRequest;
+use App\Jobs\SendPushNotification;
 use App\Http\Requests\StoreHouseholdRequest;
 use App\Http\Resources\HouseholdResource;
 use App\Http\Resources\UserResource;
@@ -63,6 +64,16 @@ class HouseholdController extends Controller
         Notification::route('mail', $email)->notify(
             new HouseholdInviteCode($invite['code'], $household->name, $request->user()->name, (bool) $member)
         );
+
+        if ($member) {
+            $roleLabel = $role === 'helper' ? 'pet helper' : 'caregiver';
+            SendPushNotification::dispatch(
+                $member->id,
+                "Invited to {$household->name} ".($household->emoji ?? '🏡'),
+                "{$request->user()->name} invited you as {$roleLabel}. Check your email for the invite code — it expires in 24 hours.",
+                ['kind' => 'household_invite', 'household_id' => $household->id, 'screen' => 'household'],
+            );
+        }
 
         return response()->json(['invited' => true, 'email' => $email], 201);
     }
@@ -156,6 +167,7 @@ class HouseholdController extends Controller
         if (isset($invite['email'])) {
             Cache::forget("hh_invite:{$code}");
         }
+        $user->appNotifications()->where('key', "household-invite:{$household->id}")->delete();
 
         $roleLabel = $role === 'helper' ? 'Pet helper' : 'Caregiver';
         AppNotification::updateOrCreate(

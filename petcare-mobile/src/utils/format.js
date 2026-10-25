@@ -96,6 +96,16 @@ export const monthRange = (date) => {
   return { from: from.toISOString(), to: to.toISOString(), per_page: 250 };
 };
 
+export const timeAgo = (value) => {
+  if (!value) return '';
+  const diff = Date.now() - new Date(value).getTime();
+  if (diff < 60_000) return 'Just now';
+  if (diff < 3_600_000) return `${Math.floor(diff / 60_000)}m ago`;
+  if (diff < 86_400_000) return `${Math.floor(diff / 3_600_000)}h ago`;
+  if (diff < 7 * 86_400_000) return `${Math.floor(diff / 86_400_000)}d ago`;
+  return formatDate(value);
+};
+
 export const lastFedText = (pet) =>
   pet.last_fed ? `Last fed ${formatTime(pet.last_fed.at)}${pet.last_fed.by ? ` by ${pet.last_fed.by}` : ''}` : 'No feedings logged yet';
 

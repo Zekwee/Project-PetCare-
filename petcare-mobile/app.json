@@ -2,7 +2,7 @@
   "expo": {
     "name": "PetCare+",
     "slug": "petcare-mobile",
-    "scheme": ["petcare", "com.googleusercontent.apps.190646272041-be5jalhmd0nv2ngrdp0e6hov3uafa30r"],
+    "scheme": "petcare",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
@@ -51,7 +51,8 @@
         }
       ],
       "expo-audio",
-      "expo-web-browser"
+      "expo-web-browser",
+      "@react-native-google-signin/google-signin"
     ],
     "extra": {
       "eas": {

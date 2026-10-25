@@ -12,20 +12,17 @@ import { colors } from '../theme';
 
 WebBrowser.maybeCompleteAuthSession();
 
+const WEB_CLIENT_ID = process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID;
+
 const GOOGLE_CLIENTS = {
-  clientId: process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID ?? 'unconfigured',
-  androidClientId: process.env.EXPO_PUBLIC_GOOGLE_ANDROID_CLIENT_ID,
+  clientId: WEB_CLIENT_ID ?? 'unconfigured',
   iosClientId: process.env.EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID,
 };
 
-// Android OAuth clients only accept their own reversed client ID as the redirect scheme
-// (com.googleusercontent.apps.<guid>:/oauthredirect). The auth-session default of
-// <applicationId>:/oauthredirect is rejected by Google with "Custom URI scheme is not enabled".
-const ANDROID_GUID = (process.env.EXPO_PUBLIC_GOOGLE_ANDROID_CLIENT_ID ?? '').replace(/\.apps\.googleusercontent\.com$/, '');
-const GOOGLE_REDIRECT_URI = Platform.select({
-  android: ANDROID_GUID ? `com.googleusercontent.apps.${ANDROID_GUID}:/oauthredirect` : undefined,
-  default: undefined,
-});
+// Google does not allow custom-scheme OAuth redirects for Android clients, so native
+// sign-in goes through the Google Sign-In sheet (Play Services). Web keeps the
+// browser auth-session flow. Loaded lazily so the web bundle never touches it.
+const NativeSignin = Platform.OS === 'web' ? null : require('@react-native-google-signin/google-signin');
 
 export default function AuthScreen() {
   const { login, register, loginWithGoogle } = useAuth();
@@ -36,12 +33,8 @@ export default function AuthScreen() {
   const [error, setError] = useState(null);
   const [errors, setErrors] = useState({});
 
-  const googleConfigured = !!(
-    process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID ||
-    process.env.EXPO_PUBLIC_GOOGLE_ANDROID_CLIENT_ID ||
-    process.env.EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID
-  );
-  const [, , googlePrompt] = Google.useIdTokenAuthRequest({ ...GOOGLE_CLIENTS, redirectUri: GOOGLE_REDIRECT_URI });
+  const googleConfigured = !!WEB_CLIENT_ID;
+  const [, , googlePrompt] = Google.useIdTokenAuthRequest(GOOGLE_CLIENTS);
 
   const set = (key) => (value) => setForm((f) => ({ ...f, [key]: value }));
   const isRegister = mode === 'register';
@@ -50,14 +43,35 @@ export default function AuthScreen() {
     setGoogleBusy(true);
     setError(null);
     try {
-      const result = await googlePrompt();
-      if (result?.type === 'success' && result.params?.id_token) {
-        await loginWithGoogle(result.params.id_token);
-      } else if (result && result.type !== 'dismiss' && result.type !== 'cancel') {
-        setError('Google sign-in was not completed. Please try again.');
+      if (Platform.OS === 'web') {
+        const result = await googlePrompt();
+        if (result?.type === 'success' && result.params?.id_token) {
+          await loginWithGoogle(result.params.id_token);
+        } else if (result && result.type !== 'dismiss' && result.type !== 'cancel') {
+          setError('Google sign-in was not completed. Please try again.');
+        }
+        return;
+      }
+      const { GoogleSignin } = NativeSignin;
+      GoogleSignin.configure({ webClientId: WEB_CLIENT_ID });
+      await GoogleSignin.hasPlayServices();
+      const res = await GoogleSignin.signIn();
+      if (res.type === 'success') {
+        if (res.data.idToken) {
+          await loginWithGoogle(res.data.idToken);
+        } else {
+          setError('Google sign-in failed — no ID token returned.');
+        }
       }
     } catch (e) {
-      setError(errorMessage(e));
+      const code = e?.code;
+      if (code === 'PLAY_SERVICES_NOT_AVAILABLE') {
+        setError('Google Play Services is required for Google sign-in.');
+      } else if (code === 'DEVELOPER_ERROR') {
+        setError('Google sign-in is misconfigured (SHA-1/package mismatch).');
+      } else if (code !== 'SIGN_IN_CANCELLED' && code !== 'IN_PROGRESS' && code !== 'ASYNC_OP_IN_PROGRESS') {
+        setError(errorMessage(e));
+      }
     } finally {
       setGoogleBusy(false);
     }

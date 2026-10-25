@@ -62,7 +62,7 @@ class NotificationController extends Controller
             'record' => $upcomingRecords->has($n->data['record_id'] ?? 0),
             'feeding' => ! isset($lastFed[$n->data['pet_id'] ?? 0]) || $lastFed[$n->data['pet_id']] <= $n->created_at->toDateTimeString(),
             'household_invite' => $n->created_at->gt(now()->subDay()) && ! $memberOf->has($n->data['household_id'] ?? 0),
-            'household' => true,
+            'household_joined', 'household' => true,
             default => false,
         })->values();
     }

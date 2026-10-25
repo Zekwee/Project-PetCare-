@@ -181,14 +181,12 @@ class HouseholdController extends Controller
         );
 
         if (! empty($invite['inviter_id']) && (int) $invite['inviter_id'] !== (int) $user->id) {
-            AppNotification::updateOrCreate(
-                ['user_id' => $invite['inviter_id'], 'key' => "household-member-joined:{$household->id}:{$user->id}"],
-                [
-                    'title' => "{$user->name} joined {$household->name} ".($household->emoji ?? '🏡'),
-                    'body' => "{$user->name} scanned your QR invite and is now synced as {$roleLabel}.",
-                    'data' => ['kind' => 'household', 'household_id' => $household->id],
-                    'read_at' => null,
-                ],
+            $via = isset($invite['email']) ? 'accepted your email invite' : 'scanned your QR invite';
+            SendPushNotification::dispatch(
+                $invite['inviter_id'],
+                "{$user->name} joined {$household->name} ".($household->emoji ?? '🏡'),
+                "{$user->name} {$via} and is now synced as {$roleLabel}.",
+                ['kind' => 'household_joined', 'household_id' => $household->id, 'member_id' => $user->id, 'screen' => 'household'],
             );
         }
 

@@ -245,3 +245,25 @@ it('shows the invite in-app until it is accepted', function () {
     expect(collect($after['data'])->pluck('data.kind')->all())
         ->not->toContain('household_invite');
 });
+
+it('confirms to the inviter when an email invite is accepted', function () {
+    Notification::fake();
+    Http::fake(['*' => Http::response(['data' => []])]);
+    [$owner, $household] = authMember();
+    [$invitee] = authMember('caregiver');
+    Sanctum::actingAs($owner);
+
+    $this->postJson('/api/members', ['email' => $invitee->email])->assertCreated();
+    $code = lastInviteCode();
+
+    Sanctum::actingAs($invitee);
+    $this->postJson('/api/households/invite/accept', ['code' => $code])->assertOk();
+
+    Sanctum::actingAs($owner);
+    $listed = $this->getJson('/api/notifications')->assertOk()->json();
+    $joined = collect($listed['data'])->firstWhere('data.kind', 'household_joined');
+    expect($joined)->not->toBeNull()
+        ->and($joined['title'])->toContain("{$invitee->name} joined")
+        ->and($joined['body'])->toContain('accepted your email invite')
+        ->and($joined['data']['household_id'])->toBe($household->id);
+});

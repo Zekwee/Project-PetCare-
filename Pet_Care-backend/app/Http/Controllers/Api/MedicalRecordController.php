@@ -28,7 +28,7 @@ class MedicalRecordController extends Controller
         $this->authorize('update', $pet);
         $data = collect($request->validated())->except('file')->all();
         if ($request->hasFile('file')) {
-            $data['file_path'] = $request->file('file')->store("records/{$pet->id}", 'local');
+            $data['file_path'] = $request->file('file')->store("records/{$pet->id}");
         }
         $data['type'] = $data['type'] ?? 'document';
         $record = $pet->medicalRecords()->create($data);
@@ -59,8 +59,8 @@ class MedicalRecordController extends Controller
         $this->authorize('update', $record);
         $data = collect($request->validated())->except('file')->all();
         if ($request->hasFile('file')) {
-            $record->file_path && Storage::disk('local')->delete($record->file_path);
-            $data['file_path'] = $request->file('file')->store("records/{$record->pet_id}", 'local');
+            $record->file_path && Storage::disk()->delete($record->file_path);
+            $data['file_path'] = $request->file('file')->store("records/{$record->pet_id}");
         }
         $record->update($data);
 
@@ -70,7 +70,7 @@ class MedicalRecordController extends Controller
     public function destroy(MedicalRecord $record): JsonResponse
     {
         $this->authorize('delete', $record);
-        $record->file_path && Storage::disk('local')->delete($record->file_path);
+        $record->file_path && Storage::disk()->delete($record->file_path);
         $record->delete();
 
         return response()->json(null, 204);
@@ -78,8 +78,8 @@ class MedicalRecordController extends Controller
 
     public function file(MedicalRecord $record)
     {
-        abort_unless($record->file_path && Storage::disk('local')->exists($record->file_path), 404);
+        abort_unless($record->file_path && Storage::disk()->exists($record->file_path), 404);
 
-        return Storage::disk('local')->response($record->file_path);
+        return Storage::disk()->response($record->file_path);
     }
 }

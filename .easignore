@@ -1,0 +1,50 @@
+# EAS Build archive rules — replaces ALL .gitignore files for eas build uploads.
+# Keep in sync with root .gitignore + petcare-mobile/.gitignore.
+
+# Not needed for the mobile build (also has a storage symlink that breaks upload)
+Pet_Care-backend/
+petcare-mockup/
+
+# dependencies / build output
+node_modules/
+vendor/
+.expo/
+dist/
+web-build/
+expo-env.d.ts
+coverage/
+
+# secrets & env — never upload
+.env
+.env.*
+!.env.example
+.env*.local
+credentials.json
+*.jks
+*.p8
+*.p12
+*.key
+*.pem
+*.mobileprovision
+
+# native (EAS regenerates via prebuild)
+ios/
+android/
+.kotlin/
+
+# Metro / debug
+.metro-health-check*
+npm-debug.*
+yarn-debug.*
+yarn-error.*
+*.log
+
+# editor / tooling
+.idea/
+.vscode/
+.claude/
+.devin/
+*.md
+*.local.json
+.DS_Store
+nul

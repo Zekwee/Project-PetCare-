@@ -26,11 +26,21 @@ class PasswordResetService
 
     public function verify(User $user, string $code): void
     {
-        $hash = Cache::get("pw_reset:{$user->id}");
+        $key = "pw_reset:{$user->id}";
+        $attemptsKey = "pw_reset_attempts:{$user->id}";
+        $hash = Cache::get($key);
         if (! $hash || ! Hash::check($code, $hash)) {
+            $attempts = (int) Cache::get($attemptsKey, 0) + 1;
+            if ($attempts >= 5) {
+                Cache::forget($key);
+                Cache::forget($attemptsKey);
+            } else {
+                Cache::put($attemptsKey, $attempts, now()->addMinutes(config('petcare.email_verification.code_ttl_minutes')));
+            }
             throw ValidationException::withMessages(['code' => ['That code is wrong or expired. Request a new one and try again.']]);
         }
 
-        Cache::forget("pw_reset:{$user->id}");
+        Cache::forget($key);
+        Cache::forget($attemptsKey);
     }
 }

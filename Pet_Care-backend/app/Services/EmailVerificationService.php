@@ -26,12 +26,22 @@ class EmailVerificationService
 
     public function verify(User $user, string $code): void
     {
-        $hash = Cache::get("email_verify:{$user->id}");
+        $key = "email_verify:{$user->id}";
+        $attemptsKey = "email_verify_attempts:{$user->id}";
+        $hash = Cache::get($key);
         if (! $hash || ! Hash::check($code, $hash)) {
+            $attempts = (int) Cache::get($attemptsKey, 0) + 1;
+            if ($attempts >= 5) {
+                Cache::forget($key);
+                Cache::forget($attemptsKey);
+            } else {
+                Cache::put($attemptsKey, $attempts, now()->addMinutes(config('petcare.email_verification.code_ttl_minutes')));
+            }
             throw ValidationException::withMessages(['code' => ['That code is wrong or expired. Tap resend to get a new one.']]);
         }
 
-        Cache::forget("email_verify:{$user->id}");
+        Cache::forget($key);
+        Cache::forget($attemptsKey);
         $user->forceFill(['email_verified_at' => now()])->save();
     }
 }

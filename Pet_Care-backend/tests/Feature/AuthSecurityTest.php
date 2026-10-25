@@ -313,6 +313,60 @@ it('resets the password with the emailed code and revokes old tokens', function 
     $this->postJson('/api/auth/login', ['email' => $user->email, 'password' => 'new-password-123'])->assertOk();
 });
 
+it('invalidates a reset code after five failed attempts', function () {
+    Notification::fake();
+    [$user] = authMember();
+
+    $this->postJson('/api/auth/password/forgot', ['email' => $user->email])->assertOk();
+    $code = null;
+    Notification::assertSentTo($user, PasswordResetCode::class, function ($n) use (&$code) {
+        $code = $n->code;
+
+        return true;
+    });
+
+    foreach (range(1, 5) as $i) {
+        $this->postJson('/api/auth/password/reset', [
+            'email' => $user->email, 'code' => '000000',
+            'password' => 'new-password-123', 'password_confirmation' => 'new-password-123',
+        ])->assertUnprocessable();
+    }
+
+    $this->postJson('/api/auth/password/reset', [
+        'email' => $user->email, 'code' => $code,
+        'password' => 'new-password-123', 'password_confirmation' => 'new-password-123',
+    ])->assertUnprocessable()->assertJsonValidationErrors('code');
+});
+
+it('invalidates an email verification code after five failed attempts', function () {
+    Notification::fake();
+    $this->postJson('/api/auth/register', [
+        'name' => 'New User', 'email' => 'lockout@example.com',
+        'password' => 'password123', 'password_confirmation' => 'password123',
+    ])->assertCreated();
+
+    $code = null;
+    Notification::assertSentTo(
+        User::where('email', 'lockout@example.com')->firstOrFail(),
+        \App\Notifications\VerifyEmailCode::class,
+        function ($n) use (&$code) {
+            $code = $n->code;
+
+            return true;
+        }
+    );
+
+    $user = User::where('email', 'lockout@example.com')->firstOrFail();
+    $token = $user->createToken('mobile')->plainTextToken;
+
+    foreach (range(1, 5) as $i) {
+        $this->withToken($token)->postJson('/api/auth/email/verify', ['code' => '000000'])->assertUnprocessable();
+    }
+
+    $this->withToken($token)->postJson('/api/auth/email/verify', ['code' => $code])->assertUnprocessable();
+    expect($user->refresh()->email_verified_at)->toBeNull();
+});
+
 it('deletes a sole-owner account along with its household and pets', function () {
     [$user, $household] = authMember();
     $pet = Pet::factory()->create(['household_id' => $household->id]);

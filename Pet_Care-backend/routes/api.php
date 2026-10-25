@@ -43,11 +43,11 @@ Route::middleware(['auth:sanctum', SyncUserTimezone::class])->group(function () 
     Route::get('/households', [HouseholdController::class, 'index']);
     Route::post('/households', [HouseholdController::class, 'store']);
     Route::post('/households/{household}/switch', [HouseholdController::class, 'switch']);
-    Route::post('/households/invite', [HouseholdController::class, 'createInvite']);
-    Route::post('/households/invite/preview', [HouseholdController::class, 'previewInvite']);
-    Route::post('/households/invite/accept', [HouseholdController::class, 'acceptInvite']);
+    Route::post('/households/invite', [HouseholdController::class, 'createInvite'])->middleware('throttle:10,1');
+    Route::post('/households/invite/preview', [HouseholdController::class, 'previewInvite'])->middleware('throttle:10,1');
+    Route::post('/households/invite/accept', [HouseholdController::class, 'acceptInvite'])->middleware('throttle:10,1');
     Route::get('/members', [HouseholdController::class, 'members']);
-    Route::post('/members', [HouseholdController::class, 'addMember']);
+    Route::post('/members', [HouseholdController::class, 'addMember'])->middleware('throttle:10,1');
 
     Route::apiResource('pets', PetController::class);
     Route::get('/pets/{pet}/feedings', [FeedingController::class, 'index']);

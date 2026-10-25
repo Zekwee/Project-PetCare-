@@ -4,6 +4,7 @@ use App\Jobs\SendPushNotification;
 use App\Models\Household;
 use App\Models\User;
 use App\Notifications\HouseholdInviteCode;
+use App\Notifications\PasswordResetCode;
 use App\Notifications\VerifyEmailCode;
 use App\Services\GoogleTokenVerifier;
 use Illuminate\Support\Facades\Bus;
@@ -266,4 +267,47 @@ it('confirms to the inviter when an email invite is accepted', function () {
         ->and($joined['title'])->toContain("{$invitee->name} joined")
         ->and($joined['body'])->toContain('accepted your email invite')
         ->and($joined['data']['household_id'])->toBe($household->id);
+});
+
+it('emails a reset code without leaking whether the email exists', function () {
+    Notification::fake();
+    $user = User::factory()->create();
+
+    $generic = ['message' => 'If that email is registered, a reset code is on its way.'];
+    $this->postJson('/api/auth/password/forgot', ['email' => $user->email])->assertOk()->assertJson($generic);
+    $this->postJson('/api/auth/password/forgot', ['email' => 'ghost@example.com'])->assertOk()->assertJson($generic);
+    $this->postJson('/api/auth/password/forgot', [])->assertUnprocessable();
+
+    Notification::assertSentTimes(PasswordResetCode::class, 1);
+    Notification::assertSentTo($user, PasswordResetCode::class);
+});
+
+it('resets the password with the emailed code and revokes old tokens', function () {
+    Notification::fake();
+    [$user] = authMember();
+    $oldToken = $user->createToken('mobile')->plainTextToken;
+
+    $this->postJson('/api/auth/password/forgot', ['email' => $user->email])->assertOk();
+    $code = null;
+    Notification::assertSentTo($user, PasswordResetCode::class, function ($n) use (&$code) {
+        $code = $n->code;
+
+        return true;
+    });
+
+    $this->postJson('/api/auth/password/reset', [
+        'email' => $user->email, 'code' => '000000',
+        'password' => 'new-password-123', 'password_confirmation' => 'new-password-123',
+    ])->assertUnprocessable()->assertJsonValidationErrors('code');
+
+    $this->postJson('/api/auth/password/reset', [
+        'email' => $user->email, 'code' => $code,
+        'password' => 'new-password-123', 'password_confirmation' => 'new-password-123',
+    ])->assertOk();
+
+    expect(Hash::check('new-password-123', $user->refresh()->password))->toBeTrue()
+        ->and($user->tokens()->count())->toBe(0);
+
+    $this->withToken($oldToken)->getJson('/api/auth/me')->assertUnauthorized();
+    $this->postJson('/api/auth/login', ['email' => $user->email, 'password' => 'new-password-123'])->assertOk();
 });

@@ -26,6 +26,8 @@ Route::get('/health', function () {
 Route::post('/auth/register', [AuthController::class, 'register'])->middleware('throttle:10,1');
 Route::post('/auth/login', [AuthController::class, 'login'])->middleware('throttle:10,1');
 Route::post('/auth/google', [AuthController::class, 'google'])->middleware('throttle:10,1');
+Route::post('/auth/password/forgot', [AuthController::class, 'forgotPassword'])->middleware('throttle:6,1');
+Route::post('/auth/password/reset', [AuthController::class, 'resetPassword'])->middleware('throttle:10,1');
 
 Route::get('/records/{record}/file', [MedicalRecordController::class, 'file'])
     ->middleware('signed')->name('records.file');

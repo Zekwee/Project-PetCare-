@@ -3,8 +3,10 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\ForgotPasswordRequest;
 use App\Http\Requests\LoginRequest;
 use App\Http\Requests\RegisterRequest;
+use App\Http\Requests\ResetPasswordRequest;
 use App\Http\Requests\UpdateProfileRequest;
 use App\Http\Resources\HouseholdResource;
 use App\Http\Resources\UserResource;
@@ -12,6 +14,7 @@ use App\Models\Household;
 use App\Models\User;
 use App\Services\EmailVerificationService;
 use App\Services\GoogleTokenVerifier;
+use App\Services\PasswordResetService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
@@ -75,6 +78,40 @@ class AuthController extends Controller
         }
 
         return $this->session($user->refresh(), 'google');
+    }
+
+    public function forgotPassword(ForgotPasswordRequest $request, PasswordResetService $resets): JsonResponse
+    {
+        $user = User::where('email', $request->validated('email'))->first();
+        if ($user) {
+            try {
+                $resets->send($user);
+            } catch (ValidationException) {
+                // Resend cooldown — keep the same generic response.
+            } catch (Throwable $e) {
+                report($e);
+            }
+        }
+
+        return response()->json(['message' => 'If that email is registered, a reset code is on its way.']);
+    }
+
+    public function resetPassword(ResetPasswordRequest $request, PasswordResetService $resets): JsonResponse
+    {
+        $data = $request->validated();
+        $user = User::where('email', $data['email'])->first();
+        if (! $user) {
+            throw ValidationException::withMessages(['code' => ['That code is wrong or expired. Request a new one and try again.']]);
+        }
+
+        $resets->verify($user, $data['code']);
+        $user->forceFill([
+            'password' => $data['password'],
+            'email_verified_at' => $user->email_verified_at ?? now(),
+        ])->save();
+        $user->tokens()->delete();
+
+        return response()->json(['message' => 'Password updated. You can log in with your new password.']);
     }
 
     public function resendVerification(Request $request, EmailVerificationService $verification): JsonResponse

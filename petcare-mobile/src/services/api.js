@@ -84,6 +84,8 @@ export const authApi = {
   google: (idToken) => unwrap(api.post('/auth/google', { id_token: idToken })),
   verifyEmail: (code) => unwrap(api.post('/auth/email/verify', { code })),
   resendVerification: () => unwrap(api.post('/auth/email/resend')),
+  forgotPassword: (email) => unwrap(api.post('/auth/password/forgot', { email })),
+  resetPassword: (body) => unwrap(api.post('/auth/password/reset', body)),
   me: () => unwrap(api.get('/auth/me')),
   update: (form) => {
     if (form instanceof FormData) {

@@ -1,9 +1,11 @@
 import { LinearGradient } from 'expo-linear-gradient';
-import { PawPrint } from 'lucide-react-native';
-import { useEffect, useState } from 'react';
+import { Heart, PawPrint, Sparkles } from 'lucide-react-native';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 import Animated, {
-  useAnimatedProps,
+  Easing,
+  Extrapolation,
+  interpolate,
   useAnimatedStyle,
   useSharedValue,
   withDelay,
@@ -12,176 +14,646 @@ import Animated, {
   withSpring,
   withTiming,
 } from 'react-native-reanimated';
-import Svg, { Path } from 'react-native-svg';
+import Svg, { Circle, Ellipse, G, Path } from 'react-native-svg';
 import { scheduleOnRN } from 'react-native-worklets';
 
 import { useAuth } from '../context/AuthContext';
 import { colors } from '../theme';
-import { EASE_IN_OUT, EASE_OUT, T, useReducedMotion } from './ui';
+import { EASE_OUT, LITE_MOTION, T, useReducedMotion } from './ui';
 
-const AnimatedPath = Animated.createAnimatedComponent(Path);
+const ENTER_MS = 380;
+const WORD_AT = 180;
+const SUB_AT = 280;
+const HOLD_MS = 920;
 
-// Heartbeat in a 360x100 box: a beat on each side, flat in the middle where the paw badge lands.
-const POINTS = [
-  [0, 50], [70, 50], [78, 36], [88, 64], [98, 14], [110, 84], [120, 50],
-  [240, 50], [250, 50], [258, 40], [266, 50], [276, 50], [284, 22], [294, 76], [302, 50], [360, 50],
+let splashFinished = false;
+const splashListeners = new Set();
+
+export function onSplashComplete(listener) {
+  if (splashFinished) {
+    listener();
+    return () => {};
+  }
+  splashListeners.add(listener);
+  return () => splashListeners.delete(listener);
+}
+
+function notifySplashComplete() {
+  if (splashFinished) return;
+  splashFinished = true;
+  splashListeners.forEach((fn) => fn());
+  splashListeners.clear();
+}
+
+const LOVE_PARTICLES = [
+  { id: 'h1', kind: 'heart', left: 132, top: 38, delay: 120, dx: -14 },
+  { id: 'h2', kind: 'heart', left: 162, top: 26, delay: 520, dx: 16 },
+  { id: 'p1', kind: 'sparkle', left: 106, top: 54, delay: 320, dx: -20 },
+  { id: 'p2', kind: 'paw', left: 184, top: 48, delay: 740, dx: 18 },
 ];
-const LINE = `M${POINTS.map(([x, y]) => `${x} ${y}`).join(' L')}`;
-const LINE_LENGTH = POINTS.slice(1).reduce((sum, [x, y], i) => sum + Math.hypot(x - POINTS[i][0], y - POINTS[i][1]), 0);
 
-const SPARKLES = [
-  { top: '18%', left: '14%', size: 14, delay: 0 },
-  { top: '26%', left: '78%', size: 10, delay: 260 },
-  { top: '64%', left: '10%', size: 10, delay: 520 },
-  { top: '70%', left: '84%', size: 16, delay: 140 },
-  { top: '38%', left: '50%', size: 8, delay: 380 },
-  { top: '82%', left: '46%', size: 12, delay: 640 },
-];
+function RisingParticle({ kind, left, top, delay, dx, reduced }) {
+  const p = useSharedValue(0);
 
-const DRAW_MS = 800;
-const BADGE_AT = DRAW_MS - 120;
-const TEXT_AT = BADGE_AT + 260;
-const HOLD_MS = TEXT_AT + 520;
-
-function Sparkle({ top, left, size, delay, reduced }) {
-  const o = useSharedValue(0);
   useEffect(() => {
     if (reduced) return;
-    o.set(withDelay(delay, withRepeat(withSequence(withTiming(0.9, { duration: 420 }), withTiming(0.15, { duration: 520 })), -1, true)));
-  }, [delay, o, reduced]);
-  const style = useAnimatedStyle(() => ({ opacity: o.get(), transform: [{ scale: 0.6 + o.get() * 0.4 }] }));
+    p.set(
+      withDelay(
+        delay,
+        withRepeat(
+          withTiming(1, { duration: 1150, easing: Easing.out(Easing.cubic) }),
+          -1,
+          false,
+        ),
+      ),
+    );
+  }, [delay, p, reduced]);
+
+  const style = useAnimatedStyle(() => {
+    const v = p.get();
+    const opacity = v < 0.22 ? v / 0.22 : 1 - (v - 0.22) / 0.78;
+    return {
+      opacity: Math.max(0, Math.min(1, opacity)),
+      transform: [
+        { translateY: -v * 44 },
+        { translateX: v * dx },
+        { scale: 0.65 + v * 0.45 },
+      ],
+    };
+  });
+
   return (
-    <Animated.View style={[{ position: 'absolute', top, left, width: size, height: size }, style]}>
-      <View style={[styles.sparkBar, { width: size, height: 2, top: size / 2 - 1 }]} />
-      <View style={[styles.sparkBar, { width: 2, height: size, left: size / 2 - 1 }]} />
+    <Animated.View style={[styles.particle, { left, top }, style]} pointerEvents="none">
+      {kind === 'heart' ? (
+        <View style={[styles.particleBubble, { backgroundColor: '#FFF1F2' }]}>
+          <Heart size={13} color="#E11D48" fill="#E11D48" />
+        </View>
+      ) : kind === 'sparkle' ? (
+        <View style={[styles.particleBubble, { backgroundColor: '#FEF3C7' }]}>
+          <Sparkles size={13} color="#D97706" />
+        </View>
+      ) : (
+        <View style={[styles.particleBubble, { backgroundColor: '#FFEDD5' }]}>
+          <PawPrint size={12} color={colors.orangeDark} fill={colors.orangeDark} />
+        </View>
+      )}
     </Animated.View>
   );
 }
 
-function Ripple({ start, reduced }) {
-  const p = useSharedValue(0);
+/**
+ * Custom animated illustration:
+ * A warm pet parent gently petting a happy golden dog (with wagging tail & head lean)
+ * while a cozy cat nuzzles beside them and floating hearts rise up.
+ */
+function PettingScene({ reduced }) {
+  const petCycle = useSharedValue(0);
+  const tailWag = useSharedValue(0);
+  const catNuzzle = useSharedValue(0);
+
   useEffect(() => {
     if (reduced) return;
-    p.set(withDelay(start, withTiming(1, { duration: 900, easing: EASE_OUT })));
-  }, [p, reduced, start]);
-  const style = useAnimatedStyle(() => ({
-    opacity: p.get() === 0 ? 0 : 0.55 * (1 - p.get()),
-    transform: [{ scale: 1 + p.get() * 1.6 }],
+    // Hand petting stroke synced with dog head reaction
+    petCycle.set(
+      withRepeat(
+        withSequence(
+          withTiming(1, { duration: 420, easing: Easing.inOut(Easing.sin) }),
+          withTiming(0, { duration: 420, easing: Easing.inOut(Easing.sin) }),
+        ),
+        -1,
+        true,
+      ),
+    );
+    // Excited fast tail wag
+    tailWag.set(
+      withRepeat(
+        withSequence(
+          withTiming(1, { duration: 160, easing: Easing.inOut(Easing.quad) }),
+          withTiming(-1, { duration: 160, easing: Easing.inOut(Easing.quad) }),
+        ),
+        -1,
+        true,
+      ),
+    );
+    // Cozy cat nuzzle sway
+    catNuzzle.set(
+      withRepeat(
+        withSequence(
+          withTiming(1, { duration: 640, easing: Easing.inOut(Easing.sin) }),
+          withTiming(0, { duration: 640, easing: Easing.inOut(Easing.sin) }),
+        ),
+        -1,
+        true,
+      ),
+    );
+  }, [catNuzzle, petCycle, reduced, tailWag]);
+
+  // Owner's arm & hand stroking forward/back over the dog's head
+  const handStyle = useAnimatedStyle(() => {
+    const v = petCycle.get();
+    return {
+      transform: [
+        { translateX: interpolate(v, [0, 1], [-6, 12]) },
+        { translateY: interpolate(v, [0, 0.5, 1], [0, -5, 3]) },
+        { rotate: `${interpolate(v, [0, 1], [-8, 10])}deg` },
+      ],
+    };
+  });
+
+  // Dog's head leans happily into the hand on every stroke
+  const dogHeadStyle = useAnimatedStyle(() => {
+    const v = petCycle.get();
+    return {
+      transform: [
+        { translateY: interpolate(v, [0, 1], [0, 3]) },
+        { rotate: `${interpolate(v, [0, 1], [-3, 6])}deg` },
+        { scaleY: interpolate(v, [0, 1], [1, 0.96]) },
+      ],
+    };
+  });
+
+  // Dog's wagging tail
+  const dogTailStyle = useAnimatedStyle(() => ({
+    transform: [{ rotate: `${tailWag.get() * 22}deg` }],
   }));
-  return <Animated.View pointerEvents="none" style={[styles.ripple, style]} />;
-}
 
-/** One-time cold-start intro: heartbeat draws in, the paw badge pops with ripples, then the app is revealed. */
-export default function SplashIntro() {
-  const { status } = useAuth();
-  const reduced = useReducedMotion();
-  const { width } = useWindowDimensions();
-  const [done, setDone] = useState(false);
-  const [played, setPlayed] = useState(false);
+  // Cat nuzzling against the owner
+  const catStyle = useAnimatedStyle(() => {
+    const v = catNuzzle.get();
+    return {
+      transform: [
+        { translateX: interpolate(v, [0, 1], [0, -4]) },
+        { translateY: interpolate(v, [0, 1], [0, -2]) },
+        { rotate: `${interpolate(v, [0, 1], [2, -5])}deg` },
+      ],
+    };
+  });
 
-  const draw = useSharedValue(0);
-  const badge = useSharedValue(0);
-  const text = useSharedValue(0);
-  const exit = useSharedValue(0);
+  // Owner gentle nod
+  const ownerHeadStyle = useAnimatedStyle(() => {
+    const v = petCycle.get();
+    return {
+      transform: [
+        { translateY: interpolate(v, [0, 1], [0, 2]) },
+        { rotate: `${interpolate(v, [0, 1], [2, 6])}deg` },
+      ],
+    };
+  });
 
-  useEffect(() => {
-    if (reduced) {
-      badge.set(1);
-      text.set(1);
-      draw.set(1);
-      const t = setTimeout(() => setPlayed(true), 450);
-      return () => clearTimeout(t);
-    }
-    draw.set(withTiming(1, { duration: DRAW_MS, easing: EASE_IN_OUT }));
-    badge.set(withDelay(BADGE_AT, withSpring(1, { duration: 500, dampingRatio: 0.6 })));
-    text.set(withDelay(TEXT_AT, withTiming(1, { duration: 320, easing: EASE_OUT })));
-    const t = setTimeout(() => setPlayed(true), HOLD_MS);
-    return () => clearTimeout(t);
-  }, [badge, draw, reduced, text]);
-
-  const ready = status !== 'loading';
-  const leaving = played && ready;
-
-  useEffect(() => {
-    if (!leaving) return;
-    exit.set(withTiming(1, { duration: reduced ? 200 : 380, easing: EASE_OUT }, (finished) => {
-      if (finished) scheduleOnRN(setDone, true);
-    }));
-  }, [exit, leaving, reduced]);
-
-  const lineProps = useAnimatedProps(() => ({ strokeDashoffset: LINE_LENGTH * (1 - draw.get()) }));
-  const lineStyle = useAnimatedStyle(() => ({ opacity: 1 - badge.get() * 0.55 }));
-  const badgeStyle = useAnimatedStyle(() => ({
-    opacity: Math.min(1, badge.get() * 1.6),
-    transform: [{ scale: 0.6 + badge.get() * 0.4 }],
-  }));
-  const textStyle = useAnimatedStyle(() => ({ opacity: text.get(), transform: [{ translateY: (1 - text.get()) * 10 }] }));
-  const rootStyle = useAnimatedStyle(() => ({ opacity: 1 - exit.get() }));
-  const contentStyle = useAnimatedStyle(() => ({ transform: [{ scale: 1 + exit.get() * 0.08 }] }));
-
-  if (done) return null;
-
-  const lineWidth = Math.min(width, 520);
   return (
-    <Animated.View style={[StyleSheet.absoluteFill, { zIndex: 100 }, rootStyle]} pointerEvents={leaving ? 'none' : 'auto'}>
-      <Pressable accessibilityLabel="PetCare+ is loading" style={StyleSheet.absoluteFill} onPress={() => setPlayed(true)}>
-        <LinearGradient colors={['#FB923C', colors.orange, colors.orangeDark]} start={{ x: 0.1, y: 0 }} end={{ x: 0.9, y: 1 }} style={StyleSheet.absoluteFill} />
-        {SPARKLES.map((s) => (
-          <Sparkle key={`${s.top}-${s.left}`} {...s} reduced={reduced} />
+    <View style={styles.sceneStage}>
+      {/* Glowing cream meadow circle */}
+      <View style={styles.stageCircle}>
+        <View style={styles.stageInnerGlow} />
+        {/* Soft ground cushion */}
+        <View style={styles.groundEllipse} />
+
+        {/* Rising love/care particles */}
+        {(LITE_MOTION ? [] : LOVE_PARTICLES).map((p) => (
+          <RisingParticle key={p.id} {...p} reduced={reduced} />
         ))}
-        <Animated.View style={[styles.center, contentStyle]}>
-          <Animated.View style={lineStyle}>
-            <Svg width={lineWidth} height={(lineWidth * 100) / 360} viewBox="0 0 360 100">
-              <AnimatedPath
-                d={LINE}
-                fill="none"
-                stroke="#fff"
-                strokeWidth={3}
+
+        {/* === PET PARENT (LEFT SIDE) === */}
+        <View style={styles.ownerBodyWrap}>
+          <Svg width={110} height={120} viewBox="0 0 110 120">
+            {/* Warm sweater torso */}
+            <Path
+              d="M18 115 C18 76, 36 62, 56 62 C76 62, 90 78, 92 115 Z"
+              fill="#C2410C"
+            />
+            {/* Collar detail */}
+            <Path d="M42 63 Q56 74 70 63" stroke="#FED7AA" strokeWidth={4} strokeLinecap="round" fill="none" />
+            {/* Neck */}
+            <Path d="M49 52 L49 66 L63 66 L63 52 Z" fill="#FDBA74" />
+          </Svg>
+
+          {/* Owner head (tilts lovingly toward pets) */}
+          <Animated.View style={[styles.ownerHeadWrap, ownerHeadStyle]}>
+            <Svg width={74} height={74} viewBox="0 0 74 74">
+              {/* Back hair */}
+              <Circle cx={34} cy={34} r={24} fill="#2B2623" />
+              {/* Face */}
+              <Circle cx={38} cy={38} r={20} fill="#FED7AA" />
+              {/* Rosy cheek */}
+              <Ellipse cx={46} cy={43} rx={4.5} ry={2.8} fill="#FB7185" opacity={0.45} />
+              {/* Happy closed eye (smiling arc) */}
+              <Path
+                d="M42 35 Q46 31 50 35"
+                stroke="#2B2623"
+                strokeWidth={2.6}
                 strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeDasharray={`${LINE_LENGTH} ${LINE_LENGTH}`}
-                animatedProps={lineProps}
+                fill="none"
+              />
+              {/* Warm smile */}
+              <Path
+                d="M40 46 Q46 51 51 45"
+                stroke="#9A3412"
+                strokeWidth={2.5}
+                strokeLinecap="round"
+                fill="none"
+              />
+              {/* Front hair bangs */}
+              <Path
+                d="M18 32 C20 15, 44 12, 56 24 C50 22, 36 22, 26 30 Z"
+                fill="#2B2623"
               />
             </Svg>
           </Animated.View>
-          <View style={styles.badgeSlot} pointerEvents="none">
-            <Ripple start={BADGE_AT + 80} reduced={reduced} />
-            <Ripple start={BADGE_AT + 340} reduced={reduced} />
-            <Animated.View style={[styles.badge, badgeStyle]}>
-              <PawPrint size={40} color={colors.orangeDark} fill={colors.orangeDark} />
-            </Animated.View>
-          </View>
-          <Animated.View style={[styles.wordmark, textStyle]}>
-            <T w="black" size={34} color="#fff">
+        </View>
+
+        {/* === HAPPY DOG (CENTER-RIGHT, BEING PETTED) === */}
+        <View style={styles.dogWrap}>
+          {/* Wagging tail */}
+          <Animated.View style={[styles.dogTailWrap, dogTailStyle]}>
+            <Svg width={36} height={36} viewBox="0 0 36 36">
+              <Path
+                d="M6 28 Q22 10 30 6"
+                stroke="#D97706"
+                strokeWidth={9}
+                strokeLinecap="round"
+                fill="none"
+              />
+            </Svg>
+          </Animated.View>
+
+          {/* Dog body sitting */}
+          <Svg width={92} height={86} viewBox="0 0 92 86">
+            <Ellipse cx={46} cy={56} rx={28} ry={24} fill="#F59E0B" />
+            {/* Cream chest patch */}
+            <Ellipse cx={36} cy={58} rx={15} ry={16} fill="#FEF3C7" />
+            {/* Red collar + gold tag */}
+            <Path d="M24 38 Q44 45 62 37" stroke="#E11D48" strokeWidth={5.5} strokeLinecap="round" fill="none" />
+            <Circle cx={42} cy={43} r={4.5} fill="#FBBF24" />
+            {/* Front paws */}
+            <Ellipse cx={30} cy={76} rx={8} ry={5} fill="#FEF3C7" />
+            <Ellipse cx={52} cy={76} rx={8} ry={5} fill="#FEF3C7" />
+          </Svg>
+
+          {/* Dog head (reacts to petting hand!) */}
+          <Animated.View style={[styles.dogHeadWrap, dogHeadStyle]}>
+            <Svg width={78} height={68} viewBox="0 0 78 68">
+              {/* Floppy left ear */}
+              <Ellipse cx={16} cy={36} rx={9} ry={17} transform="rotate(14 16 36)" fill="#B45309" />
+              {/* Floppy right ear */}
+              <Ellipse cx={62} cy={36} rx={9} ry={17} transform="rotate(-14 62 36)" fill="#B45309" />
+              {/* Head base */}
+              <Circle cx={39} cy={34} r={23} fill="#F59E0B" />
+              {/* Eye spot */}
+              <Circle cx={29} cy={31} r={7.5} fill="#B45309" opacity={0.35} />
+              {/* Snout */}
+              <Ellipse cx={37} cy={42} rx={12} ry={9} fill="#FEF3C7" />
+              {/* Happy closed eyes (^ ^) because it's being petted! */}
+              <Path d="M24 31 Q28 26 32 31" stroke="#2B2623" strokeWidth={2.6} strokeLinecap="round" fill="none" />
+              <Path d="M44 31 Q48 26 52 31" stroke="#2B2623" strokeWidth={2.6} strokeLinecap="round" fill="none" />
+              {/* Blush cheeks */}
+              <Ellipse cx={21} cy={38} rx={4} ry={2.4} fill="#FB7185" opacity={0.55} />
+              <Ellipse cx={55} cy={38} rx={4} ry={2.4} fill="#FB7185" opacity={0.55} />
+              {/* Nose */}
+              <Ellipse cx={37} cy={38} rx={4.5} ry={3.3} fill="#2B2623" />
+              {/* Happy tongue */}
+              <Path d="M34 46 Q37 54 40 46" fill="#FB7185" />
+              <Path d="M31 44 Q37 49 43 44" stroke="#2B2623" strokeWidth={2.2} strokeLinecap="round" fill="none" />
+            </Svg>
+          </Animated.View>
+        </View>
+
+        {/* === COZY CAT (NUZZLING IN FRONT) === */}
+        <Animated.View style={[styles.catWrap, catStyle]}>
+          <Svg width={64} height={60} viewBox="0 0 64 60">
+            {/* Cat tail */}
+            <Path d="M48 48 Q60 36 56 24" stroke="#FB923C" strokeWidth={6} strokeLinecap="round" fill="none" />
+            {/* Body */}
+            <Ellipse cx={32} cy={44} rx={16} ry={12} fill="#FB923C" />
+            {/* Ears */}
+            <Path d="M16 26 L18 11 L28 20 Z" fill="#EA580C" />
+            <Path d="M44 26 L42 11 L32 20 Z" fill="#EA580C" />
+            {/* Head */}
+            <Circle cx={30} cy={27} r={14} fill="#FB923C" />
+            {/* Purring closed eyes */}
+            <Path d="M21 26 Q24 23 27 26" stroke="#2B2623" strokeWidth={2.2} strokeLinecap="round" fill="none" />
+            <Path d="M33 26 Q36 23 39 26" stroke="#2B2623" strokeWidth={2.2} strokeLinecap="round" fill="none" />
+            {/* Pink nose & smile */}
+            <Circle cx={30} cy={30} r={2.2} fill="#FB7185" />
+            <Path d="M26 33 Q30 36 34 33" stroke="#2B2623" strokeWidth={1.8} strokeLinecap="round" fill="none" />
+          </Svg>
+        </Animated.View>
+
+        {/* === ANIMATED PETTING ARM & HAND (STROKING THE DOG'S HEAD) === */}
+        <Animated.View style={[styles.pettingHandWrap, handStyle]} pointerEvents="none">
+          <Svg width={96} height={54} viewBox="0 0 96 54">
+            <G>
+              {/* Sweater sleeve reaching over */}
+              <Path
+                d="M6 34 Q36 14 64 18"
+                stroke="#EA580C"
+                strokeWidth={16}
+                strokeLinecap="round"
+                fill="none"
+              />
+              {/* Cuff */}
+              <Path
+                d="M62 11 L62 25"
+                stroke="#FED7AA"
+                strokeWidth={5}
+                strokeLinecap="round"
+              />
+              {/* Loving hand gently curved on top of pet's head */}
+              <Path
+                d="M62 18 Q76 14 84 23 Q78 29 64 24 Z"
+                fill="#FED7AA"
+              />
+            </G>
+          </Svg>
+        </Animated.View>
+      </View>
+    </View>
+  );
+}
+
+export default function SplashIntro() {
+  const { status } = useAuth();
+  const reduced = useReducedMotion();
+  const { height } = useWindowDimensions();
+  const [done, setDone] = useState(false);
+
+  const playedRef = useRef(false);
+  const exitingRef = useRef(false);
+  const statusRef = useRef(status);
+
+  const stagePop = useSharedValue(0);
+  const word = useSharedValue(0);
+  const sub = useSharedValue(0);
+  const exit = useSharedValue(0);
+
+  const tryExit = useCallback(() => {
+    if (exitingRef.current || !playedRef.current || statusRef.current === 'loading') return;
+    exitingRef.current = true;
+    const finish = () => setDone(true);
+    // Trigger Home UI-thread choreography immediately with zero React state re-render in between
+    notifySplashComplete();
+    exit.set(
+      withTiming(1, { duration: reduced ? 120 : 250, easing: Easing.out(Easing.cubic) }, (finished) => {
+        if (finished) scheduleOnRN(finish);
+      }),
+    );
+  }, [exit, reduced]);
+
+  useEffect(() => {
+    statusRef.current = status;
+    tryExit();
+  }, [status, tryExit]);
+
+  useEffect(() => {
+    splashFinished = false;
+    playedRef.current = false;
+    exitingRef.current = false;
+    if (reduced) {
+      stagePop.set(1);
+      word.set(1);
+      sub.set(1);
+      const t = setTimeout(() => {
+        playedRef.current = true;
+        tryExit();
+      }, 360);
+      return () => clearTimeout(t);
+    }
+    stagePop.set(withSpring(1, { duration: ENTER_MS, dampingRatio: 0.78 }));
+    word.set(withDelay(WORD_AT, withSpring(1, { duration: 340, dampingRatio: 0.8 })));
+    sub.set(withDelay(SUB_AT, withTiming(1, { duration: 220, easing: EASE_OUT })));
+
+    const t = setTimeout(() => {
+      playedRef.current = true;
+      tryExit();
+    }, HOLD_MS);
+    return () => clearTimeout(t);
+  }, [reduced, stagePop, sub, tryExit, word]);
+
+  const skip = () => {
+    playedRef.current = true;
+    tryExit();
+  };
+
+  // Pure GPU transform + opacity (constant bottom radius avoids per-frame Android clip-path rasterization)
+  const curtainStyle = useAnimatedStyle(() => {
+    const e = exit.get();
+    return {
+      opacity: interpolate(e, [0, 0.78, 1], [1, 1, 0], Extrapolation.CLAMP),
+      transform: [
+        {
+          translateY: interpolate(e, [0, 1], [0, -(height - 160)], Extrapolation.CLAMP),
+        },
+      ],
+    };
+  });
+
+  const stageStyle = useAnimatedStyle(() => {
+    const p = stagePop.get();
+    const e = exit.get();
+    return {
+      opacity: p * interpolate(e, [0, 0.55], [1, 0], Extrapolation.CLAMP),
+      transform: [
+        { scale: interpolate(p, [0, 1], [0.78, 1]) * interpolate(e, [0, 0.6], [1, 0.84], Extrapolation.CLAMP) },
+        { translateY: interpolate(p, [0, 1], [24, 0]) + interpolate(e, [0, 0.6], [0, -36], Extrapolation.CLAMP) },
+      ],
+    };
+  });
+
+  const wordStyle = useAnimatedStyle(() => {
+    const w = word.get();
+    const e = exit.get();
+    return {
+      opacity: w * interpolate(e, [0, 0.45], [1, 0], Extrapolation.CLAMP),
+      transform: [{ translateY: (1 - w) * 20 - e * 24 }],
+    };
+  });
+
+  const subStyle = useAnimatedStyle(() => {
+    const s = sub.get();
+    const e = exit.get();
+    return {
+      opacity: s * interpolate(e, [0, 0.4], [1, 0], Extrapolation.CLAMP),
+      transform: [{ translateY: (1 - s) * 12 - e * 20 }],
+    };
+  });
+
+  if (done) return null;
+
+  return (
+    <Pressable onPress={skip} style={StyleSheet.absoluteFill} accessibilityLabel="PetCare+ loading">
+      <Animated.View style={[styles.curtain, curtainStyle]}>
+        <LinearGradient
+          colors={['#9A3412', '#C2410C', '#EA580C']}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 1, y: 1 }}
+          style={styles.fill}>
+          <View style={styles.bgOrbTop} />
+          <View style={styles.bgOrbBottom} />
+
+          <Animated.View style={stageStyle}>
+            <PettingScene reduced={reduced} />
+          </Animated.View>
+
+          <Animated.View style={[styles.wordRow, wordStyle]}>
+            <T w="black" size={40} color="#FFFFFF" style={styles.wordmark}>
               PetCare+
             </T>
-            <T w="bold" size={15} color="#FFEDD5">
-              Care for every paw
+            <View style={styles.wordDot} />
+          </Animated.View>
+
+          <Animated.View style={[styles.subWrap, subStyle]}>
+            <T w="bold" size={13} color="rgba(255,255,255,0.9)" style={styles.subText}>
+              CARE TOGETHER, EVERY DAY
             </T>
           </Animated.View>
-        </Animated.View>
-      </Pressable>
-    </Animated.View>
+        </LinearGradient>
+      </Animated.View>
+    </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
-  center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
-  badgeSlot: { position: 'absolute', alignItems: 'center', justifyContent: 'center', width: 88, height: 88 },
-  badge: {
-    width: 84,
-    height: 84,
-    borderRadius: 26,
-    backgroundColor: '#fff',
+  curtain: {
+    flex: 1,
+    marginBottom: -40,
+    paddingBottom: 40,
+    borderBottomLeftRadius: 36,
+    borderBottomRightRadius: 36,
+    overflow: 'hidden',
+  },
+  fill: {
+    flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    shadowColor: '#7C2D12',
-    shadowOpacity: 0.3,
-    shadowRadius: 18,
-    shadowOffset: { width: 0, height: 10 },
-    elevation: 10,
   },
-  ripple: { position: 'absolute', width: 84, height: 84, borderRadius: 42, borderWidth: 2, borderColor: '#fff' },
-  wordmark: { position: 'absolute', top: '62%', alignItems: 'center', gap: 2 },
-  sparkBar: { position: 'absolute', backgroundColor: '#fff', borderRadius: 1 },
+  bgOrbTop: {
+    position: 'absolute',
+    top: -90,
+    right: -70,
+    width: 260,
+    height: 260,
+    borderRadius: 130,
+    backgroundColor: 'rgba(253, 230, 138, 0.12)',
+  },
+  bgOrbBottom: {
+    position: 'absolute',
+    bottom: -110,
+    left: -80,
+    width: 280,
+    height: 280,
+    borderRadius: 140,
+    backgroundColor: 'rgba(255, 255, 255, 0.08)',
+  },
+  sceneStage: {
+    width: 240,
+    height: 220,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: 14,
+  },
+  stageCircle: {
+    width: 216,
+    height: 216,
+    borderRadius: 108,
+    backgroundColor: '#FFF7ED',
+    borderWidth: 5,
+    borderColor: 'rgba(255,255,255,0.35)',
+    overflow: 'hidden',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  stageInnerGlow: {
+    position: 'absolute',
+    top: 18,
+    width: 150,
+    height: 150,
+    borderRadius: 75,
+    backgroundColor: '#FFEDD5',
+    opacity: 0.7,
+  },
+  groundEllipse: {
+    position: 'absolute',
+    bottom: -14,
+    width: 210,
+    height: 58,
+    borderRadius: 105,
+    backgroundColor: '#FDE68A',
+    opacity: 0.65,
+  },
+  ownerBodyWrap: {
+    position: 'absolute',
+    left: 6,
+    bottom: -4,
+  },
+  ownerHeadWrap: {
+    position: 'absolute',
+    left: 16,
+    top: 4,
+  },
+  dogWrap: {
+    position: 'absolute',
+    right: 12,
+    bottom: 8,
+    width: 96,
+    height: 118,
+    alignItems: 'center',
+    justifyContent: 'flex-end',
+  },
+  dogHeadWrap: {
+    position: 'absolute',
+    top: 6,
+    left: 4,
+  },
+  dogTailWrap: {
+    position: 'absolute',
+    right: -6,
+    bottom: 26,
+  },
+  catWrap: {
+    position: 'absolute',
+    left: 66,
+    bottom: 4,
+  },
+  pettingHandWrap: {
+    position: 'absolute',
+    left: 52,
+    top: 66,
+  },
+  particle: {
+    position: 'absolute',
+    zIndex: 10,
+  },
+  particleBubble: {
+    width: 24,
+    height: 24,
+    borderRadius: 12,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.9)',
+  },
+  wordRow: {
+    flexDirection: 'row',
+    alignItems: 'baseline',
+    marginTop: 6,
+  },
+  wordmark: {
+    letterSpacing: -0.8,
+  },
+  wordDot: {
+    width: 9,
+    height: 9,
+    borderRadius: 5,
+    backgroundColor: '#FDE68A',
+    marginLeft: 3,
+  },
+  subWrap: {
+    marginTop: 8,
+    paddingHorizontal: 14,
+    paddingVertical: 5,
+    borderRadius: 999,
+    backgroundColor: 'rgba(255,255,255,0.16)',
+  },
+  subText: {
+    letterSpacing: 1.8,
+  },
 });

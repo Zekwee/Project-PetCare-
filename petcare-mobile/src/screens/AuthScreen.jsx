@@ -1,11 +1,22 @@
 import * as Google from 'expo-auth-session/providers/google';
+import { LinearGradient } from 'expo-linear-gradient';
 import * as WebBrowser from 'expo-web-browser';
-import { PawPrint } from 'lucide-react-native';
-import { useState } from 'react';
-import { KeyboardAvoidingView, Platform, Pressable, ScrollView, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { Heart, Syringe, Utensils } from 'lucide-react-native';
+import { useEffect, useState } from 'react';
+import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import Animated, {
+  Easing,
+  useAnimatedStyle,
+  useSharedValue,
+  withDelay,
+  withRepeat,
+  withSequence,
+  withSpring,
+  withTiming,
+} from 'react-native-reanimated';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { PrimaryButton, Field, T } from '../components/ui';
+import { EASE_OUT, Field, PrimaryButton, T, useReducedMotion } from '../components/ui';
 import { useAuth } from '../context/AuthContext';
 import { authApi, errorMessage, fieldErrors } from '../services/api';
 import { colors } from '../theme';
@@ -19,12 +30,41 @@ const GOOGLE_CLIENTS = {
   iosClientId: process.env.EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID,
 };
 
-// Google does not allow custom-scheme OAuth redirects for Android clients, so native
-// sign-in goes through the Google Sign-In sheet (Play Services). Web keeps the
-// browser auth-session flow. Loaded lazily so the web bundle never touches it.
 const NativeSignin = Platform.OS === 'web' ? null : require('@react-native-google-signin/google-signin');
 
+function OrbitBadge({ children, style, delay, reduced }) {
+  const float = useSharedValue(0);
+  useEffect(() => {
+    if (reduced) return;
+    float.set(
+      withDelay(
+        delay,
+        withRepeat(
+          withSequence(
+            withTiming(1, { duration: 950, easing: Easing.inOut(Easing.quad) }),
+            withTiming(0, { duration: 950, easing: Easing.inOut(Easing.quad) }),
+          ),
+          -1,
+          true,
+        ),
+      ),
+    );
+  }, [delay, float, reduced]);
+
+  const animStyle = useAnimatedStyle(() => ({
+    transform: [
+      { translateY: -float.get() * 8 },
+      { rotate: `${(float.get() - 0.5) * 12}deg` },
+      { scale: 0.94 + float.get() * 0.1 },
+    ],
+  }));
+
+  return <Animated.View style={[styles.orbitBadge, style, animStyle]}>{children}</Animated.View>;
+}
+
 export default function AuthScreen() {
+  const insets = useSafeAreaInsets();
+  const reduced = useReducedMotion();
   const { login, register, loginWithGoogle } = useAuth();
   const [mode, setMode] = useState('login');
   const [form, setForm] = useState({ name: '', email: '', password: '', household_name: '', code: '', password_confirmation: '' });
@@ -33,6 +73,47 @@ export default function AuthScreen() {
   const [error, setError] = useState(null);
   const [errors, setErrors] = useState({});
   const [notice, setNotice] = useState(null);
+
+  const headerDrop = useSharedValue(reduced ? 1 : 0);
+  const mascotEnter = useSharedValue(reduced ? 1 : 0);
+  const mascotBob = useSharedValue(0);
+  const formRise = useSharedValue(reduced ? 1 : 0);
+
+  useEffect(() => {
+    if (reduced) return;
+    headerDrop.set(withSpring(1, { duration: 480, dampingRatio: 0.86 }));
+    mascotEnter.set(withDelay(180, withSpring(1, { duration: 540, dampingRatio: 0.76 })));
+    formRise.set(withDelay(120, withTiming(1, { duration: 420, easing: EASE_OUT })));
+    mascotBob.set(
+      withRepeat(
+        withSequence(
+          withTiming(1, { duration: 1100, easing: Easing.inOut(Easing.quad) }),
+          withTiming(0, { duration: 1100, easing: Easing.inOut(Easing.quad) }),
+        ),
+        -1,
+        true,
+      ),
+    );
+  }, [formRise, headerDrop, mascotBob, mascotEnter, reduced]);
+
+  const headerStyle = useAnimatedStyle(() => ({
+    opacity: headerDrop.get(),
+    transform: [{ translateY: (1 - headerDrop.get()) * -90 }],
+  }));
+
+  const mascotStyle = useAnimatedStyle(() => ({
+    opacity: mascotEnter.get(),
+    transform: [
+      { translateX: (1 - mascotEnter.get()) * 90 },
+      { translateY: -mascotBob.get() * 7 },
+      { rotate: `${(mascotBob.get() - 0.5) * 3}deg` },
+    ],
+  }));
+
+  const formStyle = useAnimatedStyle(() => ({
+    opacity: formRise.get(),
+    transform: [{ translateY: (1 - formRise.get()) * 36 }],
+  }));
 
   const googleConfigured = !!WEB_CLIENT_ID;
   const [, , googlePrompt] = Google.useIdTokenAuthRequest(GOOGLE_CLIENTS);
@@ -132,7 +213,12 @@ export default function AuthScreen() {
     setNotice(null);
     try {
       if (isRegister) {
-        await register({ name: form.name.trim(), email: form.email.trim(), password: form.password, household_name: form.household_name.trim() || undefined });
+        await register({
+          name: form.name.trim(),
+          email: form.email.trim(),
+          password: form.password,
+          household_name: form.household_name.trim() || undefined,
+        });
       } else {
         await login({ email: form.email.trim(), password: form.password });
       }
@@ -144,104 +230,257 @@ export default function AuthScreen() {
   };
 
   const canSubmit = isRecovery
-    ? (mode === 'forgot' ? !!form.email.trim() : form.code.trim().length === 6 && form.password && form.password_confirmation)
+    ? mode === 'forgot'
+      ? !!form.email.trim()
+      : form.code.trim().length === 6 && form.password && form.password_confirmation
     : form.email.trim() && form.password && (!isRegister || form.name.trim());
 
+  const heading = mode === 'forgot' ? 'Forgot Password' : mode === 'reset' ? 'Reset Password' : isRegister ? 'Create Account' : 'Welcome Back';
+
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: colors.cream }}>
+    <View style={{ flex: 1, backgroundColor: colors.cream }}>
       <KeyboardAvoidingView style={{ flex: 1 }} behavior="padding">
-        <ScrollView contentContainerStyle={{ padding: 24, flexGrow: 1, justifyContent: 'center' }} keyboardShouldPersistTaps="handled">
-          <View style={{ alignItems: 'center', marginBottom: 28 }}>
-            <View style={{ width: 72, height: 72, borderRadius: 24, backgroundColor: colors.orange, alignItems: 'center', justifyContent: 'center' }}>
-              <PawPrint size={36} color="#fff" fill="#fff" />
-            </View>
-            <T w="black" size={30} style={{ marginTop: 12 }}>
-              PetCare<T w="black" size={30} color={colors.orange}>+</T>
-            </T>
-            <T w="regular" size={15} color={colors.mute} style={{ textAlign: 'center', marginTop: 4 }}>
-              {mode === 'forgot' ? "We'll email you a reset code." : mode === 'reset' ? 'Enter the code from your email and pick a new password.' : 'Care together, every day.'}
-            </T>
-          </View>
-
-          {notice ? (
-            <T w="bold" size={13} color={colors.sageDark} style={{ marginBottom: 10 }}>
-              {notice}
-            </T>
-          ) : null}
-
-          {isRegister ? <Field label="Your name" value={form.name} onChangeText={set('name')} placeholder="Coca" autoComplete="name" error={errors.name?.[0]} /> : null}
-          <Field label="Email" value={form.email} onChangeText={set('email')} placeholder="you@example.com" autoCapitalize="none" autoComplete="email" keyboardType="email-address" error={errors.email?.[0]} />
-          {mode === 'reset' ? (
-            <Field
-              label="Reset code"
-              value={form.code}
-              onChangeText={(v) => set('code')(v.replace(/[^0-9]/g, '').slice(0, 6))}
-              placeholder="123456"
-              keyboardType="number-pad"
-              autoComplete="one-time-code"
-              error={errors.code?.[0]}
-              style={{ textAlign: 'center', letterSpacing: 8, fontSize: 22 }}
-            />
-          ) : null}
-          {mode !== 'forgot' ? <Field label={mode === 'reset' ? 'New password' : 'Password'} value={form.password} onChangeText={set('password')} placeholder="At least 8 characters" secureTextEntry autoComplete={isRegister || mode === 'reset' ? 'new-password' : 'current-password'} error={errors.password?.[0]} /> : null}
-          {mode === 'reset' ? <Field label="Confirm new password" value={form.password_confirmation} onChangeText={set('password_confirmation')} placeholder="Repeat your new password" secureTextEntry autoComplete="new-password" error={errors.password_confirmation?.[0]} /> : null}
-          {isRegister ? <Field label="Household name (optional)" value={form.household_name} onChangeText={set('household_name')} placeholder="Happy Paws Home" /> : null}
-
-          {mode === 'login' ? (
-            <Pressable
-              accessibilityRole="button"
-              onPress={() => {
-                setMode('forgot');
-                setError(null);
-                setErrors({});
-                setNotice(null);
-              }}
-              style={{ alignSelf: 'flex-end', marginTop: -4, marginBottom: 10, minHeight: 32, justifyContent: 'center' }}>
-              <T w="bold" size={13} color={colors.orangeDark}>
-                Forgot password?
-              </T>
-            </Pressable>
-          ) : null}
-
-          {error && !Object.keys(errors).length ? (
-            <T w="bold" size={13} color={colors.red} style={{ marginBottom: 10 }}>
-              {error}
-            </T>
-          ) : null}
-          <PrimaryButton title={mode === 'forgot' ? 'Send reset code' : mode === 'reset' ? 'Reset password' : isRegister ? 'Create account' : 'Log in'} loading={busy} disabled={!canSubmit || googleBusy} onPress={submit} />
-          {!isRecovery && googleConfigured ? (
-            <>
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, marginVertical: 14 }}>
-                <View style={{ flex: 1, height: 1, backgroundColor: colors.track }} />
-                <T w="bold" size={12} color={colors.mute}>
-                  OR
+        <ScrollView contentContainerStyle={{ flexGrow: 1, paddingBottom: 32 }} keyboardShouldPersistTaps="handled">
+          {/* Curved animated hero header matching the TikTok Foodie showcase */}
+          <Animated.View style={headerStyle}>
+            <LinearGradient
+              colors={['#9A3412', '#C2410C', '#EA580C']}
+              start={{ x: 0, y: 0 }}
+              end={{ x: 1, y: 1 }}
+              style={[styles.hero, { paddingTop: insets.top + 20 }]}>
+              <View style={styles.heroGlow} pointerEvents="none" />
+              <View style={styles.heroLeft}>
+                <View style={{ flexDirection: 'row', alignItems: 'baseline' }}>
+                  <T w="black" size={30} color="#FFFFFF">
+                    PetCare
+                  </T>
+                  <T w="black" size={32} color="#FDE68A">
+                    +.
+                  </T>
+                </View>
+                <T w="regular" size={13} color="rgba(255,255,255,0.85)" style={{ marginTop: 6, lineHeight: 19 }}>
+                  Healthy routines,{'\n'}right at home.
                 </T>
-                <View style={{ flex: 1, height: 1, backgroundColor: colors.track }} />
               </View>
-              <PrimaryButton title="Continue with Google" loading={googleBusy} disabled={busy} color="#fff" textColor={colors.ink} style={{ borderWidth: 1, borderColor: colors.border }} onPress={googleSignIn} />
-              <T w="regular" size={11} color={colors.mute} style={{ textAlign: 'center', marginTop: 6 }}>
-                Google accounts are verified automatically — no code needed.
+
+              <Animated.View style={[styles.heroRight, mascotStyle]} pointerEvents="none">
+                <View style={styles.mascotAura} />
+                <OrbitBadge style={{ top: 2, left: 4 }} delay={0} reduced={reduced}>
+                  <Utensils size={13} color={colors.orangeDark} />
+                </OrbitBadge>
+                <OrbitBadge style={{ top: 8, right: 6 }} delay={280} reduced={reduced}>
+                  <Heart size={13} color="#EF4444" fill="#EF4444" />
+                </OrbitBadge>
+                <OrbitBadge style={{ bottom: 14, left: -4 }} delay={520} reduced={reduced}>
+                  <Syringe size={13} color={colors.sageDark} />
+                </OrbitBadge>
+                <View style={{ flexDirection: 'row', alignItems: 'flex-end' }}>
+                  <T size={44} style={{ marginRight: -10, marginBottom: 2 }}>
+                    🐱
+                  </T>
+                  <T size={68}>🐶</T>
+                </View>
+              </Animated.View>
+            </LinearGradient>
+          </Animated.View>
+
+          <Animated.View style={[styles.formWrap, formStyle]}>
+            <T w="black" size={26} style={{ marginBottom: 4 }}>
+              {heading}
+            </T>
+            <T w="regular" size={14} color={colors.mute} style={{ marginBottom: 18 }}>
+              {mode === 'forgot'
+                ? "We'll email you a 6-digit reset code."
+                : mode === 'reset'
+                  ? 'Enter the code from your email and pick a new password.'
+                  : isRegister
+                    ? 'Start tracking feedings, schedules, and health records.'
+                    : 'Sign in to check on your pets and today’s care.'}
+            </T>
+
+            {notice ? (
+              <T w="bold" size={13} color={colors.sageDark} style={{ marginBottom: 10 }}>
+                {notice}
               </T>
-            </>
-          ) : null}
-          <PrimaryButton
-            title={isRecovery ? 'Back to log in' : isRegister ? 'I already have an account' : 'Create a new account'}
-            small
-            color="transparent"
-            textColor={colors.orangeDark}
-            style={{ marginTop: 8 }}
-            onPress={() => {
-              if (isRecovery) backToLogin();
-              else {
-                setMode(isRegister ? 'login' : 'register');
-                setError(null);
-                setErrors({});
-                setNotice(null);
-              }
-            }}
-          />
+            ) : null}
+
+            {isRegister ? (
+              <Field label="Your name" value={form.name} onChangeText={set('name')} placeholder="Coca" autoComplete="name" error={errors.name?.[0]} />
+            ) : null}
+            <Field
+              label="Email"
+              value={form.email}
+              onChangeText={set('email')}
+              placeholder="you@example.com"
+              autoCapitalize="none"
+              autoComplete="email"
+              keyboardType="email-address"
+              error={errors.email?.[0]}
+            />
+            {mode === 'reset' ? (
+              <Field
+                label="Reset code"
+                value={form.code}
+                onChangeText={(v) => set('code')(v.replace(/[^0-9]/g, '').slice(0, 6))}
+                placeholder="123456"
+                keyboardType="number-pad"
+                autoComplete="one-time-code"
+                error={errors.code?.[0]}
+                style={{ textAlign: 'center', letterSpacing: 8, fontSize: 22 }}
+              />
+            ) : null}
+            {mode !== 'forgot' ? (
+              <Field
+                label={mode === 'reset' ? 'New password' : 'Password'}
+                value={form.password}
+                onChangeText={set('password')}
+                placeholder="At least 8 characters"
+                secureTextEntry
+                autoComplete={isRegister || mode === 'reset' ? 'new-password' : 'current-password'}
+                error={errors.password?.[0]}
+              />
+            ) : null}
+            {mode === 'reset' ? (
+              <Field
+                label="Confirm new password"
+                value={form.password_confirmation}
+                onChangeText={set('password_confirmation')}
+                placeholder="Repeat your new password"
+                secureTextEntry
+                autoComplete="new-password"
+                error={errors.password_confirmation?.[0]}
+              />
+            ) : null}
+            {isRegister ? (
+              <Field label="Household name (optional)" value={form.household_name} onChangeText={set('household_name')} placeholder="Happy Paws Home" />
+            ) : null}
+
+            {mode === 'login' ? (
+              <Pressable
+                accessibilityRole="button"
+                onPress={() => {
+                  setMode('forgot');
+                  setError(null);
+                  setErrors({});
+                  setNotice(null);
+                }}
+                style={{ alignSelf: 'flex-end', marginTop: -4, marginBottom: 12, minHeight: 32, justifyContent: 'center' }}>
+                <T w="bold" size={13} color={colors.orangeDark}>
+                  Forgot Password?
+                </T>
+              </Pressable>
+            ) : null}
+
+            {error && !Object.keys(errors).length ? (
+              <T w="bold" size={13} color={colors.red} style={{ marginBottom: 10 }}>
+                {error}
+              </T>
+            ) : null}
+
+            <PrimaryButton
+              title={mode === 'forgot' ? 'Send reset code' : mode === 'reset' ? 'Reset password' : isRegister ? 'Create account' : 'Log In'}
+              loading={busy}
+              disabled={!canSubmit || googleBusy}
+              onPress={submit}
+            />
+
+            {!isRecovery && googleConfigured ? (
+              <>
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, marginVertical: 14 }}>
+                  <View style={{ flex: 1, height: 1, backgroundColor: colors.track }} />
+                  <T w="bold" size={12} color={colors.mute}>
+                    Or continue with
+                  </T>
+                  <View style={{ flex: 1, height: 1, backgroundColor: colors.track }} />
+                </View>
+                <PrimaryButton
+                  title="Continue with Google"
+                  loading={googleBusy}
+                  disabled={busy}
+                  color="#fff"
+                  textColor={colors.ink}
+                  style={{ borderWidth: 1, borderColor: colors.border }}
+                  onPress={googleSignIn}
+                />
+                <T w="regular" size={11} color={colors.mute} style={{ textAlign: 'center', marginTop: 6 }}>
+                  Google accounts are verified automatically — no code needed.
+                </T>
+              </>
+            ) : null}
+
+            <PrimaryButton
+              title={isRecovery ? 'Back to log in' : isRegister ? 'Already have an account? Log In' : "Don't have an account? Sign Up"}
+              small
+              color="transparent"
+              textColor={colors.orangeDark}
+              style={{ marginTop: 8 }}
+              onPress={() => {
+                if (isRecovery) backToLogin();
+                else {
+                  setMode(isRegister ? 'login' : 'register');
+                  setError(null);
+                  setErrors({});
+                  setNotice(null);
+                }
+              }}
+            />
+          </Animated.View>
         </ScrollView>
       </KeyboardAvoidingView>
-    </SafeAreaView>
+    </View>
   );
 }
+
+const styles = StyleSheet.create({
+  hero: {
+    minHeight: 224,
+    paddingHorizontal: 24,
+    paddingBottom: 24,
+    borderBottomLeftRadius: 36,
+    borderBottomRightRadius: 36,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    overflow: 'hidden',
+  },
+  heroGlow: {
+    position: 'absolute',
+    right: -24,
+    top: -30,
+    width: 190,
+    height: 190,
+    borderRadius: 95,
+    backgroundColor: 'rgba(253,230,138,0.18)',
+  },
+  heroLeft: {
+    flex: 1,
+    paddingRight: 8,
+  },
+  heroRight: {
+    width: 146,
+    height: 136,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  mascotAura: {
+    position: 'absolute',
+    width: 112,
+    height: 112,
+    borderRadius: 56,
+    backgroundColor: 'rgba(255,255,255,0.16)',
+  },
+  orbitBadge: {
+    position: 'absolute',
+    width: 28,
+    height: 28,
+    borderRadius: 14,
+    backgroundColor: '#FFFFFF',
+    alignItems: 'center',
+    justifyContent: 'center',
+    zIndex: 2,
+  },
+  formWrap: {
+    paddingHorizontal: 24,
+    paddingTop: 24,
+  },
+});

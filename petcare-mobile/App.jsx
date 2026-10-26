@@ -9,7 +9,7 @@ import NetInfo from '@react-native-community/netinfo';
 import { QueryClient, QueryClientProvider, focusManager, onlineManager } from '@tanstack/react-query';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
-import { ActivityIndicator, AppState, Platform, View } from 'react-native';
+import { AppState, Platform, View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import ErrorBoundary from './src/components/ErrorBoundary';
@@ -45,13 +45,8 @@ export default function App() {
     return () => sub.remove();
   }, []);
 
-  if (!fontsLoaded) {
-    return (
-      <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.cream }}>
-        <ActivityIndicator size="large" color={colors.orange} />
-      </View>
-    );
-  }
+  // Same terracotta as the splash's first frame, so font loading never flashes a different screen.
+  if (!fontsLoaded) return <View style={{ flex: 1, backgroundColor: '#B23A0E' }} />;
 
   return (
     <SafeAreaProvider>

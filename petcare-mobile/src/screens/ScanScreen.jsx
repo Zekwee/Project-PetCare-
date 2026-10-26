@@ -118,7 +118,7 @@ export default function ScanScreen({ route }) {
 
   return (
     <SafeAreaView edges={['top']} style={{ flex: 1, backgroundColor: colors.cream }}>
-      <ScrollView contentContainerStyle={{ paddingBottom: 140 }}>
+      <ScrollView contentContainerStyle={{ paddingBottom: 190 }}>
         <ScreenHeader title="Medical Scanner" subtitle="Keep every record in one place" />
         <View style={{ paddingHorizontal: 20, gap: 16 }}>
           {pets.isError ? <ErrorState message={errorMessage(pets.error)} onRetry={pets.refetch} /> : null}

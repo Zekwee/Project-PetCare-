@@ -4,8 +4,8 @@ import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { CalendarDays, Home, ScanLine, Stethoscope, User } from 'lucide-react-native';
 import { useEffect } from 'react';
 import { ActivityIndicator, Platform, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import FloatingTabBar from '../components/FloatingTabBar';
 import PawFab from '../components/PawFab';
 import { ErrorState, OfflineBanner } from '../components/ui';
 import { AssistantProvider } from '../context/AssistantContext';
@@ -22,7 +22,7 @@ import ScheduleScreen from '../screens/ScheduleScreen';
 import VetScreen from '../screens/VetScreen';
 import { errorMessage } from '../services/api';
 import { isExpoGoAndroid } from '../services/push';
-import { colors, fonts } from '../theme';
+import { colors } from '../theme';
 import { navigate, navigationRef } from './navigationRef';
 
 const Tab = createBottomTabNavigator();
@@ -30,22 +30,23 @@ const Stack = createNativeStackNavigator();
 
 const ICONS = { Home, Schedule: CalendarDays, Scan: ScanLine, 'Paw AI': Stethoscope, Profile: User };
 
+const renderTabBar = (props) => <FloatingTabBar {...props} icons={ICONS} />;
+
 function Tabs() {
-  const insets = useSafeAreaInsets();
   return (
     <View style={{ flex: 1 }}>
       <Tab.Navigator
-        screenOptions={({ route }) => ({
+        tabBar={renderTabBar}
+        screenOptions={{
           headerShown: false,
-          tabBarActiveTintColor: colors.orangeDark,
-          tabBarInactiveTintColor: '#70685F',
-          tabBarLabelStyle: { fontFamily: fonts.extra, fontSize: 12 },
-          tabBarStyle: { height: 62 + insets.bottom, paddingTop: 6, paddingBottom: Math.max(insets.bottom, 8), backgroundColor: '#fff', borderTopColor: '#F0EADF' },
-          tabBarIcon: ({ color, focused, size }) => {
-            const Icon = ICONS[route.name];
-            return <Icon size={size} color={color} strokeWidth={focused ? 2.8 : 2} />;
-          },
-        })}>
+          // Pre-mount tabs once so switching tabs never blocks the JS thread for 300ms.
+          lazy: false,
+          // Instant swap — the gliding pill already carries the transition feel.
+          animation: 'none',
+          // Inactive screens stop re-rendering entirely; they unpause instantly on return.
+          freezeOnBlur: true,
+          sceneStyle: { backgroundColor: colors.cream },
+        }}>
         <Tab.Screen name="Home" component={HomeScreen} />
         <Tab.Screen name="Schedule" component={ScheduleScreen} />
         <Tab.Screen name="Scan" component={ScanScreen} />

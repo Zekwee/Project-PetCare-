@@ -8,7 +8,7 @@ import AvatarXP from '../components/AvatarXP';
 import { RecentRow, UpcomingRow } from '../components/CareRow';
 import CelebrationOverlay, { useMilestoneCelebration } from '../components/CelebrationOverlay';
 import NotificationBell from '../components/NotificationBell';
-import PetCard from '../components/PetCard';
+import PetCarousel from '../components/PetCarousel';
 import StreakCard from '../components/StreakCard';
 import SummaryCard from '../components/SummaryCard';
 import { Card, Chip, EmptyState, ErrorState, FadeIn, IconBox, PressableScale, PrimaryButton, SectionTitle, Skeleton, T } from '../components/ui';
@@ -25,10 +25,7 @@ function HomeSkeleton() {
   return (
     <View style={{ padding: 20, gap: 16 }}>
       <Skeleton height={190} radius={28} />
-      <View style={{ flexDirection: 'row', gap: 12 }}>
-        <Skeleton height={230} width="48%" radius={24} />
-        <Skeleton height={230} width="48%" radius={24} />
-      </View>
+      <Skeleton height={168} radius={24} />
       <Skeleton height={160} radius={28} />
       <View style={{ flexDirection: 'row', gap: 12 }}>
         <Skeleton height={96} width="31%" radius={24} />
@@ -77,7 +74,7 @@ export default function HomeScreen({ navigation }) {
     <SafeAreaView edges={['top']} style={{ flex: 1, backgroundColor: colors.cream }}>
       <ScrollView
         ref={scroll}
-        contentContainerStyle={{ paddingBottom: 140 }}
+        contentContainerStyle={{ paddingBottom: 190 }}
         refreshControl={<RefreshControl refreshing={dash.isRefetching} onRefresh={dash.refetch} tintColor={colors.orange} colors={[colors.orange]} />}>
         <View style={{ paddingHorizontal: 20, paddingTop: 12, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
           <AvatarXP user={user} xp={data?.xp} onPressAvatar={() => goTab('Profile')} onPressXp={() => navigation.navigate('Rewards')} />
@@ -117,17 +114,14 @@ export default function HomeScreen({ navigation }) {
               </ScrollView>
               {data.pets.length === 0 ? (
                 <EmptyState title="No pets yet" message="Add your first pet to start tracking feedings, care and records." action={<PrimaryButton title="Add Pet" small onPress={() => setAddOpen(true)} />} />
+              ) : pets.length ? (
+                <PetCarousel pets={pets} onPressPet={(petId) => navigation.navigate('PetDetail', { petId })} />
               ) : (
-                <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: 12 }}>
-                  {pets.map((p) => (
-                    <PetCard key={p.id} pet={p} onPress={() => navigation.navigate('PetDetail', { petId: p.id })} />
-                  ))}
-                  {!pets.length ? (
-                    <T w="regular" size={15} color={colors.mute} style={{ textAlign: 'center', width: '100%', paddingVertical: 24 }}>
-                      No pets in this group yet. Add a rabbit, bird or hamster with Add pet 🐰
-                    </T>
-                  ) : null}
-                </View>
+                <Card style={{ padding: 14 }}>
+                  <T w="regular" size={15} color={colors.mute} style={{ textAlign: 'center' }}>
+                    No pets in this group yet. Add a rabbit, bird or hamster with Add pet 🐰
+                  </T>
+                </Card>
               )}
             </FadeIn>
 

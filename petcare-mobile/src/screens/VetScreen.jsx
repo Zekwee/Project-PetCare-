@@ -3,12 +3,15 @@ import { View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import AssistantChat from '../components/AssistantChat';
+import { useKeyboardOpen, useTabBarSpace } from '../components/FloatingTabBar';
 import { T } from '../components/ui';
 import { colors } from '../theme';
 
 export default function VetScreen() {
+  const tabBarSpace = useTabBarSpace();
+  const keyboardOpen = useKeyboardOpen();
   return (
-    <SafeAreaView edges={['top']} style={{ flex: 1, backgroundColor: colors.cream }}>
+    <SafeAreaView edges={['top']} style={{ flex: 1, backgroundColor: colors.cream, paddingBottom: keyboardOpen ? 0 : tabBarSpace - 12 }}>
       <View style={{ paddingHorizontal: 20, paddingTop: 12, flexDirection: 'row', alignItems: 'center', gap: 12 }}>
         <View style={{ width: 48, height: 48, borderRadius: 24, backgroundColor: colors.sage, alignItems: 'center', justifyContent: 'center' }}>
           <PawPrint color="#fff" fill="#fff" />

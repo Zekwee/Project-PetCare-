@@ -13,6 +13,7 @@ import { ActivityIndicator, AppState, Platform, View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import ErrorBoundary from './src/components/ErrorBoundary';
+import SplashIntro from './src/components/SplashIntro';
 import { AuthProvider } from './src/context/AuthContext';
 import AppNavigator from './src/navigation/AppNavigator';
 import { colors } from './src/theme';
@@ -62,6 +63,7 @@ export default function App() {
               <ErrorBoundary>
                 <AppNavigator />
                 <DialogHost />
+                <SplashIntro />
               </ErrorBoundary>
             </View>
           </View>

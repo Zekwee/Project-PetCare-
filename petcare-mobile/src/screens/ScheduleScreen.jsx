@@ -128,7 +128,7 @@ export default function ScheduleScreen({ route }) {
       ) : null}
 
       <ScrollView
-        contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: 140, gap: 16 }}
+        contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: 190, gap: 16 }}
         refreshControl={<RefreshControl refreshing={tasks.isRefetching} onRefresh={tasks.refetch} tintColor={colors.orange} colors={[colors.orange]} />}>
         <View style={[{ backgroundColor: colors.white, borderRadius: 24, overflow: 'hidden', borderWidth: 1, borderColor: colors.border }, shadow]}>
           <View

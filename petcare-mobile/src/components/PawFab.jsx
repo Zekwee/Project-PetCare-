@@ -2,15 +2,15 @@ import { useNavigationState } from '@react-navigation/native';
 import { PawPrint } from 'lucide-react-native';
 import { useState } from 'react';
 import { View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { colors } from '../theme';
 import AssistantChat from './AssistantChat';
 import BottomSheet from './BottomSheet';
+import { useTabBarSpace } from './FloatingTabBar';
 import { PressableScale, T } from './ui';
 
 export default function PawFab() {
-  const insets = useSafeAreaInsets();
+  const tabBarSpace = useTabBarSpace();
   const [open, setOpen] = useState(false);
   const tab = useNavigationState((s) => {
     let route = s?.routes?.[s?.index ?? 0];
@@ -27,7 +27,7 @@ export default function PawFab() {
         style={{
           position: 'absolute',
           right: 14,
-          bottom: 72 + insets.bottom,
+          bottom: tabBarSpace + 4,
           width: 52,
           height: 52,
           borderRadius: 26,

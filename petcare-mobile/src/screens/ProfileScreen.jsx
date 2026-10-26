@@ -74,7 +74,7 @@ export default function ProfileScreen({ navigation }) {
 
   return (
     <SafeAreaView edges={['top']} style={{ flex: 1, backgroundColor: colors.cream }}>
-      <ScrollView contentContainerStyle={{ paddingBottom: 140 }} refreshControl={<RefreshControl refreshing={members.isRefetching} onRefresh={refresh} tintColor={colors.orange} colors={[colors.orange]} />}>
+      <ScrollView contentContainerStyle={{ paddingBottom: 190 }} refreshControl={<RefreshControl refreshing={members.isRefetching} onRefresh={refresh} tintColor={colors.orange} colors={[colors.orange]} />}>
         <ScreenHeader title="Profile" subtitle="Household & preferences" right={<PrimaryButton title="Edit" small onPress={() => setEditOpen(true)} />} />
         <Pressable accessibilityRole="button" accessibilityLabel="Change cover photo" onPress={changeCover} style={{ height: 200, backgroundColor: '#EBD6BC', overflow: 'hidden' }}>
           {user?.cover_photo_url ? <Image source={{ uri: user.cover_photo_url }} style={{ width: '100%', height: 200 }} resizeMode="cover" /> : null}

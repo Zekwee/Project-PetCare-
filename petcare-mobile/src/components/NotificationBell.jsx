@@ -55,7 +55,7 @@ function FadeRow({ itemKey, leaving, onGone, children }) {
   return <Animated.View style={{ opacity }}>{children}</Animated.View>;
 }
 
-export default function NotificationBell({ onOpenSchedule, onOpenPet }) {
+export default function NotificationBell({ onOpenSchedule, onOpenPet, light = false }) {
   const insets = useSafeAreaInsets();
   const qc = useQueryClient();
   const [open, setOpen] = useState(false);
@@ -76,10 +76,23 @@ export default function NotificationBell({ onOpenSchedule, onOpenPet }) {
 
   return (
     <>
-      <PressableScale accessibilityRole="button" accessibilityLabel={`Notifications, ${badge} new`} onPress={openPanel} style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: colors.white, alignItems: 'center', justifyContent: 'center' }}>
-        <Bell size={22} color={colors.orange} fill={colors.orange} />
+      <PressableScale
+        accessibilityRole="button"
+        accessibilityLabel={`Notifications, ${badge} new`}
+        onPress={openPanel}
+        style={{
+          width: 44,
+          height: 44,
+          borderRadius: 22,
+          backgroundColor: light ? 'rgba(255,255,255,0.18)' : colors.white,
+          borderWidth: light ? 1 : 0,
+          borderColor: light ? 'rgba(255,255,255,0.28)' : 'transparent',
+          alignItems: 'center',
+          justifyContent: 'center',
+        }}>
+        <Bell size={21} color={light ? '#FFFFFF' : colors.orange} fill={light ? '#FFFFFF' : colors.orange} />
         {badge ? (
-          <View style={{ position: 'absolute', top: 4, right: 4, minWidth: 18, height: 18, borderRadius: 9, backgroundColor: colors.red, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 4 }}>
+          <View style={{ position: 'absolute', top: 4, right: 4, minWidth: 18, height: 18, borderRadius: 9, backgroundColor: colors.red, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 4, borderWidth: light ? 1.5 : 0, borderColor: '#C2410C' }}>
             <T w="extra" size={11} color="#fff">
               {badge > 9 ? '9+' : badge}
             </T>

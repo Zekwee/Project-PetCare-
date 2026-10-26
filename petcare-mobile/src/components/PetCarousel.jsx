@@ -1,4 +1,4 @@
-import { ChevronRight } from 'lucide-react-native';
+import { ChevronRight, Plus } from 'lucide-react-native';
 import { useEffect, useRef } from 'react';
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import Animated, {
@@ -55,6 +55,33 @@ function SwipeCard({ pet, width, index, step, scrollX, reduced, onPress }) {
   );
 }
 
+function AddCard({ width, index, step, scrollX, reduced, onPress }) {
+  const animStyle = useAnimatedStyle(() => {
+    if (reduced) return {};
+    const input = [(index - 1) * step, index * step, (index + 1) * step];
+    return {
+      transform: [{ scale: interpolate(scrollX.get(), input, [0.94, 1, 0.94], Extrapolation.CLAMP) }],
+    };
+  });
+  return (
+    <Animated.View style={[{ width }, animStyle]}>
+      <PressableScale accessibilityRole="button" accessibilityLabel="Add pet" onPress={onPress}>
+        <View style={styles.addCard}>
+          <View style={styles.addCircle}>
+            <Plus size={26} color={colors.orangeDark} strokeWidth={2.6} />
+          </View>
+          <T w="extra" size={16} color={colors.ink}>
+            Add pet
+          </T>
+          <T w="regular" size={13} color={colors.mute}>
+            A new paw joins the family
+          </T>
+        </View>
+      </PressableScale>
+    </Animated.View>
+  );
+}
+
 function Dot({ index, count, step, scrollX, reduced }) {
   const animStyle = useAnimatedStyle(() => {
     const input = [(index - 1) * step, index * step, (index + 1) * step];
@@ -74,7 +101,7 @@ function Dot({ index, count, step, scrollX, reduced }) {
  * Card scale/dots derive from the scroll offset on the UI thread; a haptic ticks
  * each time a card passes — like a picker detent.
  */
-export default function PetCarousel({ pets, onPressPet }) {
+export default function PetCarousel({ pets, onPressPet, onAddPet }) {
   const { width: screenW } = useWindowDimensions();
   const reduced = useReducedMotion();
   const scrollRef = useRef(null);
@@ -83,7 +110,7 @@ export default function PetCarousel({ pets, onPressPet }) {
   const viewport = Math.min(screenW, 560) - 40;
   const cardW = viewport - PEEK;
   const step = cardW + GAP;
-  const pages = pets.length;
+  const pages = pets.length + (onAddPet ? 1 : 0);
   const resetKey = pets.map((p) => p.id).join('-');
 
   useEffect(() => {
@@ -118,6 +145,7 @@ export default function PetCarousel({ pets, onPressPet }) {
         {pets.map((pet, i) => (
           <SwipeCard key={pet.id} pet={pet} width={cardW} index={i} step={step} scrollX={scrollX} reduced={reduced} onPress={() => onPressPet(pet.id)} />
         ))}
+        {onAddPet ? <AddCard width={cardW} index={pets.length} step={step} scrollX={scrollX} reduced={reduced} onPress={onAddPet} /> : null}
       </Animated.ScrollView>
       {pages > 1 ? (
         <View style={styles.dots}>
@@ -150,6 +178,26 @@ const styles = StyleSheet.create({
     borderRadius: radius.card,
   },
   cardBody: { flex: 1, paddingVertical: 2, minWidth: 0 },
+  addCard: {
+    height: CARD_H,
+    borderRadius: radius.card,
+    borderWidth: 1.5,
+    borderStyle: 'dashed',
+    borderColor: '#D9CFC2',
+    backgroundColor: '#FFFFFF',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 4,
+  },
+  addCircle: {
+    width: 48,
+    height: 48,
+    borderRadius: 24,
+    backgroundColor: '#FBE9D6',
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: 2,
+  },
   dots: { flexDirection: 'row', justifyContent: 'center', gap: 6, marginTop: 10 },
   dot: { width: 7, height: 7, borderRadius: 3.5, backgroundColor: '#D9CFC2' },
 });

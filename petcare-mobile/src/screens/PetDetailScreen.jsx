@@ -17,20 +17,20 @@ import {
 } from 'lucide-react-native';
 import { useState } from 'react';
 import { Image, Pressable, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import AddPetSheet from '../components/AddPetSheet';
 import AddTaskSheet from '../components/AddTaskSheet';
 import DigitalHealthCard from '../components/DigitalHealthCard';
 import HealthInfoSheet from '../components/HealthInfoSheet';
-import { PetPhoto, petBg } from '../components/PetCard';
+import MorphingPills from '../components/MorphingPills';
+import { PetPhoto } from '../components/PetCard';
 import RecordDetailModal from '../components/RecordDetailModal';
 import TaskItem, { taskIcons } from '../components/TaskItem';
 import {
   Card,
   EmptyState,
   ErrorState,
-  hapticSelection,
   IconBox,
   PressableScale,
   PrimaryButton,
@@ -140,6 +140,7 @@ const Row = ({ icon: Icon, bg, title, sub, right, onPress }) => (
 
 export default function PetDetailScreen({ route, navigation }) {
   const { petId } = route.params;
+  const insets = useSafeAreaInsets();
   const { user } = useAuth();
   const qc = useQueryClient();
   const pet = usePet(petId);
@@ -259,19 +260,36 @@ export default function PetDetailScreen({ route, navigation }) {
   const fedLabel = p.last_fed_at ? formatTime(p.last_fed_at) : 'Not yet';
 
   return (
-    <SafeAreaView edges={['top']} style={{ flex: 1, backgroundColor: colors.cream }}>
+    <View style={{ flex: 1, backgroundColor: colors.cream }}>
       <ScrollView
         contentContainerStyle={{ paddingBottom: 110 }}
-        refreshControl={<RefreshControl refreshing={pet.isRefetching} onRefresh={refetchAll} tintColor={colors.orange} colors={[colors.orange]} />}>
-        {/* Clean showcase hero inspired by product-card layout */}
-        <LinearGradient colors={[petBg(p), '#FBF6EE', colors.cream]} locations={[0, 0.65, 1]} style={styles.heroGradient}>
-          <View style={styles.topBar}>
+        refreshControl={<RefreshControl refreshing={pet.isRefetching} onRefresh={refetchAll} tintColor="#FFFFFF" colors={[colors.orange]} />}>
+        {/* Full-bleed cover photo hero — same treatment as the Profile cover */}
+        <View style={[styles.coverHero, { height: insets.top + 250 }]}>
+          <PetPhoto pet={p} height="100%" radius={0} emojiSize={110} style={{ width: '100%', height: '100%' }} />
+          {/* Scrims keep the controls & badge readable over any photo */}
+          <LinearGradient
+            colors={['rgba(20,12,6,0.42)', 'rgba(20,12,6,0)']}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 0, y: 1 }}
+            style={[StyleSheet.absoluteFill, { height: 116 }]}
+            pointerEvents="none"
+          />
+          <LinearGradient
+            colors={['rgba(20,12,6,0)', 'rgba(20,12,6,0.4)']}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 0, y: 1 }}
+            style={styles.coverScrimBottom}
+            pointerEvents="none"
+          />
+
+          <View style={[styles.topBar, { top: insets.top + 12 }]}>
             <PressableScale
               accessibilityRole="button"
               accessibilityLabel="Go back"
               onPress={() => navigation.goBack()}
               style={styles.circleBtn}>
-              <ArrowLeft size={20} color={colors.ink} />
+              <ArrowLeft size={20} color="#FFFFFF" />
             </PressableScale>
             <View style={{ flexDirection: 'row', gap: 10 }}>
               <PressableScale
@@ -279,14 +297,14 @@ export default function PetDetailScreen({ route, navigation }) {
                 accessibilityLabel="Change pet photo"
                 onPress={changePhoto}
                 style={styles.circleBtn}>
-                <Camera size={19} color={colors.ink} />
+                <Camera size={19} color="#FFFFFF" />
               </PressableScale>
               <PressableScale
                 accessibilityRole="button"
                 accessibilityLabel={`Edit ${p.name}`}
                 onPress={() => setEditOpen(true)}
                 style={styles.circleBtn}>
-                <Pencil size={18} color={colors.ink} />
+                <Pencil size={18} color="#FFFFFF" />
               </PressableScale>
             </View>
           </View>
@@ -295,13 +313,7 @@ export default function PetDetailScreen({ route, navigation }) {
             accessibilityRole="button"
             accessibilityLabel={`Change ${p.name}'s photo`}
             onPress={changePhoto}
-            style={styles.avatarStage}>
-            <View style={styles.avatarHalo}>
-              <PetPhoto pet={p} height={164} radius={44} emojiSize={82} style={{ width: 164 }} />
-            </View>
-          </PressableScale>
-
-          <View style={{ paddingHorizontal: 20, marginTop: 14 }}>
+            style={{ position: 'absolute', left: 20, bottom: 16 }}>
             <View
               style={[
                 styles.statusBadge,
@@ -312,10 +324,10 @@ export default function PetDetailScreen({ route, navigation }) {
                 {p.status.label}
               </T>
             </View>
-          </View>
-        </LinearGradient>
+          </PressableScale>
+        </View>
 
-        <View style={{ paddingHorizontal: 20, gap: 20 }}>
+        <View style={{ paddingHorizontal: 20, paddingTop: 16, gap: 20 }}>
           {/* Title + Subtitle + Right stat */}
           <View style={styles.titleRow}>
             <View style={{ flex: 1, gap: 2 }}>
@@ -360,30 +372,7 @@ export default function PetDetailScreen({ route, navigation }) {
             <T w="extra" size={11} color={colors.mute} style={{ letterSpacing: 0.9 }}>
               SECTION
             </T>
-            <ScrollView
-              horizontal
-              showsHorizontalScrollIndicator={false}
-              style={{ marginHorizontal: -20 }}
-              contentContainerStyle={{ gap: 8, paddingHorizontal: 20, paddingVertical: 4 }}>
-              {TABS.map((t) => {
-                const on = tab === t;
-                return (
-                  <PressableScale
-                    key={t}
-                    accessibilityRole="tab"
-                    accessibilityState={{ selected: on }}
-                    onPress={() => {
-                      hapticSelection();
-                      setTab(t);
-                    }}
-                    style={[styles.sectionPill, on ? styles.sectionPillOn : styles.sectionPillOff]}>
-                    <T w="extra" size={14} color={on ? '#fff' : colors.ink}>
-                      {t}
-                    </T>
-                  </PressableScale>
-                );
-              })}
-            </ScrollView>
+            <MorphingPills options={TABS} value={tab} onChange={setTab} />
           </View>
 
           {tab === 'Overview' ? (
@@ -654,17 +643,26 @@ export default function PetDetailScreen({ route, navigation }) {
         defaultType={taskPreset?.type}
         defaultTitle={taskPreset?.title}
       />
-    </SafeAreaView>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  heroGradient: {
-    paddingTop: 12,
-    paddingBottom: 14,
+  coverHero: {
+    overflow: 'hidden',
+    backgroundColor: '#EBD6BC',
+  },
+  coverScrimBottom: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    bottom: 0,
+    height: 84,
   },
   topBar: {
-    paddingHorizontal: 20,
+    position: 'absolute',
+    left: 20,
+    right: 20,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
@@ -673,20 +671,11 @@ const styles = StyleSheet.create({
     width: 44,
     height: 44,
     borderRadius: 22,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: 'rgba(28, 22, 18, 0.5)',
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.3)',
     alignItems: 'center',
     justifyContent: 'center',
-    ...shadow,
-  },
-  avatarStage: {
-    alignSelf: 'center',
-    marginTop: 8,
-  },
-  avatarHalo: {
-    padding: 6,
-    borderRadius: 50,
-    backgroundColor: '#FFFFFF',
-    ...shadow,
   },
   statusBadge: {
     alignSelf: 'flex-start',

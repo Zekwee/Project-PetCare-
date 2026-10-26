@@ -1,18 +1,20 @@
 import { useQueryClient } from '@tanstack/react-query';
+import { Plus } from 'lucide-react-native';
 import { useState } from 'react';
-import { ScrollView, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
 import { refreshData, useMembers, usePets } from '../hooks/useApi';
 import { errorMessage, fieldErrors, taskApi } from '../services/api';
-import { colors, taskTypes } from '../theme';
+import { colors, speciesEmoji, taskTypes } from '../theme';
 import { splitScheduleWarnings } from '../utils/care';
 import { confirmDialog, notify } from '../utils/dialog';
 import { parseTime12, shortDay } from '../utils/format';
 import BottomSheet from './BottomSheet';
-import { Chip, EmptyState, Field, PrimaryButton, T } from './ui';
+import { taskIcons } from './TaskItem';
+import { Chip, EmptyState, Field, PressableScale, PrimaryButton, T } from './ui';
 
 const Row = ({ children }) => (
-  <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }} style={{ marginBottom: 14, flexGrow: 0 }}>
+  <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }} style={{ marginBottom: 20, flexGrow: 0 }}>
     {children}
   </ScrollView>
 );
@@ -60,6 +62,9 @@ function TaskForm({ onClose, date, defaultPetId, defaultType, defaultTitle, task
   const [petId, setPetId] = useState(defaultPetId ?? task?.pet_id ?? null);
   const [type, setType] = useState(task?.type ?? defaultType ?? 'feeding');
   const [title, setTitle] = useState(task?.title ?? defaultTitle ?? '');
+  const [customName, setCustomName] = useState(
+    () => !!defaultTitle || !!(task?.title && task.title !== taskTypes[task.type]?.label),
+  );
   const [time, setTime] = useState(initial.time);
   const [meridiem, setMeridiem] = useState(initial.meridiem);
   const [day, setDay] = useState(initial.day);
@@ -99,7 +104,8 @@ const ALL = 'all';
   const unchangedTime = editing && dueDate && dueDate.getTime() === new Date(task.due_at).getTime();
   const isPastTime = !!dueDate && !unchangedTime && dueDate.getTime() < openedAt - 60_000;
   const timeError = time && !parsed ? 'Use h:mm, e.g. 6:30' : isPastTime ? 'That time already passed today — pick a later time or tomorrow' : undefined;
-  const canSave = !!selectedPet && title.trim() && parsed && !isPastTime && (repeat !== 'custom' || repeatDays.length > 0);
+  const effectiveTitle = title.trim() || taskTypes[type]?.label || 'Task';
+  const canSave = !!selectedPet && parsed && !isPastTime && (repeat !== 'custom' || repeatDays.length > 0);
 
   const save = async () => {
     const due = new Date(day);
@@ -111,7 +117,7 @@ const ALL = 'all';
     setBusy(true);
     setError(null);
     try {
-      const base = { type, title: title.trim(), due_at: due.toISOString(), assigned_user_id: assignee };
+      const base = { type, title: effectiveTitle, due_at: due.toISOString(), assigned_user_id: assignee };
       const repeatFields = { repeat, repeat_days: repeat === 'custom' ? repeatDays : undefined };
       const mergeSavedTasks = (createdList) => {
         const valid = createdList.map((r) => r?.data ?? r).filter((t) => t && t.id);
@@ -200,18 +206,51 @@ const ALL = 'all';
         <>
           <Label>Pet</Label>
           <Row>
-            {!editing && (pets.data?.length ?? 0) > 1 ? <Chip label="All pets" on={selectedPet === ALL} onPress={() => setPetId(ALL)} /> : null}
+            {!editing && (pets.data?.length ?? 0) > 1 ? <Chip label="🐾 All pets" on={selectedPet === ALL} onPress={() => setPetId(ALL)} /> : null}
             {pets.data?.map((p) => (
-              <Chip key={p.id} label={p.name} on={selectedPet === p.id} onPress={() => setPetId(p.id)} />
+              <Chip key={p.id} label={`${speciesEmoji[p.species] ?? '🐾'} ${p.name}`} on={selectedPet === p.id} onPress={() => setPetId(p.id)} />
             ))}
           </Row>
           <Label>Type · earn +{taskTypes[type]?.xp ?? 10} XP</Label>
-          <Row>
-            {Object.entries(taskTypes).map(([key, t]) => (
-              <Chip key={key} label={t.label} on={type === key} onPress={() => setType(key)} color={colors.sageDark} />
-            ))}
-          </Row>
-          <Field label="Title" value={title} onChangeText={setTitle} placeholder="e.g. Feed Browny" />
+          <View style={styles.typeGrid}>
+            {Object.entries(taskTypes).map(([key, t]) => {
+              const Icon = taskIcons[key];
+              const on = type === key;
+              return (
+                <PressableScale
+                  key={key}
+                  accessibilityRole="button"
+                  accessibilityState={{ selected: on }}
+                  accessibilityLabel={`${t.label} task type`}
+                  onPress={() => setType(key)}
+                  style={[styles.typeTile, on && { borderColor: colors.sageDark, backgroundColor: '#F0F7F3' }]}>
+                  <View style={[styles.typeIconWrap, { backgroundColor: t.bg }]}>
+                    {Icon ? <Icon size={17} color={colors.ink} /> : null}
+                  </View>
+                  <T w="extra" size={13}>
+                    {t.label}
+                  </T>
+                  <T w="bold" size={10} color={colors.mute}>
+                    +{t.xp} XP
+                  </T>
+                </PressableScale>
+              );
+            })}
+          </View>
+          {customName ? (
+            <Field label="Task name (optional)" value={title} onChangeText={setTitle} placeholder={`e.g. Give Browny his vitamins`} />
+          ) : (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Add a custom task name"
+              onPress={() => setCustomName(true)}
+              style={styles.customNameBtn}>
+              <Plus size={15} color={colors.sageDark} strokeWidth={2.6} />
+              <T w="extra" size={13} color={colors.sageDark}>
+                Name this task (optional)
+              </T>
+            </Pressable>
+          )}
           <Label>{repeat === 'once' ? 'Date' : 'Start date'}</Label>
           <Row>
             {days.map((d) => (
@@ -281,3 +320,46 @@ export default function AddTaskSheet({ visible, onClose, ...props }) {
     </BottomSheet>
   );
 }
+
+const styles = StyleSheet.create({
+  typeGrid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 10,
+    marginBottom: 14,
+  },
+  typeTile: {
+    width: '31%',
+    flexGrow: 1,
+    alignItems: 'center',
+    gap: 4,
+    paddingVertical: 12,
+    paddingHorizontal: 8,
+    borderRadius: 18,
+    backgroundColor: colors.white,
+    borderWidth: 1.5,
+    borderColor: colors.border,
+  },
+  typeIconWrap: {
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: 2,
+  },
+  customNameBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 6,
+    alignSelf: 'flex-start',
+    paddingHorizontal: 14,
+    paddingVertical: 9,
+    borderRadius: 999,
+    borderWidth: 1.5,
+    borderStyle: 'dashed',
+    borderColor: colors.sage,
+    marginBottom: 14,
+  },
+});

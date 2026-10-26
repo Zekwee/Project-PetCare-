@@ -50,6 +50,7 @@ class GamificationService
             'level' => $current['level'],
             'name' => $current['name'],
             'xp' => $xp,
+            'current_level_xp' => $current['xp'],
             'next_level_xp' => $next['xp'] ?? null,
             'xp_to_next' => $next ? $next['xp'] - $xp : 0,
             'progress' => $next ? round($xp / $next['xp'], 2) : 1,

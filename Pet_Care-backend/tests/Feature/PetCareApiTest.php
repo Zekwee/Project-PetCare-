@@ -127,8 +127,11 @@ it('awards XP and builds a streak when tasks are completed', function () {
 });
 
 it('maps XP to levels', function () {
-    $level = app(GamificationService::class)->level(240);
-    expect($level)->toMatchArray(['level' => 3, 'name' => 'Caring Companion', 'next_level_xp' => 300, 'xp_to_next' => 60]);
+    $svc = app(GamificationService::class);
+    expect($svc->level(240))->toMatchArray(['level' => 2, 'name' => 'Pet Friend', 'current_level_xp' => 200, 'next_level_xp' => 500, 'xp_to_next' => 260]);
+    expect($svc->level(1400))->toMatchArray(['level' => 5, 'name' => 'Pet Guardian', 'current_level_xp' => 1400, 'next_level_xp' => 2000, 'xp_to_next' => 600]);
+    expect($svc->level(2000))->toMatchArray(['level' => 6, 'next_level_xp' => 2700, 'xp_to_next' => 700]);
+    expect($svc->level(50_049_900))->toMatchArray(['level' => 1000, 'name' => 'Ultimate Caretaker', 'next_level_xp' => null, 'xp_to_next' => 0]);
 });
 
 it('stores medical record files privately and serves them via signed URLs', function () {

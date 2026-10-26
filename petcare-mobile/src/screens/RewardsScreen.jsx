@@ -19,9 +19,15 @@ export default function RewardsScreen({ navigation }) {
     userId: user?.id,
     streakDays: d?.streak?.days,
     badges: d?.badges,
+    level: d?.xp?.level,
+    levelName: d?.xp?.name,
   });
   const progress = d?.household_progress;
   const ratio = progress && progress.total ? progress.done / progress.total : 0;
+  const levelFloor = d?.xp?.current_level_xp ?? 0;
+  const levelSpan = Math.max(1, (d?.xp?.next_level_xp ?? 0) - levelFloor);
+  const inLevelXp = Math.max(0, (d?.xp?.xp ?? 0) - levelFloor);
+  const levelRatio = d?.xp?.next_level_xp ? inLevelXp / levelSpan : 1;
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: colors.cream }}>
@@ -59,10 +65,12 @@ export default function RewardsScreen({ navigation }) {
                 <Trophy size={36} color="#fff" />
               </View>
               <View style={{ marginTop: 16 }}>
-                <ProgressBar value={d.xp.progress} color="#fff" track="rgba(255,255,255,0.3)" height={14} />
+                <ProgressBar value={levelRatio} color="#fff" track="rgba(255,255,255,0.3)" height={14} />
               </View>
               <T w="bold" size={14} color="#fff" style={{ marginTop: 8 }}>
-                {d.xp.xp} / {d.xp.next_level_xp ?? d.xp.xp} XP{d.xp.next_level_xp ? ` · ${d.xp.xp_to_next} XP to go` : ''}
+                {d.xp.next_level_xp
+                  ? `${inLevelXp} / ${levelSpan} XP · ${d.xp.xp_to_next} XP to Level ${d.xp.level + 1}`
+                  : `${d.xp.xp} XP · Max level reached`}
               </T>
             </FadeIn>
 

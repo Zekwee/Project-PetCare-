@@ -31,13 +31,22 @@ return [
         'medication_min_gap_hours' => 4,
         'grooming_min_gap_days' => 3,
     ],
-    'levels' => [
-        ['level' => 1, 'name' => 'New Caretaker', 'xp' => 0],
-        ['level' => 2, 'name' => 'Pet Friend', 'xp' => 100],
-        ['level' => 3, 'name' => 'Caring Companion', 'xp' => 200],
-        ['level' => 4, 'name' => 'Pet Pro', 'xp' => 300],
-        ['level' => 5, 'name' => 'Pet Guardian', 'xp' => 500],
-    ],
+    // 1..1000 levels. Threshold for level n = 50·n·(n+1) − 100, so the XP span inside each
+    // level grows by 100: L1→2 costs 200, L2→3 costs 300, …, L5→6 costs 600, L6→7 costs 700.
+    'levels' => (function () {
+        $names = [
+            1 => 'New Caretaker', 2 => 'Pet Friend', 3 => 'Caring Companion', 4 => 'Pet Pro', 5 => 'Pet Guardian',
+            10 => 'Pet Champion', 25 => 'Pet Master', 50 => 'Pet Legend', 100 => 'Pet Mythic',
+            250 => 'Pet Immortal', 500 => 'Pet Deity', 1000 => 'Ultimate Caretaker',
+        ];
+        $levels = [];
+        $tier = $names[1];
+        for ($n = 1; $n <= 1000; $n++) {
+            $tier = $names[$n] ?? $tier;
+            $levels[] = ['level' => $n, 'name' => $tier, 'xp' => 50 * $n * ($n + 1) - 100];
+        }
+        return $levels;
+    })(),
     'assistant' => [
         'provider' => env('ASSISTANT_PROVIDER', 'openai'),
         'api_key' => env('ASSISTANT_API_KEY'),

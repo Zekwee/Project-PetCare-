@@ -1,5 +1,5 @@
 import * as SecureStore from 'expo-secure-store';
-import { Flame } from 'lucide-react-native';
+import { Flame, Trophy } from 'lucide-react-native';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Modal, Platform, Pressable, StyleSheet, View } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withDelay, withSpring, withTiming } from 'react-native-reanimated';
@@ -52,12 +52,12 @@ async function writeMilestones(key, value) {
   }
 }
 
-export function useMilestoneCelebration({ userId, streakDays, badges }) {
+export function useMilestoneCelebration({ userId, streakDays, badges, level, levelName }) {
   const [celebration, setCelebration] = useState(null);
 
   useEffect(() => {
     if (!userId) return undefined;
-    if (streakDays == null && !Array.isArray(badges)) return undefined;
+    if (streakDays == null && !Array.isArray(badges) && level == null) return undefined;
     let active = true;
     const storeKey = `petcare_milestones_${userId}`;
 
@@ -66,19 +66,37 @@ export function useMilestoneCelebration({ userId, streakDays, badges }) {
       const next = {
         streakDays: prev.streakDays ?? null,
         unlockedKeys: Array.isArray(prev.unlockedKeys) ? prev.unlockedKeys : null,
+        level: prev.level ?? null,
       };
       let event = null;
+
+      if (typeof level === 'number') {
+        if (next.level === null) {
+          next.level = level;
+        } else if (level > next.level) {
+          next.level = level;
+          event = {
+            kind: 'level',
+            title: `Level ${level} Reached!`,
+            subtitle: levelName ? `You're now a ${levelName} — keep the care streak going!` : 'Your pets feel the love!',
+          };
+        } else if (level < next.level) {
+          next.level = level;
+        }
+      }
 
       if (typeof streakDays === 'number') {
         if (next.streakDays === null) {
           next.streakDays = streakDays;
         } else if (streakDays > next.streakDays && streakDays > 0) {
           next.streakDays = streakDays;
-          event = {
-            kind: 'streak',
-            title: `${streakDays}-Day Care Streak!`,
-            subtitle: 'Morning, afternoon, and evening care complete — keep the routine going!',
-          };
+          if (!event) {
+            event = {
+              kind: 'streak',
+              title: `${streakDays}-Day Care Streak!`,
+              subtitle: 'Morning, afternoon, and evening care complete — keep the routine going!',
+            };
+          }
         } else if (streakDays < next.streakDays) {
           next.streakDays = streakDays;
         }
@@ -110,7 +128,7 @@ export function useMilestoneCelebration({ userId, streakDays, badges }) {
     return () => {
       active = false;
     };
-  }, [userId, streakDays, badges]);
+  }, [userId, streakDays, badges, level, levelName]);
 
   const dismiss = useCallback(() => setCelebration(null), []);
   return [celebration, dismiss];
@@ -237,17 +255,22 @@ export default function CelebrationOverlay({ celebration, onDismiss }) {
             <Animated.View
               style={[
                 styles.iconWrap,
-                { backgroundColor: celebration.kind === 'streak' ? colors.orange : colors.yellow },
+                {
+                  backgroundColor:
+                    celebration.kind === 'streak' ? colors.orange : celebration.kind === 'level' ? '#F59E0B' : colors.yellow,
+                },
                 iconStyle,
               ]}>
               {celebration.kind === 'streak' ? (
                 <Flame size={40} color="#fff" fill="#fff" />
+              ) : celebration.kind === 'level' ? (
+                <Trophy size={38} color="#fff" />
               ) : (
                 <T size={40}>{celebration.emoji ?? '🏆'}</T>
               )}
             </Animated.View>
             <T w="extra" size={12} color={colors.orangeDark} style={{ letterSpacing: 0.8 }}>
-              {celebration.kind === 'streak' ? 'STREAK MILESTONE' : 'NEW ACHIEVEMENT'}
+              {celebration.kind === 'streak' ? 'STREAK MILESTONE' : celebration.kind === 'level' ? 'LEVEL UP!' : 'NEW ACHIEVEMENT'}
             </T>
             <T w="black" size={22} style={{ textAlign: 'center' }}>
               {celebration.title}

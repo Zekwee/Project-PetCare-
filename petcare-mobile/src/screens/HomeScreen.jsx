@@ -107,7 +107,11 @@ export default function HomeScreen({ navigation }) {
 
             <FadeIn delay={40} onLayout={(e) => (offsets.current.pets = e.nativeEvent.layout.y)}>
               <SectionTitle right={<PrimaryButton title="Add pet" small icon={<Plus size={16} color="#fff" strokeWidth={3} />} onPress={() => setAddOpen(true)} />}>My Pets</SectionTitle>
-              <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, marginBottom: 12 }}>
+              <ScrollView
+                horizontal
+                showsHorizontalScrollIndicator={false}
+                style={{ marginHorizontal: -20, marginBottom: 12 }}
+                contentContainerStyle={{ gap: 8, paddingHorizontal: 20, paddingVertical: 4 }}>
                 {FILTERS.map((f) => (
                   <Chip key={f} label={f} on={filter === f} onPress={() => setFilter(f)} />
                 ))}

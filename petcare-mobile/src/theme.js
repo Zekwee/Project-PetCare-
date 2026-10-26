@@ -29,8 +29,8 @@ export const fonts = {
 export const radius = { card: 24, pill: 999, input: 16 };
 
 export const shadow = Platform.select({
-  ios: { shadowColor: '#785A32', shadowOpacity: 0.12, shadowRadius: 14, shadowOffset: { width: 0, height: 6 } },
-  android: { elevation: 3 },
+  ios: { shadowColor: '#785A32', shadowOpacity: 0.1, shadowRadius: 14, shadowOffset: { width: 0, height: 6 } },
+  android: { borderWidth: 1, borderColor: '#EDE5D8' },
   default: { boxShadow: '0 6px 22px rgba(120,90,50,0.10)' },
 });
 

@@ -23,11 +23,10 @@ const CARD_H = 168;
 
 function SwipeCard({ pet, width, index, step, scrollX, reduced, onPress }) {
   const animStyle = useAnimatedStyle(() => {
-    if (reduced) return { opacity: interpolate(scrollX.get(), [(index - 1) * step, index * step, (index + 1) * step], [0.6, 1, 0.6], Extrapolation.CLAMP) };
+    if (reduced) return {};
     const input = [(index - 1) * step, index * step, (index + 1) * step];
     return {
-      opacity: interpolate(scrollX.get(), input, [0.85, 1, 0.85], Extrapolation.CLAMP),
-      transform: [{ scale: interpolate(scrollX.get(), input, [0.93, 1, 0.93], Extrapolation.CLAMP) }],
+      transform: [{ scale: interpolate(scrollX.get(), input, [0.94, 1, 0.94], Extrapolation.CLAMP) }],
     };
   });
 
@@ -114,7 +113,8 @@ export default function PetCarousel({ pets, onPressPet }) {
         snapToInterval={step}
         decelerationRate="fast"
         disableIntervalMomentum
-        contentContainerStyle={{ flexDirection: 'row', gap: GAP, paddingRight: PEEK + GAP }}>
+        style={styles.scroller}
+        contentContainerStyle={styles.scrollerContent}>
         {pets.map((pet, i) => (
           <SwipeCard key={pet.id} pet={pet} width={cardW} index={i} step={step} scrollX={scrollX} reduced={reduced} onPress={() => onPressPet(pet.id)} />
         ))}
@@ -131,6 +131,17 @@ export default function PetCarousel({ pets, onPressPet }) {
 }
 
 const styles = StyleSheet.create({
+  scroller: {
+    marginHorizontal: -20,
+    marginVertical: -12,
+  },
+  scrollerContent: {
+    flexDirection: 'row',
+    gap: GAP,
+    paddingLeft: 20,
+    paddingRight: 20 + PEEK + GAP,
+    paddingVertical: 12,
+  },
   card: {
     height: CARD_H,
     padding: 12,
@@ -139,6 +150,6 @@ const styles = StyleSheet.create({
     borderRadius: radius.card,
   },
   cardBody: { flex: 1, paddingVertical: 2, minWidth: 0 },
-  dots: { flexDirection: 'row', justifyContent: 'center', gap: 6, marginTop: 12 },
+  dots: { flexDirection: 'row', justifyContent: 'center', gap: 6, marginTop: 10 },
   dot: { width: 7, height: 7, borderRadius: 3.5, backgroundColor: '#D9CFC2' },
 });

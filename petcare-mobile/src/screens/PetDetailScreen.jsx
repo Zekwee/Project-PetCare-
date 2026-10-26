@@ -1,7 +1,22 @@
 import { useQueryClient } from '@tanstack/react-query';
-import { ArrowLeft, Check, ChevronRight, FileText, Pill, Sparkles, Syringe, Utensils } from 'lucide-react-native';
+import { LinearGradient } from 'expo-linear-gradient';
+import {
+  ArrowLeft,
+  Cake,
+  Camera,
+  Check,
+  ChevronRight,
+  Clock,
+  FileText,
+  Pencil,
+  Pill,
+  Scale,
+  Sparkles,
+  Syringe,
+  Utensils,
+} from 'lucide-react-native';
 import { useState } from 'react';
-import { Image, Pressable, RefreshControl, ScrollView, View } from 'react-native';
+import { Image, Pressable, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import AddPetSheet from '../components/AddPetSheet';
@@ -11,12 +26,24 @@ import HealthInfoSheet from '../components/HealthInfoSheet';
 import { PetPhoto, petBg } from '../components/PetCard';
 import RecordDetailModal from '../components/RecordDetailModal';
 import TaskItem, { taskIcons } from '../components/TaskItem';
-import { Card, EmptyState, ErrorState, IconBox, PressableScale, PrimaryButton, SectionTitle, Skeleton, StatusPill, T } from '../components/ui';
+import {
+  Card,
+  EmptyState,
+  ErrorState,
+  hapticSelection,
+  IconBox,
+  PressableScale,
+  PrimaryButton,
+  SectionTitle,
+  Skeleton,
+  StatusPill,
+  T,
+} from '../components/ui';
 import { useAssistant } from '../context/AssistantContext';
 import { useAuth } from '../context/AuthContext';
 import { refreshData, useCompleteTask, usePet, useRecentCare, useRecords, useTasks, useUpcomingCare } from '../hooks/useApi';
 import { errorMessage, filePart, petApi } from '../services/api';
-import { colors, speciesEmoji, taskTypes } from '../theme';
+import { colors, radius, shadow, speciesLabel, taskTypes } from '../theme';
 import { confirmDialog, notify } from '../utils/dialog';
 import { dayRange, formatDate, formatShortDate, formatTime, lastFedText } from '../utils/format';
 import { chooseImageSource, pickImage } from '../utils/pickImage';
@@ -42,30 +69,58 @@ function RecommendationCard({ item, onAction }) {
   const Icon = meta.icon;
   const pill = REC_LEVEL[item.level] ?? REC_LEVEL.tip;
   return (
-    <Card style={{ padding: 14, gap: 10 }}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+    <Card style={{ padding: 16, gap: 10 }}>
+      <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 12 }}>
         <IconBox bg={meta.bg} size={42}>
           <Icon size={20} color={colors.ink} />
         </IconBox>
-        <View style={{ flex: 1, gap: 2 }}>
+        <View style={{ flex: 1, gap: 4 }}>
           <T w="extra" size={15}>
             {item.title}
           </T>
           <StatusPill label={pill.label} ok={pill.ok} />
         </View>
-        {item.action ? (
-          <PrimaryButton title={item.action.label} small onPress={() => onAction(item.action)} />
-        ) : null}
       </View>
       <T w="regular" size={13} color={colors.mute} style={{ lineHeight: 19 }}>
         {item.message}
       </T>
+      {item.action ? (
+        <View style={{ alignItems: 'flex-start', marginTop: 2 }}>
+          <PrimaryButton title={item.action.label} small onPress={() => onAction(item.action)} />
+        </View>
+      ) : null}
     </Card>
   );
 }
 
+function StatBox({ icon: Icon, iconColor = colors.orangeDark, value, label, onPress }) {
+  const content = (
+    <View style={styles.statBox}>
+      <View style={styles.statIconWrap}>
+        <Icon size={17} color={iconColor} strokeWidth={2.4} />
+      </View>
+      <T w="black" size={16} numberOfLines={1} style={{ marginTop: 4 }}>
+        {value}
+      </T>
+      <T w="regular" size={12} color={colors.mute} numberOfLines={1}>
+        {label}
+      </T>
+    </View>
+  );
+  if (!onPress) return <View style={{ flex: 1 }}>{content}</View>;
+  return (
+    <PressableScale accessibilityRole="button" accessibilityLabel={`${label}: ${value}`} onPress={onPress} style={{ flex: 1 }}>
+      {content}
+    </PressableScale>
+  );
+}
+
 const Row = ({ icon: Icon, bg, title, sub, right, onPress }) => (
-  <PressableScale accessibilityRole={onPress ? 'button' : undefined} disabled={!onPress} onPress={onPress} style={{ padding: 12, flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 56 }}>
+  <PressableScale
+    accessibilityRole={onPress ? 'button' : undefined}
+    disabled={!onPress}
+    onPress={onPress}
+    style={{ padding: 12, flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 56 }}>
     <IconBox bg={bg} size={42}>
       <Icon size={20} color={colors.ink} />
     </IconBox>
@@ -101,7 +156,14 @@ export default function PetDetailScreen({ route, navigation }) {
   const [feeding, setFeeding] = useState(false);
   const assistant = useAssistant();
 
-  const refetchAll = () => Promise.all([pet.refetch(), records.refetch(), upcomingCare.refetch(), recentCare.refetch(), tab === 'Routine' ? tasks.refetch() : null]);
+  const refetchAll = () =>
+    Promise.all([
+      pet.refetch(),
+      records.refetch(),
+      upcomingCare.refetch(),
+      recentCare.refetch(),
+      tab === 'Routine' ? tasks.refetch() : null,
+    ]);
   const openCare = (params) => navigation.navigate('Care', { petId, ...params });
   const p = pet.data;
   const recommendations = p?.recommendations ?? [];
@@ -162,8 +224,13 @@ export default function PetDetailScreen({ route, navigation }) {
     return (
       <SafeAreaView style={{ flex: 1, backgroundColor: colors.cream, padding: 20, gap: 16 }}>
         <Skeleton height={44} width={44} radius={22} />
-        <Skeleton height={170} radius={28} />
-        <Skeleton height={120} />
+        <Skeleton height={220} radius={28} />
+        <View style={{ flexDirection: 'row', gap: 10 }}>
+          <Skeleton height={86} width="31%" radius={20} />
+          <Skeleton height={86} width="31%" radius={20} />
+          <Skeleton height={86} width="31%" radius={20} />
+        </View>
+        <Skeleton height={120} radius={24} />
       </SafeAreaView>
     );
   }
@@ -184,204 +251,305 @@ export default function PetDetailScreen({ route, navigation }) {
     text: `${i.kind === 'feeding' ? 'Fed' : i.title} · ${formatShortDate(i.at)}, ${formatTime(i.at)}${i.by?.name ? ` by ${i.by.name}` : ''}`,
   }));
   const photos = (records.data ?? []).filter((r) => r.file_url && !/\.pdf/i.test(r.file_url));
+  const recordCount = records.data?.length ?? 0;
+  const speciesGroup = speciesLabel[p.species] ? speciesLabel[p.species].replace(/s$/, '') : 'Pet';
+  const subtitle = [p.breed || speciesGroup, p.gender ? p.gender.charAt(0).toUpperCase() + p.gender.slice(1) : null]
+    .filter(Boolean)
+    .join(' · ');
+  const fedLabel = p.last_fed_at ? formatTime(p.last_fed_at) : 'Not yet';
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: colors.cream }}>
-      <ScrollView contentContainerStyle={{ padding: 20, paddingBottom: 60, gap: 16 }} refreshControl={<RefreshControl refreshing={pet.isRefetching} onRefresh={refetchAll} tintColor={colors.orange} colors={[colors.orange]} />}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-          <PressableScale accessibilityRole="button" accessibilityLabel="Go back" onPress={() => navigation.goBack()} style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: '#fff', alignItems: 'center', justifyContent: 'center' }}>
-            <ArrowLeft size={20} color={colors.ink} />
+    <SafeAreaView edges={['top']} style={{ flex: 1, backgroundColor: colors.cream }}>
+      <ScrollView
+        contentContainerStyle={{ paddingBottom: 110 }}
+        refreshControl={<RefreshControl refreshing={pet.isRefetching} onRefresh={refetchAll} tintColor={colors.orange} colors={[colors.orange]} />}>
+        {/* Clean showcase hero inspired by product-card layout */}
+        <LinearGradient colors={[petBg(p), '#FBF6EE', colors.cream]} locations={[0, 0.65, 1]} style={styles.heroGradient}>
+          <View style={styles.topBar}>
+            <PressableScale
+              accessibilityRole="button"
+              accessibilityLabel="Go back"
+              onPress={() => navigation.goBack()}
+              style={styles.circleBtn}>
+              <ArrowLeft size={20} color={colors.ink} />
+            </PressableScale>
+            <View style={{ flexDirection: 'row', gap: 10 }}>
+              <PressableScale
+                accessibilityRole="button"
+                accessibilityLabel="Change pet photo"
+                onPress={changePhoto}
+                style={styles.circleBtn}>
+                <Camera size={19} color={colors.ink} />
+              </PressableScale>
+              <PressableScale
+                accessibilityRole="button"
+                accessibilityLabel={`Edit ${p.name}`}
+                onPress={() => setEditOpen(true)}
+                style={styles.circleBtn}>
+                <Pencil size={18} color={colors.ink} />
+              </PressableScale>
+            </View>
+          </View>
+
+          <PressableScale
+            accessibilityRole="button"
+            accessibilityLabel={`Change ${p.name}'s photo`}
+            onPress={changePhoto}
+            style={styles.avatarStage}>
+            <View style={styles.avatarHalo}>
+              <PetPhoto pet={p} height={164} radius={44} emojiSize={82} style={{ width: 164 }} />
+            </View>
           </PressableScale>
-          <T w="black" size={20}>
-            {p.name}
-          </T>
-          <PrimaryButton title="Edit" small color="#fff" textColor={colors.ink} style={{ minWidth: 64 }} onPress={() => setEditOpen(true)} />
-        </View>
 
-        <View style={{ borderRadius: 28, overflow: 'hidden', flexDirection: 'row', alignItems: 'flex-end', minHeight: 170, backgroundColor: petBg(p) }}>
-          <View style={{ padding: 14, paddingRight: 0 }}>
-            <PetPhoto pet={p} height={110} radius={20} emojiSize={64} style={{ width: 110 }} />
-          </View>
-          <View style={{ flex: 1, padding: 16, gap: 4 }}>
-            <T w="black" size={26}>
-              {p.name}
-            </T>
-            <T w="bold" size={14} color="#504942">
-              {p.breed ?? speciesEmoji[p.species]}
-            </T>
-            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 4 }}>
-              {[p.age_label, p.weight != null ? `${p.weight} kg` : null].filter(Boolean).map((c) => (
-                <View key={c} style={{ backgroundColor: 'rgba(255,255,255,0.85)', borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4 }}>
-                  <T w="extra" size={13}>
-                    {c}
-                  </T>
-                </View>
-              ))}
-              <StatusPill label={p.status.label} ok={p.status.ok} />
-            </View>
-          </View>
-        </View>
-
-        <View style={{ flexDirection: 'row', justifyContent: 'space-between', borderBottomWidth: 1, borderBottomColor: colors.border }}>
-          {TABS.map((t) => (
-            <Pressable key={t} accessibilityRole="tab" accessibilityState={{ selected: tab === t }} onPress={() => setTab(t)} style={{ minHeight: 44, justifyContent: 'center', borderBottomWidth: 3, borderBottomColor: tab === t ? colors.orangeDark : 'transparent' }}>
-              <T w="extra" size={15} color={tab === t ? colors.orangeDark : colors.mute}>
-                {t}
+          <View style={{ paddingHorizontal: 20, marginTop: 14 }}>
+            <View
+              style={[
+                styles.statusBadge,
+                { backgroundColor: p.status.ok ? colors.sageDark : colors.orangeDark },
+              ]}>
+              <Sparkles size={12} color="#fff" />
+              <T w="extra" size={11} color="#fff" style={{ letterSpacing: 0.6, textTransform: 'uppercase' }}>
+                {p.status.label}
               </T>
-            </Pressable>
-          ))}
-        </View>
+            </View>
+          </View>
+        </LinearGradient>
 
-        {tab === 'Overview' ? (
-          <View style={{ gap: 16 }}>
-            <Card style={{ padding: 16, gap: 10 }}>
-              <T w="bold" size={14} color={colors.mute}>
-                {lastFedText(p)}
+        <View style={{ paddingHorizontal: 20, gap: 20 }}>
+          {/* Title + Subtitle + Right stat */}
+          <View style={styles.titleRow}>
+            <View style={{ flex: 1, gap: 2 }}>
+              <T w="black" size={28} numberOfLines={1}>
+                {p.name}
               </T>
-              <PrimaryButton title={`Log ${p.name}'s feeding`} icon={<Utensils size={18} color="#fff" />} loading={feeding} onPress={() => feed(false)} />
-            </Card>
-            {recommendations.length > 0 ? (
-              <View style={{ gap: 10 }}>
-                <SectionTitle
-                  right={
-                    recommendations.length > 2 ? (
-                      <PrimaryButton title={`All (${recommendations.length})`} small color="#fff" textColor={colors.ink} onPress={() => setTab('Health')} />
-                    ) : null
-                  }>
-                  Smart care recommendations
-                </SectionTitle>
-                {recommendations.slice(0, 2).map((rec) => (
-                  <RecommendationCard key={rec.key} item={rec} onAction={handleRecommendationAction} />
-                ))}
-              </View>
-            ) : null}
-            <View>
-              <SectionTitle right={<PrimaryButton title="See all" small color="#fff" textColor={colors.ink} onPress={() => openCare({ tab: 'upcoming' })} />}>Upcoming care</SectionTitle>
-              {upcomingCare.isLoading ? <Skeleton height={64} /> : null}
-              {upcomingCare.isError && !pending.length ? <ErrorState message={errorMessage(upcomingCare.error)} onRetry={upcomingCare.refetch} /> : null}
-              {upcomingCare.isSuccess && pending.length + upcomingRecords.length === 0 ? (
-                <EmptyState emoji="🌿" title="Nothing coming up" message="Add a task in Schedule or a record with a next due date." />
-              ) : null}
-              {pending.length + upcomingRecords.length > 0 ? (
-                <Card>
-                  {pending.map((t) => (
-                    <Row
-                      key={`t${t.id}`}
-                      icon={taskIcons[t.type] ?? Utensils}
-                      bg={taskTypes[t.type]?.bg ?? '#FDE7C8'}
-                      title={t.title}
-                      sub={t.assignee ? `Assigned to ${t.assignee.name}` : t.group === 'overdue' ? 'Overdue' : 'Care task'}
-                      onPress={() => navigation.navigate('Tabs', { screen: 'Schedule', params: { date: t.due_at } })}
-                      right={<T w="extra" size={14} color={t.group === 'overdue' ? colors.pill.warnFg : colors.ink}>{formatShortDate(t.due_at)}, {formatTime(t.due_at)}</T>}
-                    />
-                  ))}
-                  {upcomingRecords.slice(0, 3).map((r) => (
-                    <Row key={`r${r.id}`} icon={Syringe} bg="#E4ECFB" title={r.title} sub="Recorded care" right={<T w="extra" size={14}>{formatShortDate(r.next_due_date)}</T>} />
-                  ))}
-                </Card>
-              ) : null}
+              <T w="regular" size={14} color={colors.mute} numberOfLines={1}>
+                {subtitle}
+              </T>
             </View>
-            <View>
-              <SectionTitle right={<PrimaryButton title="eHealth card" small color="#fff" textColor={colors.ink} onPress={() => setTab('Records')} />}>Medical record summary</SectionTitle>
-              <Card style={{ padding: 16, gap: 8 }}>
-                {(records.data ?? []).slice(0, 4).map((r) => (
-                  <Pressable key={r.id} accessibilityRole="button" onPress={() => setSelectedRecord(r)} style={{ flexDirection: 'row', justifyContent: 'space-between', paddingVertical: 4 }}>
-                    <T w="regular" size={14} color={colors.mute}>
-                      {r.title}
-                    </T>
-                    <T w="extra" size={14}>
-                      {formatDate(r.date)}
-                    </T>
-                  </Pressable>
-                ))}
-                {!records.data?.length ? (
-                  <T w="regular" size={14} color={colors.mute}>
-                    No records yet. Scan a document to start.
-                  </T>
-                ) : null}
-              </Card>
-            </View>
-            <View>
-              <SectionTitle>Recent activity</SectionTitle>
-              {recentCare.isLoading ? <Skeleton height={64} /> : null}
-              {recentCare.isError && !recent.length ? <ErrorState message={errorMessage(recentCare.error)} onRetry={recentCare.refetch} /> : null}
-              {recentCare.isSuccess ? (
-                <Card>
-                  {recent.length ? recent.map((a) => <Row key={a.key} icon={a.icon} bg="#FBE9D6" title={a.text} onPress={() => openCare({ tab: 'recent' })} />) : <Row icon={Utensils} bg="#FBE9D6" title="No activity yet" />}
-                </Card>
-              ) : null}
-              <View style={{ flexDirection: 'row', gap: 8, marginTop: 10 }}>
-                <PrimaryButton title="Feeding log" small color="#fff" textColor={colors.ink} onPress={() => openCare({ tab: 'recent', filter: 'feedings' })} />
-                <PrimaryButton title="All activity" small color="#fff" textColor={colors.ink} onPress={() => openCare({ tab: 'recent' })} />
-              </View>
+            <View style={{ alignItems: 'flex-end' }}>
+              <T w="bold" size={12} color={colors.mute}>
+                Last fed
+              </T>
+              <T w="black" size={20} color={colors.orangeDark}>
+                {fedLabel}
+              </T>
             </View>
           </View>
-        ) : null}
 
-        {tab === 'Health' ? (
-          <View>
-            {recommendations.length > 0 ? (
-              <View style={{ gap: 10, marginBottom: 20 }}>
-                <SectionTitle>Smart healthcare recommendations</SectionTitle>
-                {recommendations.map((rec) => (
-                  <RecommendationCard key={rec.key} item={rec} onAction={handleRecommendationAction} />
-                ))}
-              </View>
-            ) : null}
-            <SectionTitle right={<PrimaryButton title="Edit" small onPress={() => setHealthOpen(true)} />}>Health info</SectionTitle>
-            <Card style={{ padding: 16, gap: 10, marginBottom: 20 }}>
-              {[
-                ['Allergies', p.allergies],
-                ['Current medications', p.medications],
-                ['Medical conditions', p.conditions],
-              ].map(([label, value]) => (
-                <View key={label}>
-                  <T w="extra" size={13} color={colors.mute}>
-                    {label}
-                  </T>
-                  <T w="bold" size={15} style={{ marginTop: 2 }}>
-                    {value || 'None recorded'}
-                  </T>
-                </View>
-              ))}
-            </Card>
-            <SectionTitle right={<PrimaryButton title="Scan" small onPress={() => navigation.navigate('Tabs', { screen: 'Scan', params: { petId } })} />}>Health records</SectionTitle>
-            {records.isError ? <ErrorState message={errorMessage(records.error)} onRetry={records.refetch} /> : null}
-            {records.data?.length === 0 ? <EmptyState emoji="📋" title="No records yet" message="Scan a vaccination card or add a note." /> : null}
-            {records.data?.length ? (
-              <Card>
-                {records.data.map((r) => (
-                  <Row
-                    key={r.id}
-                    icon={r.type === 'medication' ? Pill : r.type === 'vaccination' ? Syringe : FileText}
-                    bg="#E4ECFB"
-                    title={r.title}
-                    sub={`${formatDate(r.date)}${r.next_due_date ? ` · next ${formatDate(r.next_due_date)}` : ''}`}
-                    onPress={() => setSelectedRecord(r)}
-                    right={<ChevronRight size={18} color={colors.mute} />}
-                  />
-                ))}
-              </Card>
-            ) : null}
-          </View>
-        ) : null}
-
-        {tab === 'Records' ? (
-          <View style={{ gap: 16 }}>
-            <SectionTitle right={<PrimaryButton title="Scan" small onPress={() => navigation.navigate('Tabs', { screen: 'Scan', params: { petId } })} />}>
-              Digital eHealth Card
-            </SectionTitle>
-            {records.isError ? <ErrorState message={errorMessage(records.error)} onRetry={records.refetch} /> : null}
-            <DigitalHealthCard
-              pet={p}
-              ownerName={user?.name}
-              records={records.data ?? []}
-              onScan={() => navigation.navigate('Tabs', { screen: 'Scan', params: { petId } })}
-              onOpenRecord={(r) => setSelectedRecord(r)}
+          {/* 3 Clean Stat Boxes */}
+          <View style={{ flexDirection: 'row', gap: 10 }}>
+            <StatBox icon={Cake} iconColor="#F59E0B" value={p.age_label || '—'} label="Age" onPress={() => setEditOpen(true)} />
+            <StatBox
+              icon={Scale}
+              iconColor={colors.orangeDark}
+              value={p.weight != null ? `${p.weight} kg` : '—'}
+              label="Weight"
+              onPress={() => setEditOpen(true)}
             />
-            {records.data?.length ? (
+            <StatBox
+              icon={FileText}
+              iconColor={colors.sageDark}
+              value={`${recordCount}`}
+              label={recordCount === 1 ? 'Record' : 'Records'}
+              onPress={() => setTab('Records')}
+            />
+          </View>
+
+          {/* Pill Category Selector */}
+          <View style={{ gap: 8 }}>
+            <T w="extra" size={11} color={colors.mute} style={{ letterSpacing: 0.9 }}>
+              SECTION
+            </T>
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              style={{ marginHorizontal: -20 }}
+              contentContainerStyle={{ gap: 8, paddingHorizontal: 20, paddingVertical: 4 }}>
+              {TABS.map((t) => {
+                const on = tab === t;
+                return (
+                  <PressableScale
+                    key={t}
+                    accessibilityRole="tab"
+                    accessibilityState={{ selected: on }}
+                    onPress={() => {
+                      hapticSelection();
+                      setTab(t);
+                    }}
+                    style={[styles.sectionPill, on ? styles.sectionPillOn : styles.sectionPillOff]}>
+                    <T w="extra" size={14} color={on ? '#fff' : colors.ink}>
+                      {t}
+                    </T>
+                  </PressableScale>
+                );
+              })}
+            </ScrollView>
+          </View>
+
+          {tab === 'Overview' ? (
+            <View style={{ gap: 18 }}>
+              {/* Primary Feeding Action Bar */}
+              <View style={styles.feedBar}>
+                <View style={styles.feedMeta}>
+                  <Clock size={16} color={colors.orangeDark} />
+                  <T w="bold" size={13} color={colors.ink} numberOfLines={1} style={{ flex: 1 }}>
+                    {lastFedText(p)}
+                  </T>
+                </View>
+                <PrimaryButton
+                  title={`Feed ${p.name}`}
+                  icon={<Utensils size={17} color="#fff" />}
+                  loading={feeding}
+                  onPress={() => feed(false)}
+                  style={{ flex: 1 }}
+                />
+              </View>
+
+              {recommendations.length > 0 ? (
+                <View style={{ gap: 10 }}>
+                  <SectionTitle
+                    right={
+                      recommendations.length > 2 ? (
+                        <PrimaryButton
+                          title={`All (${recommendations.length})`}
+                          small
+                          color="#fff"
+                          textColor={colors.ink}
+                          onPress={() => setTab('Health')}
+                        />
+                      ) : null
+                    }>
+                    Smart care tips
+                  </SectionTitle>
+                  {recommendations.slice(0, 2).map((rec) => (
+                    <RecommendationCard key={rec.key} item={rec} onAction={handleRecommendationAction} />
+                  ))}
+                </View>
+              ) : null}
+
               <View>
-                <SectionTitle>Scanned records ({records.data.length})</SectionTitle>
+                <SectionTitle
+                  right={<PrimaryButton title="See all" small color="#fff" textColor={colors.ink} onPress={() => openCare({ tab: 'upcoming' })} />}>
+                  Upcoming care
+                </SectionTitle>
+                {upcomingCare.isLoading ? <Skeleton height={64} /> : null}
+                {upcomingCare.isError && !pending.length ? <ErrorState message={errorMessage(upcomingCare.error)} onRetry={upcomingCare.refetch} /> : null}
+                {upcomingCare.isSuccess && pending.length + upcomingRecords.length === 0 ? (
+                  <EmptyState emoji="🌿" title="Nothing coming up" message="Add a task in Schedule or a record with a next due date." />
+                ) : null}
+                {pending.length + upcomingRecords.length > 0 ? (
+                  <Card>
+                    {pending.map((t) => (
+                      <Row
+                        key={`t${t.id}`}
+                        icon={taskIcons[t.type] ?? Utensils}
+                        bg={taskTypes[t.type]?.bg ?? '#FDE7C8'}
+                        title={t.title}
+                        sub={t.assignee ? `Assigned to ${t.assignee.name}` : t.group === 'overdue' ? 'Overdue' : 'Care task'}
+                        onPress={() => navigation.navigate('Tabs', { screen: 'Schedule', params: { date: t.due_at } })}
+                        right={
+                          <T w="extra" size={14} color={t.group === 'overdue' ? colors.pill.warnFg : colors.ink}>
+                            {formatShortDate(t.due_at)}, {formatTime(t.due_at)}
+                          </T>
+                        }
+                      />
+                    ))}
+                    {upcomingRecords.slice(0, 3).map((r) => (
+                      <Row
+                        key={`r${r.id}`}
+                        icon={Syringe}
+                        bg="#E4ECFB"
+                        title={r.title}
+                        sub="Recorded care"
+                        right={<T w="extra" size={14}>{formatShortDate(r.next_due_date)}</T>}
+                      />
+                    ))}
+                  </Card>
+                ) : null}
+              </View>
+
+              <View>
+                <SectionTitle
+                  right={<PrimaryButton title="eHealth card" small color="#fff" textColor={colors.ink} onPress={() => setTab('Records')} />}>
+                  Medical records
+                </SectionTitle>
+                <Card style={{ padding: 16, gap: 8 }}>
+                  {(records.data ?? []).slice(0, 4).map((r) => (
+                    <Pressable
+                      key={r.id}
+                      accessibilityRole="button"
+                      onPress={() => setSelectedRecord(r)}
+                      style={{ flexDirection: 'row', justifyContent: 'space-between', paddingVertical: 4 }}>
+                      <T w="regular" size={14} color={colors.mute}>
+                        {r.title}
+                      </T>
+                      <T w="extra" size={14}>
+                        {formatDate(r.date)}
+                      </T>
+                    </Pressable>
+                  ))}
+                  {!records.data?.length ? (
+                    <T w="regular" size={14} color={colors.mute}>
+                      No records yet. Scan a document to start.
+                    </T>
+                  ) : null}
+                </Card>
+              </View>
+
+              <View>
+                <SectionTitle>Recent activity</SectionTitle>
+                {recentCare.isLoading ? <Skeleton height={64} /> : null}
+                {recentCare.isError && !recent.length ? <ErrorState message={errorMessage(recentCare.error)} onRetry={recentCare.refetch} /> : null}
+                {recentCare.isSuccess ? (
+                  <Card>
+                    {recent.length ? (
+                      recent.map((a) => <Row key={a.key} icon={a.icon} bg="#FBE9D6" title={a.text} onPress={() => openCare({ tab: 'recent' })} />)
+                    ) : (
+                      <Row icon={Utensils} bg="#FBE9D6" title="No activity yet" />
+                    )}
+                  </Card>
+                ) : null}
+                <View style={{ flexDirection: 'row', gap: 8, marginTop: 10 }}>
+                  <PrimaryButton title="Feeding log" small color="#fff" textColor={colors.ink} onPress={() => openCare({ tab: 'recent', filter: 'feedings' })} />
+                  <PrimaryButton title="All activity" small color="#fff" textColor={colors.ink} onPress={() => openCare({ tab: 'recent' })} />
+                </View>
+              </View>
+            </View>
+          ) : null}
+
+          {tab === 'Health' ? (
+            <View>
+              {recommendations.length > 0 ? (
+                <View style={{ gap: 10, marginBottom: 20 }}>
+                  <SectionTitle>Smart healthcare recommendations</SectionTitle>
+                  {recommendations.map((rec) => (
+                    <RecommendationCard key={rec.key} item={rec} onAction={handleRecommendationAction} />
+                  ))}
+                </View>
+              ) : null}
+              <SectionTitle right={<PrimaryButton title="Edit" small onPress={() => setHealthOpen(true)} />}>Health info</SectionTitle>
+              <Card style={{ padding: 16, gap: 10, marginBottom: 20 }}>
+                {[
+                  ['Allergies', p.allergies],
+                  ['Current medications', p.medications],
+                  ['Medical conditions', p.conditions],
+                ].map(([label, value]) => (
+                  <View key={label}>
+                    <T w="extra" size={13} color={colors.mute}>
+                      {label}
+                    </T>
+                    <T w="bold" size={15} style={{ marginTop: 2 }}>
+                      {value || 'None recorded'}
+                    </T>
+                  </View>
+                ))}
+              </Card>
+              <SectionTitle right={<PrimaryButton title="Scan" small onPress={() => navigation.navigate('Tabs', { screen: 'Scan', params: { petId } })} />}>
+                Health records
+              </SectionTitle>
+              {records.isError ? <ErrorState message={errorMessage(records.error)} onRetry={records.refetch} /> : null}
+              {records.data?.length === 0 ? <EmptyState emoji="📋" title="No records yet" message="Scan a vaccination card or add a note." /> : null}
+              {records.data?.length ? (
                 <Card>
                   {records.data.map((r) => (
                     <Row
@@ -389,40 +557,91 @@ export default function PetDetailScreen({ route, navigation }) {
                       icon={r.type === 'medication' ? Pill : r.type === 'vaccination' ? Syringe : FileText}
                       bg="#E4ECFB"
                       title={r.title}
-                      sub={`${formatDate(r.date)}${r.next_due_date ? ` · next ${formatDate(r.next_due_date)}` : ''}${r.clinic_name ? ` · ${r.clinic_name}` : ''}`}
+                      sub={`${formatDate(r.date)}${r.next_due_date ? ` · next ${formatDate(r.next_due_date)}` : ''}`}
                       onPress={() => setSelectedRecord(r)}
                       right={<ChevronRight size={18} color={colors.mute} />}
                     />
                   ))}
                 </Card>
-              </View>
-            ) : null}
-          </View>
-        ) : null}
+              ) : null}
+            </View>
+          ) : null}
 
-        {tab === 'Routine' ? (
-          <View>
-            <SectionTitle>Today&apos;s routine</SectionTitle>
-            {tasks.isLoading ? <Skeleton height={64} /> : null}
-            {tasks.data?.length === 0 ? <EmptyState emoji="🗓️" title="No tasks today" message="Add feeding, water or care tasks from the Schedule tab." /> : null}
-            {tasks.data?.map((t, i) => (
-              <TaskItem key={t.id} task={t} next={!t.completed_at && tasks.data.findIndex((x) => !x.completed_at) === i} busy={complete.isPending} onComplete={(task) => complete.mutate(task.id)} />
-            ))}
-          </View>
-        ) : null}
+          {tab === 'Records' ? (
+            <View style={{ gap: 16 }}>
+              <SectionTitle right={<PrimaryButton title="Scan" small onPress={() => navigation.navigate('Tabs', { screen: 'Scan', params: { petId } })} />}>
+                Digital eHealth Card
+              </SectionTitle>
+              {records.isError ? <ErrorState message={errorMessage(records.error)} onRetry={records.refetch} /> : null}
+              <DigitalHealthCard
+                pet={p}
+                ownerName={user?.name}
+                records={records.data ?? []}
+                onScan={() => navigation.navigate('Tabs', { screen: 'Scan', params: { petId } })}
+                onOpenRecord={(r) => setSelectedRecord(r)}
+              />
+              {records.data?.length ? (
+                <View>
+                  <SectionTitle>Scanned records ({records.data.length})</SectionTitle>
+                  <Card>
+                    {records.data.map((r) => (
+                      <Row
+                        key={r.id}
+                        icon={r.type === 'medication' ? Pill : r.type === 'vaccination' ? Syringe : FileText}
+                        bg="#E4ECFB"
+                        title={r.title}
+                        sub={`${formatDate(r.date)}${r.next_due_date ? ` · next ${formatDate(r.next_due_date)}` : ''}${r.clinic_name ? ` · ${r.clinic_name}` : ''}`}
+                        onPress={() => setSelectedRecord(r)}
+                        right={<ChevronRight size={18} color={colors.mute} />}
+                      />
+                    ))}
+                  </Card>
+                </View>
+              ) : null}
+            </View>
+          ) : null}
 
-        {tab === 'Gallery' ? (
-          <View style={{ gap: 12 }}>
-            <SectionTitle right={<PrimaryButton title="Change photo" small onPress={changePhoto} />}>Gallery</SectionTitle>
-            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-              <PetPhoto pet={p} height={110} radius={16} emojiSize={36} style={{ width: '31.5%' }} />
-              {photos.map((r) => (
-                <Image key={r.id} source={{ uri: r.file_url }} accessibilityLabel={r.title} style={{ width: '31.5%', height: 110, borderRadius: 16, backgroundColor: '#EEE9E1' }} />
+          {tab === 'Routine' ? (
+            <View>
+              <SectionTitle>Today&apos;s routine</SectionTitle>
+              {tasks.isLoading ? <Skeleton height={64} /> : null}
+              {tasks.data?.length === 0 ? (
+                <EmptyState emoji="🗓️" title="No tasks today" message="Add feeding, water or care tasks from the Schedule tab." />
+              ) : null}
+              {tasks.data?.map((t, i) => (
+                <TaskItem
+                  key={t.id}
+                  task={t}
+                  next={!t.completed_at && tasks.data.findIndex((x) => !x.completed_at) === i}
+                  busy={complete.isPending}
+                  onComplete={(task) => complete.mutate(task.id)}
+                />
               ))}
             </View>
-            {!p.photo_url && !photos.length ? <T w="regular" size={14} color={colors.mute}>Add a photo, or scan documents to see them here.</T> : null}
-          </View>
-        ) : null}
+          ) : null}
+
+          {tab === 'Gallery' ? (
+            <View style={{ gap: 12 }}>
+              <SectionTitle right={<PrimaryButton title="Change photo" small onPress={changePhoto} />}>Gallery</SectionTitle>
+              <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+                <PetPhoto pet={p} height={110} radius={16} emojiSize={36} style={{ width: '31.5%' }} />
+                {photos.map((r) => (
+                  <Image
+                    key={r.id}
+                    source={{ uri: r.file_url }}
+                    accessibilityLabel={r.title}
+                    style={{ width: '31.5%', height: 110, borderRadius: 16, backgroundColor: '#EEE9E1' }}
+                  />
+                ))}
+              </View>
+              {!p.photo_url && !photos.length ? (
+                <T w="regular" size={14} color={colors.mute}>
+                  Add a photo, or scan documents to see them here.
+                </T>
+              ) : null}
+            </View>
+          ) : null}
+        </View>
       </ScrollView>
       <HealthInfoSheet visible={healthOpen} onClose={() => setHealthOpen(false)} pet={p} />
       <AddPetSheet visible={editOpen} onClose={() => setEditOpen(false)} pet={p} onDeleted={() => navigation.goBack()} />
@@ -438,3 +657,105 @@ export default function PetDetailScreen({ route, navigation }) {
     </SafeAreaView>
   );
 }
+
+const styles = StyleSheet.create({
+  heroGradient: {
+    paddingTop: 12,
+    paddingBottom: 14,
+  },
+  topBar: {
+    paddingHorizontal: 20,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  circleBtn: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    backgroundColor: '#FFFFFF',
+    alignItems: 'center',
+    justifyContent: 'center',
+    ...shadow,
+  },
+  avatarStage: {
+    alignSelf: 'center',
+    marginTop: 8,
+  },
+  avatarHalo: {
+    padding: 6,
+    borderRadius: 50,
+    backgroundColor: '#FFFFFF',
+    ...shadow,
+  },
+  statusBadge: {
+    alignSelf: 'flex-start',
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: radius.pill,
+  },
+  titleRow: {
+    flexDirection: 'row',
+    alignItems: 'flex-end',
+    justifyContent: 'space-between',
+    gap: 12,
+  },
+  statBox: {
+    backgroundColor: '#FFFFFF',
+    borderRadius: 20,
+    paddingVertical: 14,
+    paddingHorizontal: 10,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderWidth: 1,
+    borderColor: '#EFE7DA',
+    ...shadow,
+  },
+  statIconWrap: {
+    width: 30,
+    height: 30,
+    borderRadius: 15,
+    backgroundColor: '#FBF3E8',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  sectionPill: {
+    minHeight: 42,
+    paddingHorizontal: 18,
+    borderRadius: radius.pill,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  sectionPillOn: {
+    backgroundColor: colors.orangeDark,
+  },
+  sectionPillOff: {
+    backgroundColor: '#FFFFFF',
+    borderWidth: 1,
+    borderColor: '#EAE0D2',
+  },
+  feedBar: {
+    backgroundColor: '#FFFFFF',
+    borderRadius: radius.card,
+    padding: 12,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    borderWidth: 1,
+    borderColor: '#EFE7DA',
+    ...shadow,
+  },
+  feedMeta: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    backgroundColor: '#FBF3E8',
+    paddingHorizontal: 12,
+    paddingVertical: 12,
+    borderRadius: radius.pill,
+  },
+});

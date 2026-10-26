@@ -4,6 +4,7 @@ import { ActivityIndicator, FlatList, RefreshControl, SectionList, View } from '
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { RecentRow, UpcomingRow } from '../components/CareRow';
+import MorphingPills from '../components/MorphingPills';
 import { Card, Chip, EmptyState, ErrorState, IconBox, PressableScale, PrimaryButton, Skeleton, T } from '../components/ui';
 import { useCompleteTask, usePets, useRecentCare, useUpcomingCare } from '../hooks/useApi';
 import { errorMessage } from '../services/api';
@@ -119,19 +120,8 @@ export default function CareScreen({ route, navigation }) {
         </T>
       </View>
 
-      <View style={{ flexDirection: 'row', gap: 8, paddingHorizontal: 20, paddingTop: 12 }}>
-        {TABS.map(([key, label]) => (
-          <PressableScale
-            key={key}
-            accessibilityRole="tab"
-            accessibilityState={{ selected: tab === key }}
-            onPress={() => setTab(key)}
-            style={{ flex: 1, minHeight: 44, borderRadius: 16, alignItems: 'center', justifyContent: 'center', backgroundColor: tab === key ? colors.orangeDark : '#fff' }}>
-            <T w="extra" size={15} color={tab === key ? '#fff' : colors.mute}>
-              {label}
-            </T>
-          </PressableScale>
-        ))}
+      <View style={{ paddingHorizontal: 20, paddingTop: 12 }}>
+        <MorphingPills options={TABS} value={tab} onChange={setTab} />
       </View>
 
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, paddingHorizontal: 20, paddingTop: 12 }}>

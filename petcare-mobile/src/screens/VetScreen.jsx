@@ -4,12 +4,13 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import AssistantChat from '../components/AssistantChat';
 import { useKeyboardOpen, useTabBarSpace } from '../components/FloatingTabBar';
-import { T } from '../components/ui';
+import { Skeleton, T, useDeferredRender } from '../components/ui';
 import { colors } from '../theme';
 
 export default function VetScreen() {
   const tabBarSpace = useTabBarSpace();
   const keyboardOpen = useKeyboardOpen();
+  const chatReady = useDeferredRender();
   return (
     <SafeAreaView edges={['top']} style={{ flex: 1, backgroundColor: colors.cream, paddingBottom: keyboardOpen ? 0 : tabBarSpace - 12 }}>
       <View style={{ paddingHorizontal: 20, paddingTop: 12, flexDirection: 'row', alignItems: 'center', gap: 12 }}>
@@ -28,7 +29,7 @@ export default function VetScreen() {
           </View>
         </View>
       </View>
-      <AssistantChat style={{ marginTop: 4 }} />
+      {chatReady ? <AssistantChat style={{ marginTop: 4 }} /> : <Skeleton height={280} radius={24} style={{ marginHorizontal: 20, marginTop: 8 }} />}
     </SafeAreaView>
   );
 }

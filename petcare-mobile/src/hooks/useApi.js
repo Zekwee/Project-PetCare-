@@ -1,4 +1,3 @@
-import { useIsFocused } from '@react-navigation/native';
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { assistantApi, careApi, dashboardApi, householdApi, notificationsApi, petApi, prefsApi, rewardsApi, taskApi } from '../services/api';
@@ -6,8 +5,8 @@ import { mergePages } from '../utils/care';
 
 const POLL_MS = 20000;
 
-/** Live-refresh interval that pauses while the screen is not in front, so hidden tabs stop hitting the API. */
-const usePolling = (ms = POLL_MS) => (useIsFocused() ? ms : false);
+/** Inactive tabs are frozen by `freezeOnBlur` on the Tab Navigator, so polling can stay static without per-switch focus listener churn. */
+const usePolling = (ms = POLL_MS) => ms;
 
 export const useDashboard = () => useQuery({ queryKey: ['dashboard'], refetchInterval: usePolling(), queryFn: () => dashboardApi.get().then((r) => r ?? null) });
 export const useRewards = () => useQuery({ queryKey: ['rewards'], queryFn: () => rewardsApi.get().then((r) => r ?? null) });

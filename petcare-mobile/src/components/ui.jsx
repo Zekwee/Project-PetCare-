@@ -1,9 +1,20 @@
 import { useNetInfo } from '@react-native-community/netinfo';
+import * as Device from 'expo-device';
 import * as Haptics from 'expo-haptics';
 import { Eye, EyeOff } from 'lucide-react-native';
-import { useEffect, useState } from 'react';
+import { createContext, useContext, useEffect, useState } from 'react';
 import { AccessibilityInfo, ActivityIndicator, Animated as RNAnimated, Platform, Pressable, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
-import Animated, { cubicBezier, Easing, useAnimatedStyle, useSharedValue, withDelay, withTiming } from 'react-native-reanimated';
+import Animated, {
+  cancelAnimation,
+  cubicBezier,
+  Easing,
+  useAnimatedReaction,
+  useAnimatedStyle,
+  useSharedValue,
+  withDelay,
+  withRepeat,
+  withTiming,
+} from 'react-native-reanimated';
 
 import { colors, fonts, radius, shadow } from '../theme';
 
@@ -39,6 +50,58 @@ export function useReducedMotion() {
     };
   }, []);
   return reduced;
+}
+
+/** Android phones with < 3 GB RAM skip decorative idle loops; entrances and feedback still animate. */
+export const LITE_MOTION = Platform.OS === 'android' && (Device.totalMemory ?? Infinity) < 3 * 1024 ** 3;
+
+/**
+ * Holds a 0/1 shared value. Idle loops inside the provider only run while it is 1, so a screen can
+ * pause every decorative loop on blur without a React re-render. Outside a provider, loops always run.
+ */
+export const AmbientContext = createContext(null);
+
+const EASE_BOB = Easing.inOut(Easing.quad);
+
+export function useAmbientLoop(sv, duration, delay = 0, control = null) {
+  const ctx = useContext(AmbientContext);
+  const on = control ?? ctx;
+  const reduced = useReducedMotion();
+  const fallback = reduced || LITE_MOTION ? 0 : 1;
+  useAnimatedReaction(
+    () => (on ? on.get() : fallback),
+    (cur, prev) => {
+      if (cur === prev) return;
+      if (cur === 1) {
+        sv.set(withDelay(delay, withRepeat(withTiming(1, { duration, easing: EASE_BOB }), -1, true)));
+      } else {
+        cancelAnimation(sv);
+        sv.set(withTiming(0, { duration: 160 }));
+      }
+    },
+    [duration, delay, fallback],
+  );
+}
+
+/**
+ * Defers heavy body content ~2 frames past mount. The screen shell (header, background) commits on
+ * the tab-press frame, then the expensive tree mounts right after — the switch never waits on it.
+ */
+export function useDeferredRender() {
+  const [ready, setReady] = useState(false);
+  useEffect(() => {
+    let alive = true;
+    const raf = requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        if (alive) setReady(true);
+      });
+    });
+    return () => {
+      alive = false;
+      cancelAnimationFrame(raf);
+    };
+  }, []);
+  return ready;
 }
 
 const OUTER_STYLE_KEYS = new Set([

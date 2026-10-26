@@ -8,7 +8,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import AddTaskSheet from '../components/AddTaskSheet';
 import BottomSheet from '../components/BottomSheet';
 import TaskItem, { taskIcons } from '../components/TaskItem';
-import { Card, EmptyState, ErrorState, FadeIn, IconBox, PressableScale, PrimaryButton, ScreenHeader, Skeleton, StatusPill, T } from '../components/ui';
+import { Card, EmptyState, ErrorState, FadeIn, IconBox, PressableScale, PrimaryButton, ScreenHeader, Skeleton, StatusPill, T, useDeferredRender } from '../components/ui';
 import { refreshData, useCompleteTask, useTasks } from '../hooks/useApi';
 import { errorMessage, taskApi } from '../services/api';
 import { colors, shadow, taskTypes } from '../theme';
@@ -44,6 +44,7 @@ export default function ScheduleScreen({ route }) {
 
   useEffect(() => () => clearTimeout(toastTimer.current), []);
 
+  const bodyReady = useDeferredRender();
   const todayKey = toDateKey(new Date());
   const selectedKey = toDateKey(day);
   const weeks = useMemo(() => monthGrid(month), [month]);
@@ -130,6 +131,8 @@ export default function ScheduleScreen({ route }) {
       <ScrollView
         contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: 190, gap: 16 }}
         refreshControl={<RefreshControl refreshing={tasks.isRefetching} onRefresh={tasks.refetch} tintColor={colors.orange} colors={[colors.orange]} />}>
+        {!bodyReady ? <Skeleton height={430} radius={24} /> : null}
+        {bodyReady ? (
         <View style={[{ backgroundColor: colors.white, borderRadius: 24, overflow: 'hidden', borderWidth: 1, borderColor: colors.border }, shadow]}>
           <View
             style={{
@@ -283,9 +286,10 @@ export default function ScheduleScreen({ route }) {
           ))}
         </View>
 
-        {tasks.isLoading ? (
+        ) : null}
+        {bodyReady && tasks.isLoading ? (
           <Skeleton height={84} radius={22} />
-        ) : (
+        ) : bodyReady ? (
           <FadeIn>
             <PressableScale
               accessibilityRole="button"
@@ -311,8 +315,8 @@ export default function ScheduleScreen({ route }) {
               </View>
             </PressableScale>
           </FadeIn>
-        )}
-        {tasks.isError ? <ErrorState message={errorMessage(tasks.error)} onRetry={tasks.refetch} /> : null}
+        ) : null}
+        {bodyReady && tasks.isError ? <ErrorState message={errorMessage(tasks.error)} onRetry={tasks.refetch} /> : null}
       </ScrollView>
 
       <BottomSheet

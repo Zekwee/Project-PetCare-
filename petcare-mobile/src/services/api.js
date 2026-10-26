@@ -16,12 +16,55 @@ export const api = create({
 });
 
 const TOKEN_KEY = 'petcare_token';
+const BOOT_KEY = 'petcare_boot_v1';
 const isWeb = Platform.OS === 'web';
 
+let memToken;
+
 export const tokenStore = {
-  get: () => (isWeb ? Promise.resolve(globalThis.localStorage?.getItem(TOKEN_KEY) ?? null) : SecureStore.getItemAsync(TOKEN_KEY)),
-  set: (token) => (isWeb ? Promise.resolve(globalThis.localStorage?.setItem(TOKEN_KEY, token)) : SecureStore.setItemAsync(TOKEN_KEY, token)),
-  remove: () => (isWeb ? Promise.resolve(globalThis.localStorage?.removeItem(TOKEN_KEY)) : SecureStore.deleteItemAsync(TOKEN_KEY)),
+  get: async () => {
+    if (memToken !== undefined) return memToken;
+    memToken = isWeb ? (globalThis.localStorage?.getItem(TOKEN_KEY) ?? null) : await SecureStore.getItemAsync(TOKEN_KEY);
+    return memToken;
+  },
+  set: async (token) => {
+    memToken = token ?? null;
+    return isWeb ? globalThis.localStorage?.setItem(TOKEN_KEY, token) : SecureStore.setItemAsync(TOKEN_KEY, token);
+  },
+  remove: async () => {
+    memToken = null;
+    return isWeb ? globalThis.localStorage?.removeItem(TOKEN_KEY) : SecureStore.deleteItemAsync(TOKEN_KEY);
+  },
+};
+
+export const bootCache = {
+  get: async () => {
+    try {
+      const raw = isWeb ? globalThis.localStorage?.getItem(BOOT_KEY) : await SecureStore.getItemAsync(BOOT_KEY);
+      return raw ? JSON.parse(raw) : null;
+    } catch {
+      return null;
+    }
+  },
+  set: async (payload) => {
+    try {
+      const raw = JSON.stringify(payload);
+      // SecureStore on Android caps values around 2KB; keep only compact boot essentials if large.
+      if (!isWeb && raw.length > 1900) return;
+      if (isWeb) globalThis.localStorage?.setItem(BOOT_KEY, raw);
+      else await SecureStore.setItemAsync(BOOT_KEY, raw);
+    } catch {
+      // ignore cache write errors
+    }
+  },
+  remove: async () => {
+    try {
+      if (isWeb) globalThis.localStorage?.removeItem(BOOT_KEY);
+      else await SecureStore.deleteItemAsync(BOOT_KEY);
+    } catch {
+      // ignore
+    }
+  },
 };
 
 let onUnauthorized = null;

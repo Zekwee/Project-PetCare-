@@ -1,10 +1,36 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 
-import { authApi, householdApi, setUnauthorizedHandler, tokenStore } from '../services/api';
+import { authApi, bootCache, dashboardApi, householdApi, notificationsApi, setUnauthorizedHandler, tokenStore } from '../services/api';
 import { registerForPush } from '../services/push';
 
 const AuthContext = createContext(null);
+
+function compactDashboard(d) {
+  if (!d) return null;
+  return {
+    household: d.household ?? null,
+    xp: d.xp ?? null,
+    streak: d.streak ? { days: d.streak.days, week: d.streak.week, today: d.streak.today } : null,
+    counts: d.counts ?? { pets: 0, tasks_today: 0, upcoming_care: 0 },
+    pets: (d.pets ?? []).slice(0, 5).map((p) => ({
+      id: p.id,
+      name: p.name,
+      species: p.species,
+      breed: p.breed,
+      age_label: p.age_label,
+      photo_url: p.photo_url,
+      care_status: p.care_status,
+      last_fed_at: p.last_fed_at,
+    })),
+    care: {
+      counts: d.care?.counts ?? { overdue: 0, today: 0, upcoming: 0 },
+      upcoming: (d.care?.upcoming ?? []).slice(0, 2),
+      recent: (d.care?.recent ?? []).slice(0, 2),
+    },
+    upcoming_care: [],
+  };
+}
 
 export function AuthProvider({ children }) {
   const qc = useQueryClient();
@@ -12,22 +38,39 @@ export function AuthProvider({ children }) {
 
   const signedOut = useCallback(() => {
     qc.clear();
+    bootCache.remove();
     setState({ status: 'out', user: null, household: null, bootError: null });
   }, [qc]);
 
   const boot = useCallback(async () => {
-    const token = await tokenStore.get();
+    const [token, cached] = await Promise.all([tokenStore.get(), bootCache.get()]);
     if (!token) return setState({ status: 'out', user: null, household: null, bootError: null });
+
+    // Instant optimistic boot from cached session + dashboard so HomeScreen mounts & lays out
+    // all cards immediately behind the splash with zero network wait.
+    if (cached?.dash && !qc.getQueryData(['dashboard'])) {
+      qc.setQueryData(['dashboard'], cached.dash);
+    }
+    if (cached?.user) {
+      const verified = cached.user?.email_verified !== false;
+      setState({ status: verified ? 'in' : 'verify', user: cached.user, household: cached.household ?? null, bootError: null });
+    }
+
     try {
-      const { user, household } = await authApi.me();
+      const [{ user, household }, dashData] = await Promise.all([
+        authApi.me(),
+        qc.fetchQuery({ queryKey: ['dashboard'], queryFn: () => dashboardApi.get().then((r) => r ?? null) }),
+        qc.prefetchQuery({ queryKey: ['notifications'], queryFn: () => notificationsApi.list().then((r) => r ?? { data: [], unread: 0 }) }),
+      ]);
       const verified = user?.email_verified !== false;
       setState({ status: verified ? 'in' : 'verify', user, household, bootError: null });
+      bootCache.set({ user, household, dash: compactDashboard(dashData) });
       if (verified) registerForPush({ ask: false });
     } catch (e) {
       if (e.response?.status === 401) return signedOut();
-      setState({ status: 'error', user: null, household: null, bootError: e });
+      if (!cached?.user) setState({ status: 'error', user: null, household: null, bootError: e });
     }
-  }, [signedOut]);
+  }, [qc, signedOut]);
 
   useEffect(() => {
     setUnauthorizedHandler(signedOut);
@@ -40,6 +83,13 @@ export function AuthProvider({ children }) {
       await tokenStore.set(token);
       qc.clear();
       const verified = user?.email_verified !== false;
+      bootCache.set({ user, household });
+      if (verified) {
+        await Promise.all([
+          qc.prefetchQuery({ queryKey: ['dashboard'], queryFn: () => dashboardApi.get().then((r) => r ?? null) }),
+          qc.prefetchQuery({ queryKey: ['notifications'], queryFn: () => notificationsApi.list().then((r) => r ?? { data: [], unread: 0 }) }),
+        ]);
+      }
       setState({ status: verified ? 'in' : 'verify', user, household, bootError: null });
       if (verified) registerForPush();
     },
@@ -78,11 +128,13 @@ export function AuthProvider({ children }) {
       },
       syncHousehold: (nextHousehold) => {
         if (!nextHousehold?.id) return;
+        let changedId = false;
         setState((s) => {
           if (s.household?.id === nextHousehold.id && s.household?.name === nextHousehold.name) return s;
+          changedId = s.household?.id !== nextHousehold.id;
           return { ...s, household: { ...s.household, ...nextHousehold } };
         });
-        qc.invalidateQueries();
+        if (changedId) qc.invalidateQueries();
       },
       updateProfile: async (body) => {
         const { user, household } = await authApi.update(body);

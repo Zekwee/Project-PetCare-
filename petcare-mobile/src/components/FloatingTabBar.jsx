@@ -1,4 +1,4 @@
-import { startTransition, useEffect, useState } from 'react';
+import { memo, startTransition, useEffect, useRef, useState } from 'react';
 import { Keyboard, Platform, Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 import Animated, { Extrapolation, interpolate, useAnimatedStyle, useSharedValue, withSpring, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -10,9 +10,9 @@ export const TAB_BAR_HEIGHT = 64;
 const PILL_INSET = 7;
 const ACTIVE_GROW = 2.35;
 const EXTRA_UNITS = ACTIVE_GROW - 1;
-const PILL_SPRING = { duration: 250, dampingRatio: 0.92 };
+const PILL_SPRING = { duration: 240, dampingRatio: 0.96 };
 
-// Approximate visual half-widths so icon + label stay centered inside the active pill
+// Visual half-widths so icon + label stay centered inside the active pill
 // using pure translateX (zero layout/width animations on any frame).
 const LABEL_SHIFT = {
   Home: 22,
@@ -45,56 +45,45 @@ export function useKeyboardOpen() {
   return open;
 }
 
-function TabButton({ route, index, label, focused, Icon, focusSV, unit, pillW, reduced, onSelect, onLongPress }) {
-  const pressScale = useSharedValue(1);
+const TabButton = memo(function TabButton({ routeName, index, label, focused, Icon, f0, f1, f2, f3, f4, unit, pillW, onSelect, onLongPress }) {
   const shift = LABEL_SHIFT[label] ?? 24;
+  const focusList = [f0, f1, f2, f3, f4];
+  const ownFocus = focusList[index];
 
-  // Position the tab's center purely with translateX (GPU composite-only, zero Yoga layout pass).
+  // Position the tab's center purely with translateX on the UI thread (zero Yoga layout pass).
   const slotStyle = useAnimatedStyle(() => {
-    const vec = focusSV.get();
     let before = 0;
-    for (let i = 0; i < index; i += 1) before += vec[i] ?? 0;
-    const f = vec[index] ?? 0;
+    if (index > 0) before += f0.get();
+    if (index > 1) before += f1.get();
+    if (index > 2) before += f2.get();
+    if (index > 3) before += f3.get();
+    const f = ownFocus.get();
     const centerX = PILL_INSET + (index + (before + 0.5 * f) * EXTRA_UNITS) * unit;
     return {
-      transform: [{ translateX: centerX }, { scale: pressScale.get() }],
+      transform: [{ translateX: centerX }],
     };
   });
 
-  // Slide the icon slightly left as the label unfolds so the pair stays centered in the pill.
-  const iconTranslateStyle = useAnimatedStyle(() => {
-    const f = focusSV.get()[index] ?? 0;
-    return {
-      transform: [{ translateX: -f * shift }],
-    };
-  });
+  // Slide the icon left smoothly as this tab becomes active.
+  const iconTranslateStyle = useAnimatedStyle(() => ({
+    transform: [{ translateX: -ownFocus.get() * shift }],
+  }));
 
-  // Crossfade active white icon over inactive muted icon (opacity + scale only).
-  const activeIconStyle = useAnimatedStyle(() => {
-    const f = focusSV.get()[index] ?? 0;
-    return {
-      opacity: interpolate(f, [0.1, 0.8], [0, 1], Extrapolation.CLAMP),
-      transform: [{ scale: 0.92 + f * 0.08 }],
-    };
-  });
+  // Crossfade active white icon over inactive muted icon.
+  const activeIconStyle = useAnimatedStyle(() => ({
+    opacity: interpolate(ownFocus.get(), [0.1, 0.8], [0, 1], Extrapolation.CLAMP),
+  }));
 
-  const inactiveIconStyle = useAnimatedStyle(() => {
-    const f = focusSV.get()[index] ?? 0;
-    return {
-      opacity: interpolate(f, [0.1, 0.8], [1, 0], Extrapolation.CLAMP),
-    };
-  });
+  const inactiveIconStyle = useAnimatedStyle(() => ({
+    opacity: interpolate(ownFocus.get(), [0.1, 0.8], [1, 0], Extrapolation.CLAMP),
+  }));
 
-  // Unfold the label using only opacity + translateX + scale (never maxWidth/marginLeft).
+  // Reveal the label with pure opacity + translateX (no scale jump at the end of the switch).
   const labelStyle = useAnimatedStyle(() => {
-    const f = focusSV.get()[index] ?? 0;
-    const p = interpolate(f, [0.15, 1], [0, 1], Extrapolation.CLAMP);
+    const p = interpolate(ownFocus.get(), [0.15, 1], [0, 1], Extrapolation.CLAMP);
     return {
       opacity: p,
-      transform: [
-        { translateX: (1 - p) * -8 - shift + 16 },
-        { scale: 0.9 + p * 0.1 },
-      ],
+      transform: [{ translateX: (1 - p) * -6 - shift + 16 }],
     };
   });
 
@@ -104,16 +93,10 @@ function TabButton({ route, index, label, focused, Icon, focusSV, unit, pillW, r
         accessibilityRole="tab"
         accessibilityState={{ selected: focused }}
         accessibilityLabel={label}
-        testID={`tab-${route.name}`}
+        testID={`tab-${routeName}`}
         unstable_pressDelay={0}
-        onPressIn={() => {
-          if (!reduced) pressScale.set(withTiming(0.92, { duration: 90, easing: EASE_OUT }));
-          onSelect();
-        }}
-        onPressOut={() => {
-          if (!reduced) pressScale.set(withTiming(1, { duration: 140, easing: EASE_OUT }));
-        }}
-        onLongPress={onLongPress}
+        onPressIn={() => onSelect(index, routeName)}
+        onLongPress={() => onLongPress(routeName)}
         hitSlop={{ top: 8, bottom: 8, left: focused ? Math.round((pillW - unit) * 0.5) : 4, right: focused ? Math.round((pillW - unit) * 0.5) : 4 }}
         style={styles.press}>
         <View pointerEvents="none" style={[styles.tabInner, { width: pillW }]}>
@@ -132,16 +115,12 @@ function TabButton({ route, index, label, focused, Icon, focusSV, unit, pillW, r
       </Pressable>
     </Animated.View>
   );
-}
-
-function buildFocusVector(count, activeIdx) {
-  return Array.from({ length: count }, (_, i) => (i === activeIdx ? 1 : 0));
-}
+});
 
 /**
- * iOS-style detached tab bar: 100% transform + opacity driven on the UI thread.
- * Zero layout properties (`width`, `maxWidth`, `flexGrow`, `margin`) are animated on any frame,
- * so even the very first tab switch runs at locked 60/120fps on Android and iOS.
+ * iOS-style detached tab bar: 100% driven by scalar shared values on the UI thread.
+ * Switching tabs updates only the outgoing and incoming tab's scalar focus values
+ * on the UI thread before deferring screen navigation to a background transition.
  */
 export default function FloatingTabBar({ state, descriptors, navigation, icons }) {
   const insets = useSafeAreaInsets();
@@ -151,18 +130,35 @@ export default function FloatingTabBar({ state, descriptors, navigation, icons }
 
   const count = state.routes.length;
   const page = useSharedValue(state.index);
-  const focusSV = useSharedValue(buildFocusVector(count, state.index));
+  const f0 = useSharedValue(state.index === 0 ? 1 : 0);
+  const f1 = useSharedValue(state.index === 1 ? 1 : 0);
+  const f2 = useSharedValue(state.index === 2 ? 1 : 0);
+  const f3 = useSharedValue(state.index === 3 ? 1 : 0);
+  const f4 = useSharedValue(state.index === 4 ? 1 : 0);
   const hidden = useSharedValue(0);
+  const targetRef = useRef(state.index);
 
   const barW = Math.min(screenW - 32, 520);
   const unit = (barW - PILL_INSET * 2) / (count - 1 + ACTIVE_GROW);
   const pillW = unit * ACTIVE_GROW;
 
+  const animateTo = (index, isReduced) => {
+    const list = [f0, f1, f2, f3, f4];
+    page.set(isReduced ? index : withSpring(index, PILL_SPRING));
+    for (let i = 0; i < list.length; i += 1) {
+      const target = i === index ? 1 : 0;
+      list[i].set(isReduced ? target : withSpring(target, PILL_SPRING));
+    }
+  };
+
   useEffect(() => {
-    const nextVec = buildFocusVector(count, state.index);
-    page.set(reduced ? state.index : withSpring(state.index, PILL_SPRING));
-    focusSV.set(reduced ? nextVec : withSpring(nextVec, PILL_SPRING));
-  }, [state.index, count, reduced, page, focusSV]);
+    // Only animate here if navigation came from outside the tab bar (e.g. a button on HomeScreen).
+    if (targetRef.current !== state.index) {
+      targetRef.current = state.index;
+      animateTo(state.index, reduced);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [state.index, reduced]);
 
   useEffect(() => {
     hidden.set(withTiming(keyboardOpen ? 1 : 0, { duration: 180, easing: EASE_OUT }));
@@ -188,28 +184,31 @@ export default function FloatingTabBar({ state, descriptors, navigation, icons }
           return (
             <TabButton
               key={route.key}
-              route={route}
+              routeName={route.name}
               index={index}
               label={label}
               focused={focused}
               Icon={icons[route.name]}
-              focusSV={focusSV}
+              f0={f0}
+              f1={f1}
+              f2={f2}
+              f3={f3}
+              f4={f4}
               unit={unit}
               pillW={pillW}
-              reduced={reduced}
-              onSelect={() => {
-                const nextVec = buildFocusVector(count, index);
-                page.set(reduced ? index : withSpring(index, PILL_SPRING));
-                focusSV.set(reduced ? nextVec : withSpring(nextVec, PILL_SPRING));
+              onSelect={(idx) => {
+                if (targetRef.current === idx && focused) return;
+                targetRef.current = idx;
+                animateTo(idx, reduced);
                 if (!focused) hapticSelection();
-                requestAnimationFrame(() => {
+                setTimeout(() => {
                   const event = navigation.emit({ type: 'tabPress', target: route.key, canPreventDefault: true });
                   if (!focused && !event.defaultPrevented) {
                     startTransition(() => {
                       navigation.navigate(route.name, route.params);
                     });
                   }
-                });
+                }, 16);
               }}
               onLongPress={() => navigation.emit({ type: 'tabLongPress', target: route.key })}
             />

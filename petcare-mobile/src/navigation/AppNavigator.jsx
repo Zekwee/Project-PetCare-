@@ -39,8 +39,8 @@ function Tabs() {
         tabBar={renderTabBar}
         screenOptions={{
           headerShown: false,
-          // Pre-mount tabs once so switching tabs never blocks the JS thread for 300ms.
-          lazy: false,
+          // Mount only HomeScreen on boot so the Splash -> Home choreography runs at 60/120fps with zero background screen mount stutter.
+          lazy: true,
           // Instant swap — the gliding pill already carries the transition feel.
           animation: 'none',
           // Inactive screens stop re-rendering entirely; they unpause instantly on return.

@@ -121,48 +121,61 @@ const shadowDark = Platform.select({
 
 let _dark = false;
 
-export const setThemeDark = (v) => { _dark = !!v; };
 export const isThemeDark = () => _dark;
 
-// Live bindings: reads resolve against the active palette at access time,
-// so inline styles pick up the theme on every render without touching imports.
-// NOTE: the proxy target stays a plain object — array targets make 'length'
-// non-configurable and break RN dev-mode deepFreeze.
-const live = (light, dark) => new Proxy({}, {
-  get: (_, key) => (_dark ? dark : light)[key],
-  has: (_, key) => key in (_dark ? dark : light),
-  ownKeys: () => Reflect.ownKeys(_dark ? dark : light),
-  getOwnPropertyDescriptor: (_, key) => ({ configurable: true, enumerable: true, value: (_dark ? dark : light)[key] }),
-});
+const active = (light, dark) => (_dark ? dark : light);
 
-export const colors = live(lightColors, darkColors);
-export const pastel = live(lightPastel, darkPastel);
-export const taskTypes = live(lightTaskTypes, darkTaskTypes);
-export const shadow = live(shadowLight, shadowDark);
+// Live bindings via plain getter objects — no Proxy (Hermes + RN dev-mode
+// deepFreeze trips Proxy invariants). Getters keep working even when frozen,
+// and reads always resolve against the active palette.
+const getterObj = (light, dark) => {
+  const obj = {};
+  for (const key of Object.keys(light)) {
+    Object.defineProperty(obj, key, { get: () => active(light, dark)[key], enumerable: true });
+  }
+  return obj;
+};
 
-// Wraps a module-level constant object/array so its colors re-resolve on every
-// access — member lookups like `META.owner` or `CONFETTI[2]` work unchanged.
-export const themedObj = (build) => new Proxy({}, {
-  get: (_, key) => build()[key],
-  has: (_, key) => key in build(),
-  ownKeys: () => Reflect.ownKeys(build()),
-  getOwnPropertyDescriptor: (_, key) => ({ configurable: true, enumerable: true, value: build()[key] }),
-});
+export const colors = getterObj(lightColors, darkColors);
+export const taskTypes = getterObj(lightTaskTypes, darkTaskTypes);
+export const shadow = getterObj(shadowLight, shadowDark);
+
+// Real array — mutated in place so the reference stays stable for `petBg()`.
+export const pastel = [...lightPastel];
+
+export const setThemeDark = (v) => {
+  _dark = !!v;
+  pastel.splice(0, pastel.length, ...active(lightPastel, darkPastel));
+};
+
+// Wraps a module-level constant object so its colors re-resolve on every
+// access — member lookups like `META.owner` work unchanged. For arrays,
+// convert the const to a plain `() => [...]` function at the call site.
+export const themedObj = (build) => {
+  const obj = {};
+  for (const key of Object.keys(build())) {
+    Object.defineProperty(obj, key, { get: () => build()[key], enumerable: true });
+  }
+  return obj;
+};
 
 // Lazily rebuilds a StyleSheet when the theme flips, so `styles.x` call sites
 // stay untouched while color values re-resolve against the active palette.
 export const themedStyles = (build) => {
   let cache = null;
   let cacheDark = null;
-  return new Proxy({}, {
-    get: (_, key) => {
-      if (!cache || cacheDark !== _dark) {
-        cache = StyleSheet.create(build());
-        cacheDark = _dark;
-      }
-      return cache[key];
-    },
-  });
+  const get = () => {
+    if (!cache || cacheDark !== _dark) {
+      cache = StyleSheet.create(build());
+      cacheDark = _dark;
+    }
+    return cache;
+  };
+  const styles = {};
+  for (const key of Object.keys(build())) {
+    Object.defineProperty(styles, key, { get: () => get()[key], enumerable: true });
+  }
+  return styles;
 };
 
 export const fonts = {

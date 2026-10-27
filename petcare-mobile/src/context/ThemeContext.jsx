@@ -16,20 +16,21 @@ const ThemeContext = createContext({ mode: 'system', isDark: false, setMode: () 
 
 export function ThemeProvider({ children }) {
   const system = useColorScheme();
-  const [mode, setModeState] = useState('system');
+  // Web preview helper: ?theme=dark|light overrides the stored preference.
+  const forced = isWeb ? new URLSearchParams(globalThis.location?.search).get('theme') : null;
+  const [mode, setModeState] = useState(() => {
+    const m = forced === 'light' || forced === 'dark' ? forced : 'system';
+    // Apply immediately so the first frame already uses the resolved palette.
+    setThemeDark((m === 'system' ? system : m) === 'dark');
+    return m;
+  });
 
   useEffect(() => {
-    if (isWeb) {
-      const q = new URLSearchParams(globalThis.location?.search).get('theme');
-      if (q === 'light' || q === 'dark') {
-        setModeState(q);
-        return;
-      }
-    }
+    if (forced === 'light' || forced === 'dark') return;
     storage.get().then((v) => {
       if (v === 'light' || v === 'dark' || v === 'system') setModeState(v);
     }).catch(() => {});
-  }, []);
+  }, [forced]);
 
   const isDark = (mode === 'system' ? system : mode) === 'dark';
   useEffect(() => setThemeDark(isDark), [isDark]);

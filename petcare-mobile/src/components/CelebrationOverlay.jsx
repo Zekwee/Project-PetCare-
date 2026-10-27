@@ -11,13 +11,13 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 
-import { colors, radius, shadow, themedStyles, themedObj } from '../theme';
+import { colors, radius, shadow, themedStyles } from '../theme';
 import { EASE_IN_OUT, EASE_OUT, hapticSuccess, T, useReducedMotion } from './ui';
 
 const isWeb = Platform.OS === 'web';
 const memoryCache = new Map();
 
-const CONFETTI_COLORS = themedObj(() => [colors.orange, colors.sage, colors.gold, colors.pink, colors.blue, colors.orangeDark]);
+const confettiColors = () => [colors.orange, colors.sage, colors.gold, colors.pink, colors.blue, colors.orangeDark];
 const GLYPHS = { 3: '🐾', 11: '✨', 19: '🐾', 26: '⭐' };
 
 // 30 deterministic particles in two waves: an outward burst, then a trailing
@@ -38,7 +38,7 @@ const PARTICLES = Array.from({ length: 30 }, (_, i) => {
     w: i % 3 === 2 ? 4 : 8 + (i % 3),
     h: i % 3 === 2 ? 14 : 8 + (i % 3),
     round: i % 3 === 0,
-    color: CONFETTI_COLORS[i % CONFETTI_COLORS.length],
+    color: confettiColors()[i % confettiColors().length],
   };
 });
 

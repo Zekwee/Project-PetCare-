@@ -57,7 +57,7 @@ const THEME_OPTIONS = [
   { key: 'dark', label: 'Dark', sub: 'Cozy warm night mode', Icon: Moon },
 ];
 
-const TOGGLES = themedObj(() => [
+const getToggles = () => [
   {
     key: 'feeding',
     label: 'Feeding reminders',
@@ -82,7 +82,7 @@ const TOGGLES = themedObj(() => [
     bg: colors.yellow,
     tint: colors.goldDeep,
   },
-])
+];
 
 export default function ProfileScreen({ navigation }) {
   const insets = useSafeAreaInsets();
@@ -571,7 +571,7 @@ export default function ProfileScreen({ navigation }) {
             {prefs.isError ? <ErrorState message={errorMessage(prefs.error)} onRetry={prefs.refetch} /> : null}
             {prefs.data ? (
               <Card style={{ overflow: 'hidden' }}>
-                {TOGGLES.map(({ key, label, sub, Icon, bg, tint }, i) => (
+                {getToggles().map(({ key, label, sub, Icon, bg, tint }, i) => (
                   <View
                     key={key}
                     style={[

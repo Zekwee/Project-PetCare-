@@ -18,7 +18,7 @@ export default function DigitalHealthCard({ pet, ownerName, records = [], onScan
     .join(' · ');
 
   return (
-    <View style={[{ backgroundColor: colors.white, borderRadius: 26, overflow: 'hidden', borderWidth: 1, borderColor: colors.border }, shadow]}>
+    <View style={[{ backgroundColor: colors.white, borderRadius: 26, overflow: 'hidden', borderWidth: 1, borderColor: colors.border }, shadow()]}>
       <View
         style={{
           backgroundColor: colors.orange,

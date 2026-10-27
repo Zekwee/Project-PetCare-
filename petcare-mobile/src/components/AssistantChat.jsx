@@ -18,7 +18,7 @@ const SUGGESTIONS = [
 function ConfirmCard({ action, onConfirm, onCancel, disabled }) {
   const resolved = action.resolved;
   return (
-    <View style={[{ backgroundColor: colors.white, borderRadius: 20, padding: 14, marginTop: 8, borderWidth: 1, borderColor: colors.border }, shadow]}>
+    <View style={[{ backgroundColor: colors.white, borderRadius: 20, padding: 14, marginTop: 8, borderWidth: 1, borderColor: colors.border }, shadow()]}>
       <T w="extra" size={15}>
         {action.label}
       </T>
@@ -64,7 +64,7 @@ function Bubble({ message, onResolve, busy }) {
         style={[
           { padding: 14, borderRadius: 24, backgroundColor: mine ? colors.orangeDark : colors.white },
           mine ? { borderTopRightRadius: 6 } : { borderTopLeftRadius: 6 },
-          mine ? null : shadow,
+          mine ? null : shadow(),
         ]}>
         <T w="regular" size={15} color={mine ? colors.onAccent : colors.ink} selectable>
           {message.text}
@@ -161,7 +161,7 @@ export default function AssistantChat({ header, style }) {
               </View>
             }
           />
-          <View style={{ marginHorizontal: 20, backgroundColor: colors.white, borderRadius: 24, paddingVertical: 6, paddingHorizontal: 6, ...shadow }}>
+          <View style={{ marginHorizontal: 20, backgroundColor: colors.white, borderRadius: 24, paddingVertical: 6, paddingHorizontal: 6, ...shadow() }}>
             <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ flexGrow: 0 }} contentContainerStyle={{ gap: 8, paddingHorizontal: 10, paddingVertical: 6 }} keyboardShouldPersistTaps="handled">
               {SUGGESTIONS.map((s) => (
                 <PressableScale

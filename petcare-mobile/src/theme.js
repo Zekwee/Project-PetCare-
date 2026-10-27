@@ -138,7 +138,10 @@ const getterObj = (light, dark) => {
 
 export const colors = getterObj(lightColors, darkColors);
 export const taskTypes = getterObj(lightTaskTypes, darkTaskTypes);
-export const shadow = getterObj(shadowLight, shadowDark);
+
+// Function, not an object: shadow sits inside style arrays that RN dev-mode
+// deepFreezes, so it must return a fresh plain object per call.
+export const shadow = () => ({ ...active(shadowLight, shadowDark) });
 
 // Real array — mutated in place so the reference stays stable for `petBg()`.
 export const pastel = [...lightPastel];

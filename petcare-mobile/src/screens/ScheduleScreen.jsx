@@ -133,7 +133,7 @@ export default function ScheduleScreen({ route }) {
         refreshControl={<RefreshControl refreshing={tasks.isRefetching} onRefresh={tasks.refetch} tintColor={colors.orange} colors={[colors.orange]} />}>
         {!bodyReady ? <Skeleton height={430} radius={24} /> : null}
         {bodyReady ? (
-        <View style={[{ backgroundColor: colors.white, borderRadius: 24, overflow: 'hidden', borderWidth: 1, borderColor: colors.border }, shadow]}>
+        <View style={[{ backgroundColor: colors.white, borderRadius: 24, overflow: 'hidden', borderWidth: 1, borderColor: colors.border }, shadow()]}>
           <View
             style={{
               flexDirection: 'row',
@@ -294,7 +294,7 @@ export default function ScheduleScreen({ route }) {
             <PressableScale
               accessibilityRole="button"
               onPress={() => setDayModalOpen(true)}
-              style={[{ backgroundColor: colors.white, borderRadius: 22, padding: 16, borderWidth: 1, borderColor: colors.border, flexDirection: 'row', alignItems: 'center', gap: 12 }, shadow]}>
+              style={[{ backgroundColor: colors.white, borderRadius: 22, padding: 16, borderWidth: 1, borderColor: colors.border, flexDirection: 'row', alignItems: 'center', gap: 12 }, shadow()]}>
               <IconBox bg={colors.peach} size={44} radius={14}>
                 <CalendarIcon size={20} color={colors.orangeDark} />
               </IconBox>

@@ -450,7 +450,7 @@ export default function ProfileScreen({ navigation }) {
                 colors={[colors.ember, colors.orangeDark, colors.orangeDeep]}
                 start={{ x: 0, y: 0 }}
                 end={{ x: 1, y: 1 }}
-                style={[styles.rewardsBanner, shadow]}>
+                style={[styles.rewardsBanner, shadow()]}>
                 <View style={styles.rewardsIconCircle}>
                   <Trophy size={22} color={colors.gold} />
                 </View>

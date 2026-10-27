@@ -175,7 +175,7 @@ function LivingHeroBanner({ onShowAllPets }) {
           borderWidth: 2,
           borderColor: colors.cream,
         },
-        shadow,
+        shadow(),
       ]}>
       {/* Warm background sun aura */}
       <View

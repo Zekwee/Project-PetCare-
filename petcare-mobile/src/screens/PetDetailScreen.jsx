@@ -701,7 +701,7 @@ const styles = themedStyles(() => ({
     justifyContent: 'center',
     borderWidth: 1,
     borderColor: colors.neutral,
-    ...shadow,
+    ...shadow(),
   },
   statIconWrap: {
     width: 30,
@@ -735,7 +735,7 @@ const styles = themedStyles(() => ({
     gap: 12,
     borderWidth: 1,
     borderColor: colors.neutral,
-    ...shadow,
+    ...shadow(),
   },
   feedMeta: {
     flex: 1,

@@ -232,7 +232,7 @@ export const T = ({ w = 'bold', size = 15, color = colors.ink, style, ...props }
 );
 
 export const Card = ({ style, ...props }) => (
-  <View {...props} style={[{ backgroundColor: colors.white, borderRadius: radius.card }, shadow, style]} />
+  <View {...props} style={[{ backgroundColor: colors.white, borderRadius: radius.card }, shadow(), style]} />
 );
 
 export function PrimaryButton({ title, onPress, loading, disabled, icon, color = colors.orangeDark, textColor = colors.onAccent, style, small }) {

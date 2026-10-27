@@ -85,7 +85,7 @@ export function DialogHost() {
               borderColor: colors.border,
               gap: 12,
             },
-            shadow,
+            shadow(),
           ]}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
             <IconBox bg={iconBg} size={44}>

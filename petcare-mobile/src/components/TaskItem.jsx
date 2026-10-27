@@ -125,7 +125,7 @@ export default function TaskItem({ task, next, onComplete, onManage, busy }) {
               transitionDuration: '180ms',
               transitionTimingFunction: CSS_EASE_OUT,
             },
-            shadow,
+            shadow(),
           ]}>
           <IconBox bg={taskTypes[task.type]?.bg ?? colors.yellow} size={40}>
             <Icon size={20} color={colors.ink} />

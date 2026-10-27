@@ -345,7 +345,7 @@ export default function CelebrationOverlay({ celebration, onDismiss }) {
 
           <Animated.View
             accessibilityViewIsModal
-            style={[styles.card, shadow, { borderColor: kindColor }, cardStyle]}>
+            style={[styles.card, shadow(), { borderColor: kindColor }, cardStyle]}>
             <View style={styles.iconStage}>
               {!reduced ? (
                 <>

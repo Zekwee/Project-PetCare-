@@ -48,7 +48,7 @@ export default function AvatarXP({ user, household, xp, onPressAvatar, onPressHo
               alignItems: 'center',
               justifyContent: 'center',
             },
-            !light && shadow,
+            !light && shadow(),
           ]}>
           {user?.avatar_photo_url ? (
             <Image source={{ uri: user.avatar_photo_url }} style={{ width: AVATAR, height: AVATAR }} />

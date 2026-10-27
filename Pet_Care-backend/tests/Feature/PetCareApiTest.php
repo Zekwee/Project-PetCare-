@@ -174,6 +174,23 @@ it('stores medical record files privately and serves them via signed URLs', func
     ])->assertUnprocessable()->assertJsonValidationErrors('file');
 });
 
+it('exports a pet vet summary PDF only for household members', function () {
+    [$user, $household] = memberWithHousehold();
+    $pet = Pet::factory()->create(['household_id' => $household->id]);
+    MedicalRecord::factory()->create(['pet_id' => $pet->id, 'type' => 'vaccination', 'title' => 'Rabies Shot']);
+    Sanctum::actingAs($user);
+
+    $response = $this->get("/api/pets/{$pet->id}/records/export");
+    $response->assertOk()
+        ->assertHeader('content-type', 'application/pdf');
+    expect($response->headers->get('content-disposition'))->toContain('-vet-summary.pdf');
+    expect(substr($response->getContent(), 0, 4))->toBe('%PDF');
+
+    [$outsider] = memberWithHousehold();
+    Sanctum::actingAs($outsider);
+    $this->get("/api/pets/{$pet->id}/records/export")->assertForbidden();
+});
+
 it('stores notification preferences and device tokens', function () {
     [$user] = memberWithHousehold();
     Sanctum::actingAs($user);

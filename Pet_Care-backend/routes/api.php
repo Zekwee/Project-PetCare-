@@ -56,6 +56,7 @@ Route::middleware(['auth:sanctum', SyncUserTimezone::class])->group(function () 
     Route::get('/pets/{pet}/records', [MedicalRecordController::class, 'index']);
     Route::post('/pets/{pet}/records', [MedicalRecordController::class, 'store']);
     Route::post('/pets/{pet}/records/ocr', [MedicalRecordController::class, 'ocr'])->middleware('throttle:30,1');
+    Route::get('/pets/{pet}/records/export', [MedicalRecordController::class, 'export']);
 
     Route::post('/tasks/check', [TaskController::class, 'check']);
     Route::apiResource('tasks', TaskController::class);

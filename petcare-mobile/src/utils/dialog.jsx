@@ -105,7 +105,7 @@ export function DialogHost() {
               <PrimaryButton
                 title={current.cancelText ?? 'Cancel'}
                 small
-                color={colors.onAccent}
+                color={colors.white}
                 textColor={colors.ink}
                 onPress={() => close(false)}
                 style={{ borderWidth: 1, borderColor: colors.track, flex: 1 }}

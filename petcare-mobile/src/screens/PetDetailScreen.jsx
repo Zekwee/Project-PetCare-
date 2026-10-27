@@ -514,8 +514,8 @@ export default function PetDetailScreen({ route, navigation }) {
                   </Card>
                 ) : null}
                 <View style={{ flexDirection: 'row', gap: 8, marginTop: 10 }}>
-                  <PrimaryButton title="Feeding log" small color={colors.onAccent} textColor={colors.ink} onPress={() => openCare({ tab: 'recent', filter: 'feedings' })} />
-                  <PrimaryButton title="All activity" small color={colors.onAccent} textColor={colors.ink} onPress={() => openCare({ tab: 'recent' })} />
+                  <PrimaryButton title="Feeding log" small color={colors.white} textColor={colors.ink} onPress={() => openCare({ tab: 'recent', filter: 'feedings' })} />
+                  <PrimaryButton title="All activity" small color={colors.white} textColor={colors.ink} onPress={() => openCare({ tab: 'recent' })} />
                 </View>
               </View>
             </View>

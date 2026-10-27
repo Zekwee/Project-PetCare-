@@ -397,7 +397,7 @@ export default function AuthScreen() {
                   title="Continue with Google"
                   loading={googleBusy}
                   disabled={busy}
-                  color={colors.onAccent}
+                  color={colors.white}
                   textColor={colors.ink}
                   style={{ borderWidth: 1, borderColor: colors.border }}
                   onPress={googleSignIn}

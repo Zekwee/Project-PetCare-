@@ -64,7 +64,7 @@ export default function TaskItem({ task, next, onComplete, onManage, busy }) {
   }));
 
   const Icon = taskIcons[task.type] ?? FileText;
-  const dot = done ? colors.sageDark : next ? colors.orange : '#D6CEC2';
+  const dot = done ? colors.sageDark : next ? colors.orange : colors.track;
   const blocked = !done && task.can_complete === false;
   const status = done ? ['Done', colors.pill.okBg, colors.pill.okFg] : blocked ? ['Not due', colors.track, colors.mute] : next ? ['Next', colors.pill.warnBg, colors.pill.warnFg] : ['Later', colors.track, colors.mute];
   const xp = task.xp ?? taskTypes[task.type]?.xp ?? 10;
@@ -75,8 +75,8 @@ export default function TaskItem({ task, next, onComplete, onManage, busy }) {
         <T w="bold" size={13} color={colors.mute}>
           {formatTime(task.due_at)}
         </T>
-        <Animated.View style={[{ backgroundColor: '#FDF0B8', borderRadius: 999, paddingHorizontal: 6, paddingVertical: 1 }, xpStyle]}>
-          <T w="extra" size={10} color="#B7791F">
+        <Animated.View style={[{ backgroundColor: colors.goldSoft, borderRadius: 999, paddingHorizontal: 6, paddingVertical: 1 }, xpStyle]}>
+          <T w="extra" size={10} color={colors.goldDeep}>
             +{xp} XP
           </T>
         </Animated.View>
@@ -102,7 +102,7 @@ export default function TaskItem({ task, next, onComplete, onManage, busy }) {
             },
             dotStyle,
           ]}>
-          {done ? <Check size={14} color="#fff" strokeWidth={4} /> : null}
+          {done ? <Check size={14} color={colors.onTint} strokeWidth={4} /> : null}
         </Animated.View>
       </PressableScale>
       <PressableScale

@@ -57,7 +57,7 @@ export default function ScannedDocumentView({ rawText }) {
       ) : (
         <View style={{ gap: 12 }}>
           {parsed.fields.length > 0 ? (
-            <View style={{ backgroundColor: '#FBF9F4', borderRadius: 18, padding: 14, borderWidth: 1, borderColor: colors.border, gap: 10 }}>
+            <View style={{ backgroundColor: colors.cream, borderRadius: 18, padding: 14, borderWidth: 1, borderColor: colors.border, gap: 10 }}>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
                 <User size={15} color={colors.orangeDark} />
                 <T w="extra" size={12} color={colors.orangeDark} style={{ letterSpacing: 0.4 }}>
@@ -83,7 +83,7 @@ export default function ScannedDocumentView({ rawText }) {
           ) : null}
 
           {parsed.vaccinations.length > 0 ? (
-            <View style={{ backgroundColor: '#FBF9F4', borderRadius: 18, padding: 14, borderWidth: 1, borderColor: colors.border, gap: 6 }}>
+            <View style={{ backgroundColor: colors.cream, borderRadius: 18, padding: 14, borderWidth: 1, borderColor: colors.border, gap: 6 }}>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 4 }}>
                 <Syringe size={15} color={colors.orangeDark} />
                 <T w="extra" size={12} color={colors.orangeDark} style={{ letterSpacing: 0.4 }}>
@@ -133,7 +133,7 @@ export default function ScannedDocumentView({ rawText }) {
           ) : null}
 
           {parsed.history.length > 0 ? (
-            <View style={{ backgroundColor: '#FBF9F4', borderRadius: 18, padding: 14, borderWidth: 1, borderColor: colors.border, gap: 6 }}>
+            <View style={{ backgroundColor: colors.cream, borderRadius: 18, padding: 14, borderWidth: 1, borderColor: colors.border, gap: 6 }}>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 4 }}>
                 <Stethoscope size={15} color={colors.orangeDark} />
                 <T w="extra" size={12} color={colors.orangeDark} style={{ letterSpacing: 0.4 }}>
@@ -150,7 +150,7 @@ export default function ScannedDocumentView({ rawText }) {
                     borderTopColor: '#E6DECFE8',
                   }}>
                   <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
-                    <View style={{ backgroundColor: '#EFE8DC', paddingHorizontal: 8, paddingVertical: 2, borderRadius: 8 }}>
+                    <View style={{ backgroundColor: colors.neutral, paddingHorizontal: 8, paddingVertical: 2, borderRadius: 8 }}>
                       <T w="extra" size={11} color={colors.ink}>
                         {formatDate(h.date)}
                       </T>
@@ -170,7 +170,7 @@ export default function ScannedDocumentView({ rawText }) {
           ) : null}
 
           {parsed.schedule.length > 0 ? (
-            <View style={{ backgroundColor: '#FBF9F4', borderRadius: 18, padding: 14, borderWidth: 1, borderColor: colors.border, gap: 6 }}>
+            <View style={{ backgroundColor: colors.cream, borderRadius: 18, padding: 14, borderWidth: 1, borderColor: colors.border, gap: 6 }}>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 4 }}>
                 <FileText size={15} color={colors.orangeDark} />
                 <T w="extra" size={12} color={colors.orangeDark} style={{ letterSpacing: 0.4 }}>
@@ -186,7 +186,7 @@ export default function ScannedDocumentView({ rawText }) {
                     borderTopWidth: idx === 0 ? 0 : 1,
                     borderTopColor: '#E6DECFE8',
                   }}>
-                  <View style={{ alignSelf: 'flex-start', backgroundColor: '#FDE7C8', paddingHorizontal: 8, paddingVertical: 2, borderRadius: 8 }}>
+                  <View style={{ alignSelf: 'flex-start', backgroundColor: colors.peach, paddingHorizontal: 8, paddingVertical: 2, borderRadius: 8 }}>
                     <T w="extra" size={11} color={colors.orangeDark}>
                       {s.age}
                     </T>

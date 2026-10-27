@@ -65,7 +65,7 @@ export function DialogHost() {
   const isConfirm = current.kind === 'confirm';
   const isDestructive = !!current.destructive;
   const Icon = isDestructive ? Trash2 : isConfirm ? AlertTriangle : Info;
-  const iconBg = isDestructive ? '#FEE2E2' : isConfirm ? colors.pill.warnBg : '#E4ECFB';
+  const iconBg = isDestructive ? colors.redSoft : isConfirm ? colors.pill.warnBg : colors.powder;
   const iconColor = isDestructive ? colors.red : isConfirm ? colors.orangeDark : colors.ink;
 
   return (
@@ -105,10 +105,10 @@ export function DialogHost() {
               <PrimaryButton
                 title={current.cancelText ?? 'Cancel'}
                 small
-                color={colors.white}
+                color={colors.onAccent}
                 textColor={colors.ink}
                 onPress={() => close(false)}
-                style={{ borderWidth: 1, borderColor: '#D5C9B8', flex: 1 }}
+                style={{ borderWidth: 1, borderColor: colors.track, flex: 1 }}
               />
             ) : null}
             <PrimaryButton

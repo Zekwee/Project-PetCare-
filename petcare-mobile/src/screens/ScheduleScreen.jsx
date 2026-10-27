@@ -117,7 +117,7 @@ export default function ScheduleScreen({ route }) {
       <ScreenHeader
         title="Schedule"
         subtitle={`${formatLongDay(day)} · ${pending.length} to do`}
-        right={<PrimaryButton title="Task" small icon={<Plus size={17} color="#fff" strokeWidth={3} />} onPress={() => setAddOpen(true)} />}
+        right={<PrimaryButton title="Task" small icon={<Plus size={17} color={colors.onAccent} strokeWidth={3} />} onPress={() => setAddOpen(true)} />}
       />
 
       {toast ? (
@@ -141,7 +141,7 @@ export default function ScheduleScreen({ route }) {
               justifyContent: 'space-between',
               paddingHorizontal: 14,
               paddingVertical: 12,
-              backgroundColor: '#FFF6EB',
+              backgroundColor: colors.warm,
               borderBottomWidth: 1,
               borderBottomColor: colors.border,
             }}>
@@ -162,7 +162,7 @@ export default function ScheduleScreen({ route }) {
                   accessibilityRole="button"
                   onPress={jumpToToday}
                   style={{ backgroundColor: colors.orange, paddingHorizontal: 10, paddingVertical: 4, borderRadius: 999 }}>
-                  <T w="extra" size={11} color="#fff">
+                  <T w="extra" size={11} color={colors.onAccent}>
                     Today
                   </T>
                 </PressableScale>
@@ -178,7 +178,7 @@ export default function ScheduleScreen({ route }) {
             </PressableScale>
           </View>
 
-          <View style={{ flexDirection: 'row', backgroundColor: '#FAF6F0', borderBottomWidth: 1, borderBottomColor: colors.border }}>
+          <View style={{ flexDirection: 'row', backgroundColor: colors.cream, borderBottomWidth: 1, borderBottomColor: colors.border }}>
             {WEEKDAYS.map((w) => (
               <View key={w} style={{ flex: 1, paddingVertical: 8, alignItems: 'center' }}>
                 <T w="extra" size={11} color={colors.mute} style={{ letterSpacing: 0.4 }}>
@@ -217,7 +217,7 @@ export default function ScheduleScreen({ route }) {
                       padding: 4,
                       borderLeftWidth: dIdx === 0 ? 0 : 1,
                       borderLeftColor: colors.border,
-                      backgroundColor: isSelected ? '#FFF3E2' : inMonth ? colors.white : '#FAF7F2',
+                      backgroundColor: isSelected ? colors.warm : inMonth ? colors.white : colors.cream,
                       opacity: inMonth ? 1 : 0.48,
                     }}>
                     <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 3 }}>
@@ -228,17 +228,17 @@ export default function ScheduleScreen({ route }) {
                           borderRadius: 12,
                           alignItems: 'center',
                           justifyContent: 'center',
-                          backgroundColor: isSelected ? colors.orange : isToday ? '#FDE7C8' : 'transparent',
+                          backgroundColor: isSelected ? colors.orange : isToday ? colors.peach : 'transparent',
                           borderWidth: isToday && !isSelected ? 1.5 : 0,
                           borderColor: colors.orange,
                         }}>
-                        <T w="black" size={12} color={isSelected ? '#fff' : isToday ? colors.orangeDark : colors.ink}>
+                        <T w="black" size={12} color={isSelected ? colors.onAccent : isToday ? colors.orangeDark : colors.ink}>
                           {d.getDate()}
                         </T>
                       </View>
                       {cellPending.length > 0 ? (
                         <View style={{ backgroundColor: colors.orange, borderRadius: 999, minWidth: 16, height: 16, paddingHorizontal: 4, alignItems: 'center', justifyContent: 'center' }}>
-                          <T w="black" size={9} color="#fff">
+                          <T w="black" size={9} color={colors.onAccent}>
                             {cellPending.length}
                           </T>
                         </View>
@@ -248,7 +248,7 @@ export default function ScheduleScreen({ route }) {
                     <View style={{ gap: 2 }}>
                       {cellTasks.slice(0, 2).map((t) => {
                         const doneTask = !!t.completed_at;
-                        const bg = doneTask ? '#E3EFE9' : (taskTypes[t.type]?.bg ?? '#FDE7C8');
+                        const bg = doneTask ? colors.sagePale : (taskTypes[t.type]?.bg ?? colors.peach);
                         return (
                           <View
                             key={t.id}
@@ -295,7 +295,7 @@ export default function ScheduleScreen({ route }) {
               accessibilityRole="button"
               onPress={() => setDayModalOpen(true)}
               style={[{ backgroundColor: colors.white, borderRadius: 22, padding: 16, borderWidth: 1, borderColor: colors.border, flexDirection: 'row', alignItems: 'center', gap: 12 }, shadow]}>
-              <IconBox bg="#FDE7C8" size={44} radius={14}>
+              <IconBox bg={colors.peach} size={44} radius={14}>
                 <CalendarIcon size={20} color={colors.orangeDark} />
               </IconBox>
               <View style={{ flex: 1, gap: 2 }}>
@@ -309,7 +309,7 @@ export default function ScheduleScreen({ route }) {
                 </T>
               </View>
               <View style={{ backgroundColor: colors.orangeDark, borderRadius: 999, minHeight: 36, paddingHorizontal: 16, alignItems: 'center', justifyContent: 'center' }}>
-                <T w="extra" size={14} color="#fff">
+                <T w="extra" size={14} color={colors.onAccent}>
                   Open
                 </T>
               </View>
@@ -331,7 +331,7 @@ export default function ScheduleScreen({ route }) {
           <PrimaryButton
             title="Add task"
             small
-            icon={<Plus size={15} color="#fff" strokeWidth={3} />}
+            icon={<Plus size={15} color={colors.onAccent} strokeWidth={3} />}
             onPress={() => setAddOpen(true)}
           />
         </View>

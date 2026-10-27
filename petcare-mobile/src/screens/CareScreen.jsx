@@ -45,7 +45,7 @@ function Footer({ query }) {
       </View>
     );
   }
-  if (query.hasNextPage) return <PrimaryButton title="Load more" small color="#9A9189" onPress={() => query.fetchNextPage()} style={{ alignSelf: 'center', marginVertical: 12 }} />;
+  if (query.hasNextPage) return <PrimaryButton title="Load more" small color={colors.mute} onPress={() => query.fetchNextPage()} style={{ alignSelf: 'center', marginVertical: 12 }} />;
   return null;
 }
 
@@ -90,7 +90,7 @@ export default function CareScreen({ route, navigation }) {
           {upcoming.records.map((r) => (
             <PressableScale key={`r${r.id}`} accessibilityRole="button" onPress={() => navigation.navigate('PetDetail', { petId: r.pet_id })}>
               <Card style={{ padding: 12, flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-                <IconBox bg="#E4ECFB" size={44}>
+                <IconBox bg={colors.powder} size={44}>
                   <Syringe size={20} color={colors.ink} />
                 </IconBox>
                 <View style={{ flex: 1 }}>
@@ -112,7 +112,7 @@ export default function CareScreen({ route, navigation }) {
   return (
     <SafeAreaView edges={['top']} style={{ flex: 1, backgroundColor: colors.cream }}>
       <View style={{ paddingHorizontal: 20, paddingTop: 12, flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-        <PressableScale accessibilityRole="button" accessibilityLabel="Go back" onPress={() => navigation.goBack()} style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: '#fff', alignItems: 'center', justifyContent: 'center' }}>
+        <PressableScale accessibilityRole="button" accessibilityLabel="Go back" onPress={() => navigation.goBack()} style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: colors.white, alignItems: 'center', justifyContent: 'center' }}>
           <ArrowLeft size={20} color={colors.ink} />
         </PressableScale>
         <T w="black" size={26}>

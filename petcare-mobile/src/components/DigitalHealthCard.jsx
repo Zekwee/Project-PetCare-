@@ -29,12 +29,12 @@ export default function DigitalHealthCard({ pet, ownerName, records = [], onScan
           justifyContent: 'space-between',
         }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-          <PawPrint size={18} color="#fff" fill="#fff" />
-          <T w="black" size={16} color="#fff">
+          <PawPrint size={18} color={colors.onAccent} fill={colors.onAccent} />
+          <T w="black" size={16} color={colors.onAccent}>
             PetCare+
           </T>
         </View>
-        <T w="extra" size={12} color="#fff" style={{ letterSpacing: 0.6 }}>
+        <T w="extra" size={12} color={colors.onAccent} style={{ letterSpacing: 0.6 }}>
           eHEALTH &amp; VACCINATION CARD
         </T>
       </View>
@@ -71,17 +71,17 @@ export default function DigitalHealthCard({ pet, ownerName, records = [], onScan
             </T>
           </View>
         </View>
-        <PetPhoto pet={pet} height={96} radius={18} emojiSize={46} style={{ width: 96, borderWidth: 2, borderColor: '#F3EEE6' }} />
+        <PetPhoto pet={pet} height={96} radius={18} emojiSize={46} style={{ width: 96, borderWidth: 2, borderColor: colors.track }} />
       </View>
 
       <View style={{ flexDirection: 'row', alignItems: 'center', marginVertical: 2 }}>
         <View style={{ width: 14, height: 28, borderTopRightRadius: 14, borderBottomRightRadius: 14, backgroundColor: colors.cream, marginLeft: -1 }} />
-        <View style={{ flex: 1, borderBottomWidth: 1.5, borderStyle: 'dashed', borderColor: '#DFD6C7', marginHorizontal: 8 }} />
+        <View style={{ flex: 1, borderBottomWidth: 1.5, borderStyle: 'dashed', borderColor: colors.border, marginHorizontal: 8 }} />
         <View style={{ width: 14, height: 28, borderTopLeftRadius: 14, borderBottomLeftRadius: 14, backgroundColor: colors.cream, marginRight: -1 }} />
       </View>
 
       <View style={{ padding: 16, gap: 14 }}>
-        <View style={{ backgroundColor: '#F8F6F0', borderRadius: 18, paddingHorizontal: 14, paddingVertical: 6 }}>
+        <View style={{ backgroundColor: colors.neutral, borderRadius: 18, paddingHorizontal: 14, paddingVertical: 6 }}>
           {cardRows.length === 0 ? (
             <View style={{ paddingVertical: 18, alignItems: 'center', gap: 8 }}>
               <T w="extra" size={14} color={colors.ink}>
@@ -94,7 +94,7 @@ export default function DigitalHealthCard({ pet, ownerName, records = [], onScan
                 <PrimaryButton
                   title="Scan document"
                   small
-                  icon={<ScanLine size={16} color="#fff" />}
+                  icon={<ScanLine size={16} color={colors.onAccent} />}
                   onPress={onScan}
                   style={{ marginTop: 4 }}
                 />

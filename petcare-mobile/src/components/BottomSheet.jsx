@@ -109,7 +109,7 @@ export default function BottomSheet({ visible, onClose, title, children, scroll 
             },
             sheetStyle,
           ]}>
-          <View style={{ width: 40, height: 6, borderRadius: 3, backgroundColor: '#DDD5C8', alignSelf: 'center', marginBottom: 8 }} />
+          <View style={{ width: 40, height: 6, borderRadius: 3, backgroundColor: colors.border, alignSelf: 'center', marginBottom: 8 }} />
           <View style={{ flexDirection: 'row', alignItems: 'center', paddingHorizontal: 20, minHeight: 44 }}>
             <T w="black" size={22} style={{ flex: 1 }}>
               {title}

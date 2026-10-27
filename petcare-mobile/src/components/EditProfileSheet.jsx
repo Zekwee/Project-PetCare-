@@ -69,11 +69,11 @@ function ProfileForm({ onClose }) {
     <BottomSheet visible onClose={onClose} title="Edit profile">
       <Label>Profile photo</Label>
       <Pressable accessibilityRole="button" accessibilityLabel="Choose profile photo" onPress={pick} style={{ alignSelf: 'center', marginBottom: 8 }}>
-        <View style={{ width: 96, height: 96, borderRadius: 48, backgroundColor: '#FDE7C8', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>
+        <View style={{ width: 96, height: 96, borderRadius: 48, backgroundColor: colors.peach, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>
           {photoUri ? <Image source={{ uri: photoUri }} style={{ width: 96, height: 96 }} /> : <T size={44}>{form.avatar}</T>}
         </View>
         <View style={{ position: 'absolute', right: -2, bottom: -2, width: 32, height: 32, borderRadius: 16, backgroundColor: colors.orange, alignItems: 'center', justifyContent: 'center' }}>
-          <Camera size={16} color="#fff" />
+          <Camera size={16} color={colors.onAccent} />
         </View>
       </Pressable>
       {photoUri ? (
@@ -97,7 +97,7 @@ function ProfileForm({ onClose }) {
             accessibilityRole="button"
             accessibilityLabel={`Avatar ${a}`}
             onPress={() => set('avatar')(a)}
-            style={{ width: 52, height: 52, borderRadius: 26, alignItems: 'center', justifyContent: 'center', backgroundColor: form.avatar === a ? '#FDE7C8' : colors.white, borderWidth: 2, borderColor: form.avatar === a ? colors.orange : colors.border }}>
+            style={{ width: 52, height: 52, borderRadius: 26, alignItems: 'center', justifyContent: 'center', backgroundColor: form.avatar === a ? colors.peach : colors.white, borderWidth: 2, borderColor: form.avatar === a ? colors.orange : colors.border }}>
             <T size={26}>{a}</T>
           </Pressable>
         ))}

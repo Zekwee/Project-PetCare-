@@ -43,20 +43,20 @@ import { useAssistant } from '../context/AssistantContext';
 import { useAuth } from '../context/AuthContext';
 import { refreshData, useCompleteTask, usePet, useRecentCare, useRecords, useTasks, useUpcomingCare } from '../hooks/useApi';
 import { errorMessage, filePart, petApi } from '../services/api';
-import { colors, radius, shadow, speciesLabel, taskTypes } from '../theme';
+import { colors, radius, shadow, speciesLabel, taskTypes, themedStyles, themedObj } from '../theme';
 import { confirmDialog, notify } from '../utils/dialog';
 import { dayRange, formatDate, formatShortDate, formatTime, lastFedText } from '../utils/format';
 import { chooseImageSource, pickImage } from '../utils/pickImage';
 
 const TABS = ['Overview', 'Health', 'Records', 'Routine', 'Gallery'];
 
-const REC_STYLE = {
-  medication: { icon: Pill, bg: '#F6E1EA' },
-  vaccination: { icon: Syringe, bg: '#E4ECFB' },
-  nutrition: { icon: Utensils, bg: '#FDE7C8' },
-  wellness: { icon: Sparkles, bg: '#DDF1E8' },
-  profile: { icon: FileText, bg: '#FEF3C7' },
-};
+const REC_STYLE = themedObj(() => ({
+  medication: { icon: Pill, bg: colors.blush },
+  vaccination: { icon: Syringe, bg: colors.powder },
+  nutrition: { icon: Utensils, bg: colors.peach },
+  wellness: { icon: Sparkles, bg: colors.mint },
+  profile: { icon: FileText, bg: colors.yellow },
+}));
 
 const REC_LEVEL = {
   warning: { label: 'Needs attention', ok: false },
@@ -239,7 +239,7 @@ export default function PetDetailScreen({ route, navigation }) {
     return (
       <SafeAreaView style={{ flex: 1, backgroundColor: colors.cream }}>
         <ErrorState message={errorMessage(pet.error)} onRetry={pet.refetch} />
-        <PrimaryButton title="Go back" small color="#9A9189" onPress={() => navigation.goBack()} style={{ alignSelf: 'center' }} />
+        <PrimaryButton title="Go back" small color={colors.mute} onPress={() => navigation.goBack()} style={{ alignSelf: 'center' }} />
       </SafeAreaView>
     );
   }
@@ -263,7 +263,7 @@ export default function PetDetailScreen({ route, navigation }) {
     <View style={{ flex: 1, backgroundColor: colors.cream }}>
       <ScrollView
         contentContainerStyle={{ paddingBottom: 110 }}
-        refreshControl={<RefreshControl refreshing={pet.isRefetching} onRefresh={refetchAll} tintColor="#FFFFFF" colors={[colors.orange]} />}>
+        refreshControl={<RefreshControl refreshing={pet.isRefetching} onRefresh={refetchAll} tintColor={colors.onAccent} colors={[colors.orange]} />}>
         {/* Full-bleed cover photo hero — same treatment as the Profile cover */}
         <View style={[styles.coverHero, { height: insets.top + 250 }]}>
           <PetPhoto pet={p} height="100%" radius={0} emojiSize={110} style={{ width: '100%', height: '100%' }} />
@@ -289,7 +289,7 @@ export default function PetDetailScreen({ route, navigation }) {
               accessibilityLabel="Go back"
               onPress={() => navigation.goBack()}
               style={styles.circleBtn}>
-              <ArrowLeft size={20} color="#FFFFFF" />
+              <ArrowLeft size={20} color={colors.onAccent} />
             </PressableScale>
             <View style={{ flexDirection: 'row', gap: 10 }}>
               <PressableScale
@@ -297,14 +297,14 @@ export default function PetDetailScreen({ route, navigation }) {
                 accessibilityLabel="Change pet photo"
                 onPress={changePhoto}
                 style={styles.circleBtn}>
-                <Camera size={19} color="#FFFFFF" />
+                <Camera size={19} color={colors.onAccent} />
               </PressableScale>
               <PressableScale
                 accessibilityRole="button"
                 accessibilityLabel={`Edit ${p.name}`}
                 onPress={() => setEditOpen(true)}
                 style={styles.circleBtn}>
-                <Pencil size={18} color="#FFFFFF" />
+                <Pencil size={18} color={colors.onAccent} />
               </PressableScale>
             </View>
           </View>
@@ -319,8 +319,8 @@ export default function PetDetailScreen({ route, navigation }) {
                 styles.statusBadge,
                 { backgroundColor: p.status.ok ? colors.sageDark : colors.orangeDark },
               ]}>
-              <Sparkles size={12} color="#fff" />
-              <T w="extra" size={11} color="#fff" style={{ letterSpacing: 0.6, textTransform: 'uppercase' }}>
+              <Sparkles size={12} color={colors.onAccent} />
+              <T w="extra" size={11} color={colors.onAccent} style={{ letterSpacing: 0.6, textTransform: 'uppercase' }}>
                 {p.status.label}
               </T>
             </View>
@@ -350,7 +350,7 @@ export default function PetDetailScreen({ route, navigation }) {
 
           {/* 3 Clean Stat Boxes */}
           <View style={{ flexDirection: 'row', gap: 10 }}>
-            <StatBox icon={Cake} iconColor="#F59E0B" value={p.age_label || '—'} label="Age" onPress={() => setEditOpen(true)} />
+            <StatBox icon={Cake} iconColor={colors.gold} value={p.age_label || '—'} label="Age" onPress={() => setEditOpen(true)} />
             <StatBox
               icon={Scale}
               iconColor={colors.orangeDark}
@@ -387,7 +387,7 @@ export default function PetDetailScreen({ route, navigation }) {
                 </View>
                 <PrimaryButton
                   title={`Feed ${p.name}`}
-                  icon={<Utensils size={17} color="#fff" />}
+                  icon={<Utensils size={17} color={colors.onAccent} />}
                   loading={feeding}
                   onPress={() => feed(false)}
                   style={{ flex: 1 }}
@@ -402,7 +402,7 @@ export default function PetDetailScreen({ route, navigation }) {
                         <PrimaryButton
                           title={`All (${recommendations.length})`}
                           small
-                          color="#fff"
+                          color={colors.onAccent}
                           textColor={colors.ink}
                           onPress={() => setTab('Health')}
                         />
@@ -418,7 +418,7 @@ export default function PetDetailScreen({ route, navigation }) {
 
               <View>
                 <SectionTitle
-                  right={<PrimaryButton title="See all" small color="#fff" textColor={colors.ink} onPress={() => openCare({ tab: 'upcoming' })} />}>
+                  right={<PrimaryButton title="See all" small color={colors.onAccent} textColor={colors.ink} onPress={() => openCare({ tab: 'upcoming' })} />}>
                   Upcoming care
                 </SectionTitle>
                 {upcomingCare.isLoading ? <Skeleton height={64} /> : null}
@@ -432,7 +432,7 @@ export default function PetDetailScreen({ route, navigation }) {
                       <Row
                         key={`t${t.id}`}
                         icon={taskIcons[t.type] ?? Utensils}
-                        bg={taskTypes[t.type]?.bg ?? '#FDE7C8'}
+                        bg={taskTypes[t.type]?.bg ?? colors.peach}
                         title={t.title}
                         sub={t.assignee ? `Assigned to ${t.assignee.name}` : t.group === 'overdue' ? 'Overdue' : 'Care task'}
                         onPress={() => navigation.navigate('Tabs', { screen: 'Schedule', params: { date: t.due_at } })}
@@ -447,7 +447,7 @@ export default function PetDetailScreen({ route, navigation }) {
                       <Row
                         key={`r${r.id}`}
                         icon={Syringe}
-                        bg="#E4ECFB"
+                        bg={colors.powder}
                         title={r.title}
                         sub="Recorded care"
                         right={<T w="extra" size={14}>{formatShortDate(r.next_due_date)}</T>}
@@ -459,7 +459,7 @@ export default function PetDetailScreen({ route, navigation }) {
 
               <View>
                 <SectionTitle
-                  right={<PrimaryButton title="eHealth card" small color="#fff" textColor={colors.ink} onPress={() => setTab('Records')} />}>
+                  right={<PrimaryButton title="eHealth card" small color={colors.onAccent} textColor={colors.ink} onPress={() => setTab('Records')} />}>
                   Medical records
                 </SectionTitle>
                 <Card style={{ padding: 16, gap: 8 }}>
@@ -492,15 +492,15 @@ export default function PetDetailScreen({ route, navigation }) {
                 {recentCare.isSuccess ? (
                   <Card>
                     {recent.length ? (
-                      recent.map((a) => <Row key={a.key} icon={a.icon} bg="#FBE9D6" title={a.text} onPress={() => openCare({ tab: 'recent' })} />)
+                      recent.map((a) => <Row key={a.key} icon={a.icon} bg={colors.track} title={a.text} onPress={() => openCare({ tab: 'recent' })} />)
                     ) : (
-                      <Row icon={Utensils} bg="#FBE9D6" title="No activity yet" />
+                      <Row icon={Utensils} bg={colors.track} title="No activity yet" />
                     )}
                   </Card>
                 ) : null}
                 <View style={{ flexDirection: 'row', gap: 8, marginTop: 10 }}>
-                  <PrimaryButton title="Feeding log" small color="#fff" textColor={colors.ink} onPress={() => openCare({ tab: 'recent', filter: 'feedings' })} />
-                  <PrimaryButton title="All activity" small color="#fff" textColor={colors.ink} onPress={() => openCare({ tab: 'recent' })} />
+                  <PrimaryButton title="Feeding log" small color={colors.onAccent} textColor={colors.ink} onPress={() => openCare({ tab: 'recent', filter: 'feedings' })} />
+                  <PrimaryButton title="All activity" small color={colors.onAccent} textColor={colors.ink} onPress={() => openCare({ tab: 'recent' })} />
                 </View>
               </View>
             </View>
@@ -544,7 +544,7 @@ export default function PetDetailScreen({ route, navigation }) {
                     <Row
                       key={r.id}
                       icon={r.type === 'medication' ? Pill : r.type === 'vaccination' ? Syringe : FileText}
-                      bg="#E4ECFB"
+                      bg={colors.powder}
                       title={r.title}
                       sub={`${formatDate(r.date)}${r.next_due_date ? ` · next ${formatDate(r.next_due_date)}` : ''}`}
                       onPress={() => setSelectedRecord(r)}
@@ -577,7 +577,7 @@ export default function PetDetailScreen({ route, navigation }) {
                       <Row
                         key={r.id}
                         icon={r.type === 'medication' ? Pill : r.type === 'vaccination' ? Syringe : FileText}
-                        bg="#E4ECFB"
+                        bg={colors.powder}
                         title={r.title}
                         sub={`${formatDate(r.date)}${r.next_due_date ? ` · next ${formatDate(r.next_due_date)}` : ''}${r.clinic_name ? ` · ${r.clinic_name}` : ''}`}
                         onPress={() => setSelectedRecord(r)}
@@ -619,7 +619,7 @@ export default function PetDetailScreen({ route, navigation }) {
                     key={r.id}
                     source={{ uri: r.file_url }}
                     accessibilityLabel={r.title}
-                    style={{ width: '31.5%', height: 110, borderRadius: 16, backgroundColor: '#EEE9E1' }}
+                    style={{ width: '31.5%', height: 110, borderRadius: 16, backgroundColor: colors.track }}
                   />
                 ))}
               </View>
@@ -647,10 +647,10 @@ export default function PetDetailScreen({ route, navigation }) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   coverHero: {
     overflow: 'hidden',
-    backgroundColor: '#EBD6BC',
+    backgroundColor: colors.track,
   },
   coverScrimBottom: {
     position: 'absolute',
@@ -693,21 +693,21 @@ const styles = StyleSheet.create({
     gap: 12,
   },
   statBox: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.white,
     borderRadius: 20,
     paddingVertical: 14,
     paddingHorizontal: 10,
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 1,
-    borderColor: '#EFE7DA',
+    borderColor: colors.neutral,
     ...shadow,
   },
   statIconWrap: {
     width: 30,
     height: 30,
     borderRadius: 15,
-    backgroundColor: '#FBF3E8',
+    backgroundColor: colors.neutral,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -722,19 +722,19 @@ const styles = StyleSheet.create({
     backgroundColor: colors.orangeDark,
   },
   sectionPillOff: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.white,
     borderWidth: 1,
-    borderColor: '#EAE0D2',
+    borderColor: colors.border,
   },
   feedBar: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.white,
     borderRadius: radius.card,
     padding: 12,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
     borderWidth: 1,
-    borderColor: '#EFE7DA',
+    borderColor: colors.neutral,
     ...shadow,
   },
   feedMeta: {
@@ -742,9 +742,9 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
-    backgroundColor: '#FBF3E8',
+    backgroundColor: colors.neutral,
     paddingHorizontal: 12,
     paddingVertical: 12,
     borderRadius: radius.pill,
   },
-});
+}));

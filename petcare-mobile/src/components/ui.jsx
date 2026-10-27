@@ -235,7 +235,7 @@ export const Card = ({ style, ...props }) => (
   <View {...props} style={[{ backgroundColor: colors.white, borderRadius: radius.card }, shadow, style]} />
 );
 
-export function PrimaryButton({ title, onPress, loading, disabled, icon, color = colors.orangeDark, textColor = '#fff', style, small }) {
+export function PrimaryButton({ title, onPress, loading, disabled, icon, color = colors.orangeDark, textColor = colors.onAccent, style, small }) {
   const off = disabled || loading;
   return (
     <PressableScale
@@ -281,10 +281,10 @@ export const Chip = ({ label, icon, on, onPress, color = colors.orangeDark }) =>
       gap: 6,
       backgroundColor: on ? color : colors.white,
       borderWidth: on ? 0 : 1,
-      borderColor: on ? 'transparent' : '#D5C9B8',
+      borderColor: on ? 'transparent' : colors.track,
     }}>
     {icon}
-    <T w="extra" size={14} color={on ? '#fff' : '#5B534C'}>
+    <T w="extra" size={14} color={on ? colors.onAccent : colors.ink}>
       {label}
     </T>
   </PressableScale>
@@ -349,7 +349,7 @@ export function Skeleton({ height = 20, width = '100%', radius: r = 12, style })
     loop.start();
     return () => loop.stop();
   }, [opacity, reduced]);
-  return <RNAnimated.View style={[{ height, width, borderRadius: r, backgroundColor: '#EDE6DA', opacity: reduced ? 0.7 : opacity }, style]} />;
+  return <RNAnimated.View style={[{ height, width, borderRadius: r, backgroundColor: colors.track, opacity: reduced ? 0.7 : opacity }, style]} />;
 }
 
 export const EmptyState = ({ emoji = '🐾', title, message, action }) => (
@@ -384,8 +384,8 @@ export function OfflineBanner() {
   const { isConnected } = useNetInfo();
   if (isConnected !== false) return null;
   return (
-    <View accessibilityRole="alert" style={{ backgroundColor: '#FDE68A', paddingVertical: 8, paddingHorizontal: 16 }}>
-      <T w="extra" size={13} color="#78350F" style={{ textAlign: 'center' }}>
+    <View accessibilityRole="alert" style={{ backgroundColor: colors.goldSoft, paddingVertical: 8, paddingHorizontal: 16 }}>
+      <T w="extra" size={13} color={colors.emberDeep} style={{ textAlign: 'center' }}>
         You&apos;re offline. Showing the last saved info.
       </T>
     </View>
@@ -430,7 +430,7 @@ export function Field({ label, error, style, secureTextEntry, children, ...props
       <View>
         <TextInput
           accessibilityLabel={label}
-          placeholderTextColor="#9A9189"
+          placeholderTextColor={colors.mute}
           secureTextEntry={secureTextEntry && hidden}
           {...props}
           style={[
@@ -474,7 +474,7 @@ export const Toggle = ({ value, onValueChange, label }) => (
     accessibilityLabel={label}
     value={value}
     onValueChange={onValueChange}
-    trackColor={{ false: '#D6CEC2', true: colors.sage }}
-    thumbColor="#fff"
+    trackColor={{ false: colors.track, true: colors.sage }}
+    thumbColor={colors.onAccent}
   />
 );

@@ -1,6 +1,7 @@
 import { View } from 'react-native';
 
 import { PressableScale, T } from './ui';
+import { colors } from '../theme';
 
 export default function SummaryCard({ label, value, emoji, bg, onPress }) {
   const Body = (
@@ -9,7 +10,7 @@ export default function SummaryCard({ label, value, emoji, bg, onPress }) {
       <T w="black" size={26} style={{ marginTop: 4 }}>
         {value}
       </T>
-      <T w="extra" size={13} color="#6b625b" style={{ marginTop: 2 }}>
+      <T w="extra" size={13} color={colors.mute} style={{ marginTop: 2 }}>
         {label}
       </T>
     </View>

@@ -85,15 +85,15 @@ function RisingParticle({ kind, left, top, delay, dx, reduced }) {
   return (
     <Animated.View style={[styles.particle, { left, top }, style]} pointerEvents="none">
       {kind === 'heart' ? (
-        <View style={[styles.particleBubble, { backgroundColor: '#FFF1F2' }]}>
-          <Heart size={13} color="#E11D48" fill="#E11D48" />
+        <View style={[styles.particleBubble, { backgroundColor: colors.warm }]}>
+          <Heart size={13} color={colors.redDark} fill={colors.redDark} />
         </View>
       ) : kind === 'sparkle' ? (
-        <View style={[styles.particleBubble, { backgroundColor: '#FEF3C7' }]}>
-          <Sparkles size={13} color="#D97706" />
+        <View style={[styles.particleBubble, { backgroundColor: colors.yellow }]}>
+          <Sparkles size={13} color={colors.goldDeep} />
         </View>
       ) : (
-        <View style={[styles.particleBubble, { backgroundColor: '#FFEDD5' }]}>
+        <View style={[styles.particleBubble, { backgroundColor: colors.amberSoft }]}>
           <PawPrint size={12} color={colors.orangeDark} fill={colors.orangeDark} />
         </View>
       )}
@@ -219,27 +219,27 @@ function PettingScene({ reduced }) {
             {/* Warm sweater torso */}
             <Path
               d="M18 115 C18 76, 36 62, 56 62 C76 62, 90 78, 92 115 Z"
-              fill="#C2410C"
+              fill={colors.orangeDark}
             />
             {/* Collar detail */}
-            <Path d="M42 63 Q56 74 70 63" stroke="#FED7AA" strokeWidth={4} strokeLinecap="round" fill="none" />
+            <Path d="M42 63 Q56 74 70 63" stroke={colors.amberSoft} strokeWidth={4} strokeLinecap="round" fill="none" />
             {/* Neck */}
-            <Path d="M49 52 L49 66 L63 66 L63 52 Z" fill="#FDBA74" />
+            <Path d="M49 52 L49 66 L63 66 L63 52 Z" fill={colors.amber} />
           </Svg>
 
           {/* Owner head (tilts lovingly toward pets) */}
           <Animated.View style={[styles.ownerHeadWrap, ownerHeadStyle]}>
             <Svg width={74} height={74} viewBox="0 0 74 74">
               {/* Back hair */}
-              <Circle cx={34} cy={34} r={24} fill="#2B2623" />
+              <Circle cx={34} cy={34} r={24} fill={colors.ink} />
               {/* Face */}
-              <Circle cx={38} cy={38} r={20} fill="#FED7AA" />
+              <Circle cx={38} cy={38} r={20} fill={colors.amberSoft} />
               {/* Rosy cheek */}
-              <Ellipse cx={46} cy={43} rx={4.5} ry={2.8} fill="#FB7185" opacity={0.45} />
+              <Ellipse cx={46} cy={43} rx={4.5} ry={2.8} fill={colors.rose} opacity={0.45} />
               {/* Happy closed eye (smiling arc) */}
               <Path
                 d="M42 35 Q46 31 50 35"
-                stroke="#2B2623"
+                stroke={colors.ink}
                 strokeWidth={2.6}
                 strokeLinecap="round"
                 fill="none"
@@ -247,7 +247,7 @@ function PettingScene({ reduced }) {
               {/* Warm smile */}
               <Path
                 d="M40 46 Q46 51 51 45"
-                stroke="#9A3412"
+                stroke={colors.ember}
                 strokeWidth={2.5}
                 strokeLinecap="round"
                 fill="none"
@@ -255,7 +255,7 @@ function PettingScene({ reduced }) {
               {/* Front hair bangs */}
               <Path
                 d="M18 32 C20 15, 44 12, 56 24 C50 22, 36 22, 26 30 Z"
-                fill="#2B2623"
+                fill={colors.ink}
               />
             </Svg>
           </Animated.View>
@@ -268,7 +268,7 @@ function PettingScene({ reduced }) {
             <Svg width={36} height={36} viewBox="0 0 36 36">
               <Path
                 d="M6 28 Q22 10 30 6"
-                stroke="#D97706"
+                stroke={colors.goldDeep}
                 strokeWidth={9}
                 strokeLinecap="round"
                 fill="none"
@@ -278,41 +278,41 @@ function PettingScene({ reduced }) {
 
           {/* Dog body sitting */}
           <Svg width={92} height={86} viewBox="0 0 92 86">
-            <Ellipse cx={46} cy={56} rx={28} ry={24} fill="#F59E0B" />
+            <Ellipse cx={46} cy={56} rx={28} ry={24} fill={colors.gold} />
             {/* Cream chest patch */}
-            <Ellipse cx={36} cy={58} rx={15} ry={16} fill="#FEF3C7" />
+            <Ellipse cx={36} cy={58} rx={15} ry={16} fill={colors.yellow} />
             {/* Red collar + gold tag */}
-            <Path d="M24 38 Q44 45 62 37" stroke="#E11D48" strokeWidth={5.5} strokeLinecap="round" fill="none" />
-            <Circle cx={42} cy={43} r={4.5} fill="#FBBF24" />
+            <Path d="M24 38 Q44 45 62 37" stroke={colors.redDark} strokeWidth={5.5} strokeLinecap="round" fill="none" />
+            <Circle cx={42} cy={43} r={4.5} fill={colors.gold} />
             {/* Front paws */}
-            <Ellipse cx={30} cy={76} rx={8} ry={5} fill="#FEF3C7" />
-            <Ellipse cx={52} cy={76} rx={8} ry={5} fill="#FEF3C7" />
+            <Ellipse cx={30} cy={76} rx={8} ry={5} fill={colors.yellow} />
+            <Ellipse cx={52} cy={76} rx={8} ry={5} fill={colors.yellow} />
           </Svg>
 
           {/* Dog head (reacts to petting hand!) */}
           <Animated.View style={[styles.dogHeadWrap, dogHeadStyle]}>
             <Svg width={78} height={68} viewBox="0 0 78 68">
               {/* Floppy left ear */}
-              <Ellipse cx={16} cy={36} rx={9} ry={17} transform="rotate(14 16 36)" fill="#B45309" />
+              <Ellipse cx={16} cy={36} rx={9} ry={17} transform="rotate(14 16 36)" fill={colors.goldDeep} />
               {/* Floppy right ear */}
-              <Ellipse cx={62} cy={36} rx={9} ry={17} transform="rotate(-14 62 36)" fill="#B45309" />
+              <Ellipse cx={62} cy={36} rx={9} ry={17} transform="rotate(-14 62 36)" fill={colors.goldDeep} />
               {/* Head base */}
-              <Circle cx={39} cy={34} r={23} fill="#F59E0B" />
+              <Circle cx={39} cy={34} r={23} fill={colors.gold} />
               {/* Eye spot */}
-              <Circle cx={29} cy={31} r={7.5} fill="#B45309" opacity={0.35} />
+              <Circle cx={29} cy={31} r={7.5} fill={colors.goldDeep} opacity={0.35} />
               {/* Snout */}
-              <Ellipse cx={37} cy={42} rx={12} ry={9} fill="#FEF3C7" />
+              <Ellipse cx={37} cy={42} rx={12} ry={9} fill={colors.yellow} />
               {/* Happy closed eyes (^ ^) because it's being petted! */}
-              <Path d="M24 31 Q28 26 32 31" stroke="#2B2623" strokeWidth={2.6} strokeLinecap="round" fill="none" />
-              <Path d="M44 31 Q48 26 52 31" stroke="#2B2623" strokeWidth={2.6} strokeLinecap="round" fill="none" />
+              <Path d="M24 31 Q28 26 32 31" stroke={colors.ink} strokeWidth={2.6} strokeLinecap="round" fill="none" />
+              <Path d="M44 31 Q48 26 52 31" stroke={colors.ink} strokeWidth={2.6} strokeLinecap="round" fill="none" />
               {/* Blush cheeks */}
-              <Ellipse cx={21} cy={38} rx={4} ry={2.4} fill="#FB7185" opacity={0.55} />
-              <Ellipse cx={55} cy={38} rx={4} ry={2.4} fill="#FB7185" opacity={0.55} />
+              <Ellipse cx={21} cy={38} rx={4} ry={2.4} fill={colors.rose} opacity={0.55} />
+              <Ellipse cx={55} cy={38} rx={4} ry={2.4} fill={colors.rose} opacity={0.55} />
               {/* Nose */}
-              <Ellipse cx={37} cy={38} rx={4.5} ry={3.3} fill="#2B2623" />
+              <Ellipse cx={37} cy={38} rx={4.5} ry={3.3} fill={colors.ink} />
               {/* Happy tongue */}
-              <Path d="M34 46 Q37 54 40 46" fill="#FB7185" />
-              <Path d="M31 44 Q37 49 43 44" stroke="#2B2623" strokeWidth={2.2} strokeLinecap="round" fill="none" />
+              <Path d="M34 46 Q37 54 40 46" fill={colors.rose} />
+              <Path d="M31 44 Q37 49 43 44" stroke={colors.ink} strokeWidth={2.2} strokeLinecap="round" fill="none" />
             </Svg>
           </Animated.View>
         </View>
@@ -321,20 +321,20 @@ function PettingScene({ reduced }) {
         <Animated.View style={[styles.catWrap, catStyle]}>
           <Svg width={64} height={60} viewBox="0 0 64 60">
             {/* Cat tail */}
-            <Path d="M48 48 Q60 36 56 24" stroke="#FB923C" strokeWidth={6} strokeLinecap="round" fill="none" />
+            <Path d="M48 48 Q60 36 56 24" stroke={colors.orange} strokeWidth={6} strokeLinecap="round" fill="none" />
             {/* Body */}
-            <Ellipse cx={32} cy={44} rx={16} ry={12} fill="#FB923C" />
+            <Ellipse cx={32} cy={44} rx={16} ry={12} fill={colors.orange} />
             {/* Ears */}
-            <Path d="M16 26 L18 11 L28 20 Z" fill="#EA580C" />
-            <Path d="M44 26 L42 11 L32 20 Z" fill="#EA580C" />
+            <Path d="M16 26 L18 11 L28 20 Z" fill={colors.orangeDeep} />
+            <Path d="M44 26 L42 11 L32 20 Z" fill={colors.orangeDeep} />
             {/* Head */}
-            <Circle cx={30} cy={27} r={14} fill="#FB923C" />
+            <Circle cx={30} cy={27} r={14} fill={colors.orange} />
             {/* Purring closed eyes */}
-            <Path d="M21 26 Q24 23 27 26" stroke="#2B2623" strokeWidth={2.2} strokeLinecap="round" fill="none" />
-            <Path d="M33 26 Q36 23 39 26" stroke="#2B2623" strokeWidth={2.2} strokeLinecap="round" fill="none" />
+            <Path d="M21 26 Q24 23 27 26" stroke={colors.ink} strokeWidth={2.2} strokeLinecap="round" fill="none" />
+            <Path d="M33 26 Q36 23 39 26" stroke={colors.ink} strokeWidth={2.2} strokeLinecap="round" fill="none" />
             {/* Pink nose & smile */}
-            <Circle cx={30} cy={30} r={2.2} fill="#FB7185" />
-            <Path d="M26 33 Q30 36 34 33" stroke="#2B2623" strokeWidth={1.8} strokeLinecap="round" fill="none" />
+            <Circle cx={30} cy={30} r={2.2} fill={colors.rose} />
+            <Path d="M26 33 Q30 36 34 33" stroke={colors.ink} strokeWidth={1.8} strokeLinecap="round" fill="none" />
           </Svg>
         </Animated.View>
 
@@ -345,7 +345,7 @@ function PettingScene({ reduced }) {
               {/* Sweater sleeve reaching over */}
               <Path
                 d="M6 34 Q36 14 64 18"
-                stroke="#EA580C"
+                stroke={colors.orangeDeep}
                 strokeWidth={16}
                 strokeLinecap="round"
                 fill="none"
@@ -353,14 +353,14 @@ function PettingScene({ reduced }) {
               {/* Cuff */}
               <Path
                 d="M62 11 L62 25"
-                stroke="#FED7AA"
+                stroke={colors.amberSoft}
                 strokeWidth={5}
                 strokeLinecap="round"
               />
               {/* Loving hand gently curved on top of pet's head */}
               <Path
                 d="M62 18 Q76 14 84 23 Q78 29 64 24 Z"
-                fill="#FED7AA"
+                fill={colors.amberSoft}
               />
             </G>
           </Svg>
@@ -482,7 +482,7 @@ export default function SplashIntro() {
     <Pressable onPress={skip} style={StyleSheet.absoluteFill} accessibilityLabel="PetCare+ loading">
       <Animated.View style={[styles.curtain, curtainStyle]}>
         <LinearGradient
-          colors={['#9A3412', '#C2410C', '#EA580C']}
+          colors={[colors.ember, colors.orangeDark, colors.orangeDeep]}
           start={{ x: 0, y: 0 }}
           end={{ x: 1, y: 1 }}
           style={styles.fill}>
@@ -494,7 +494,7 @@ export default function SplashIntro() {
           </Animated.View>
 
           <Animated.View style={[styles.wordRow, wordStyle]}>
-            <T w="black" size={40} color="#FFFFFF" style={styles.wordmark}>
+            <T w="black" size={40} color={colors.onAccent} style={styles.wordmark}>
               PetCare+
             </T>
             <View style={styles.wordDot} />
@@ -554,7 +554,7 @@ const styles = StyleSheet.create({
     width: 216,
     height: 216,
     borderRadius: 108,
-    backgroundColor: '#FFF7ED',
+    backgroundColor: colors.warm,
     borderWidth: 5,
     borderColor: 'rgba(255,255,255,0.35)',
     overflow: 'hidden',
@@ -567,7 +567,7 @@ const styles = StyleSheet.create({
     width: 150,
     height: 150,
     borderRadius: 75,
-    backgroundColor: '#FFEDD5',
+    backgroundColor: colors.amberSoft,
     opacity: 0.7,
   },
   groundEllipse: {
@@ -576,7 +576,7 @@ const styles = StyleSheet.create({
     width: 210,
     height: 58,
     borderRadius: 105,
-    backgroundColor: '#FDE68A',
+    backgroundColor: colors.goldSoft,
     opacity: 0.65,
   },
   ownerBodyWrap: {
@@ -643,7 +643,7 @@ const styles = StyleSheet.create({
     width: 9,
     height: 9,
     borderRadius: 5,
-    backgroundColor: '#FDE68A',
+    backgroundColor: colors.goldSoft,
     marginLeft: 3,
   },
   subWrap: {

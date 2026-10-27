@@ -102,7 +102,7 @@ export default function HouseholdSheet({ visible, onClose }) {
         <View style={{ gap: 14 }}>
           <View
             style={{
-              backgroundColor: '#FFF8EE',
+              backgroundColor: colors.warm,
               borderRadius: 22,
               padding: 18,
               borderWidth: 1.5,
@@ -110,7 +110,7 @@ export default function HouseholdSheet({ visible, onClose }) {
               gap: 10,
               alignItems: 'center',
             }}>
-            <View style={{ width: 64, height: 64, borderRadius: 20, backgroundColor: '#fff', alignItems: 'center', justifyContent: 'center' }}>
+            <View style={{ width: 64, height: 64, borderRadius: 20, backgroundColor: colors.white, alignItems: 'center', justifyContent: 'center' }}>
               <T size={34}>{preview.household?.emoji ?? '🏡'}</T>
             </View>
             <T w="black" size={20} color={colors.ink}>
@@ -120,7 +120,7 @@ export default function HouseholdSheet({ visible, onClose }) {
               Invited by {preview.inviter_name} · Role: {ROLE_LABEL[preview.role] ?? preview.role}
             </T>
             <View style={{ flexDirection: 'row', gap: 10, marginTop: 2 }}>
-              <View style={{ backgroundColor: '#fff', paddingHorizontal: 12, paddingVertical: 5, borderRadius: 999, flexDirection: 'row', alignItems: 'center', gap: 5 }}>
+              <View style={{ backgroundColor: colors.white, paddingHorizontal: 12, paddingVertical: 5, borderRadius: 999, flexDirection: 'row', alignItems: 'center', gap: 5 }}>
                 <Users size={13} color={colors.orangeDark} />
                 <T w="extra" size={12} color={colors.ink}>
                   {preview.household?.members_count ?? 1} members · {preview.household?.pets_count ?? 0} pets
@@ -140,7 +140,7 @@ export default function HouseholdSheet({ visible, onClose }) {
 
           <PrimaryButton
             title={`Confirm & Join ${preview.household?.name ?? ''}`}
-            icon={<CheckCircle2 size={18} color="#fff" />}
+            icon={<CheckCircle2 size={18} color={colors.onAccent} />}
             loading={busy}
             onPress={confirmJoin}
           />
@@ -154,13 +154,13 @@ export default function HouseholdSheet({ visible, onClose }) {
         </View>
       ) : (
         <ScrollView nestedScrollEnabled showsVerticalScrollIndicator={false}>
-          <View style={{ backgroundColor: '#FFF8EE', borderRadius: 20, padding: 14, marginBottom: 14, borderWidth: 1, borderColor: colors.border, gap: 10 }}>
+          <View style={{ backgroundColor: colors.warm, borderRadius: 20, padding: 14, marginBottom: 14, borderWidth: 1, borderColor: colors.border, gap: 10 }}>
             <T w="extra" size={14} color={colors.ink}>
               Join via QR Invite
             </T>
             <PrimaryButton
               title={scanBusy ? 'Reading QR invite...' : 'Scan QR Invite'}
-              icon={<QrCode size={17} color="#fff" />}
+              icon={<QrCode size={17} color={colors.onAccent} />}
               loading={scanBusy}
               onPress={scanQrInvite}
             />

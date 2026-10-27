@@ -3,7 +3,7 @@ import { Keyboard, Platform, Pressable, StyleSheet, useWindowDimensions, View } 
 import Animated, { Extrapolation, interpolate, useAnimatedStyle, useSharedValue, withSpring, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { colors, fonts } from '../theme';
+import { colors, fonts, themedStyles } from '../theme';
 import { EASE_OUT, hapticSelection, useReducedMotion } from './ui';
 
 export const TAB_BAR_HEIGHT = 64;
@@ -102,10 +102,10 @@ const TabButton = memo(function TabButton({ routeName, index, label, focused, Ic
         <View pointerEvents="none" style={[styles.tabInner, { width: pillW }]}>
           <Animated.View style={[styles.iconBox, iconTranslateStyle]}>
             <Animated.View style={[StyleSheet.absoluteFill, styles.iconCenter, inactiveIconStyle]}>
-              <Icon size={21} color="#8A8178" strokeWidth={2} />
+              <Icon size={21} color={colors.mute} strokeWidth={2} />
             </Animated.View>
             <Animated.View style={[StyleSheet.absoluteFill, styles.iconCenter, activeIconStyle]}>
-              <Icon size={21} color="#FFFFFF" strokeWidth={2.5} />
+              <Icon size={21} color={colors.onAccent} strokeWidth={2.5} />
             </Animated.View>
           </Animated.View>
           <Animated.Text numberOfLines={1} style={[styles.label, labelStyle]}>
@@ -219,18 +219,18 @@ export default function FloatingTabBar({ state, descriptors, navigation, icons }
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   wrap: { position: 'absolute', left: 16, right: 16, alignItems: 'center' },
   bar: {
     height: TAB_BAR_HEIGHT,
     borderRadius: TAB_BAR_HEIGHT / 2,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.white,
     borderWidth: 1,
-    borderColor: '#F0E8DC',
+    borderColor: colors.neutral,
     flexDirection: 'row',
     alignItems: 'center',
     ...Platform.select({
-      ios: { shadowColor: '#5C3D1E', shadowOpacity: 0.16, shadowRadius: 20, shadowOffset: { width: 0, height: 10 } },
+      ios: { shadowColor: colors.ink, shadowOpacity: 0.16, shadowRadius: 20, shadowOffset: { width: 0, height: 10 } },
       android: { elevation: 12 },
       default: { boxShadow: '0 10px 30px rgba(92,61,30,0.16)' },
     }),
@@ -253,5 +253,5 @@ const styles = StyleSheet.create({
   tabInner: { height: '100%', alignItems: 'center', justifyContent: 'center' },
   iconBox: { width: 22, height: 22 },
   iconCenter: { alignItems: 'center', justifyContent: 'center' },
-  label: { position: 'absolute', left: '50%', fontFamily: fonts.extra, fontSize: 13, color: '#FFFFFF' },
-});
+  label: { position: 'absolute', left: '50%', fontFamily: fonts.extra, fontSize: 13, color: colors.onAccent },
+}));

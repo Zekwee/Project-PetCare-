@@ -130,8 +130,8 @@ export default function ScanScreen({ route }) {
                   <Chip key={p.id} label={p.name} on={p.id === pet.id} onPress={() => setChosen({ id: p.id, param: routePetId })} />
                 ))}
               </ScrollView>
-              <View style={{ borderRadius: 24, padding: 20, alignItems: 'center', backgroundColor: '#FBF1E7', borderWidth: 2, borderStyle: 'dashed', borderColor: colors.orange }}>
-                <View style={{ width: 176, height: 208, backgroundColor: '#fff', borderRadius: 12, padding: 12, overflow: 'hidden', justifyContent: 'center', alignItems: 'center' }}>
+              <View style={{ borderRadius: 24, padding: 20, alignItems: 'center', backgroundColor: colors.neutral, borderWidth: 2, borderStyle: 'dashed', borderColor: colors.orange }}>
+                <View style={{ width: 176, height: 208, backgroundColor: colors.white, borderRadius: 12, padding: 12, overflow: 'hidden', justifyContent: 'center', alignItems: 'center' }}>
                   {asset ? (
                     <Image source={{ uri: asset.uri }} style={{ width: '100%', height: '100%', borderRadius: 8 }} resizeMode="cover" accessibilityLabel="Scanned document preview" />
                   ) : (
@@ -154,7 +154,7 @@ export default function ScanScreen({ route }) {
                 </T>
                 <PrimaryButton
                   title={state === 'saved' ? `Saved to ${pet.name}` : state === 'extracting' ? 'Reading document...' : state === 'scanning' ? 'Saving...' : 'Scan Document'}
-                  icon={state === 'saved' ? <Check size={18} color="#fff" /> : <ScanLine size={18} color="#fff" />}
+                  icon={state === 'saved' ? <Check size={18} color={colors.onAccent} /> : <ScanLine size={18} color={colors.onAccent} />}
                   color={state === 'saved' ? colors.sageDark : colors.orangeDark}
                   loading={state === 'scanning' || state === 'extracting'}
                   onPress={scan}
@@ -173,7 +173,7 @@ export default function ScanScreen({ route }) {
                       accessibilityRole="button"
                       onPress={() => setSelectedRecord(r)}
                       style={{ padding: 12, minHeight: 56, flexDirection: 'row', alignItems: 'center', gap: 12, borderTopWidth: i ? 1 : 0, borderTopColor: colors.track }}>
-                      <IconBox bg="#E4ECFB" size={40}>
+                      <IconBox bg={colors.powder} size={40}>
                         {r.type === 'medication' ? <Pill size={19} color={colors.ink} /> : r.type === 'vaccination' ? <Syringe size={19} color={colors.ink} /> : <FileText size={19} color={colors.ink} />}
                       </IconBox>
                       <View style={{ flex: 1 }}>

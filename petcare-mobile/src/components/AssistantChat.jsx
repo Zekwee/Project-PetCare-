@@ -29,7 +29,7 @@ function ConfirmCard({ action, onConfirm, onCancel, disabled }) {
       ) : (
         <View style={{ flexDirection: 'row', gap: 8, marginTop: 10 }}>
           <PrimaryButton title="Confirm" small color={colors.sageDark} disabled={disabled} onPress={onConfirm} style={{ flex: 1 }} />
-          <PrimaryButton title="Cancel" small color="#9A9189" disabled={disabled} onPress={onCancel} style={{ flex: 1 }} />
+          <PrimaryButton title="Cancel" small color={colors.mute} disabled={disabled} onPress={onCancel} style={{ flex: 1 }} />
         </View>
       )}
     </View>
@@ -66,7 +66,7 @@ function Bubble({ message, onResolve, busy }) {
           mine ? { borderTopRightRadius: 6 } : { borderTopLeftRadius: 6 },
           mine ? null : shadow,
         ]}>
-        <T w="regular" size={15} color={mine ? '#fff' : colors.ink} selectable>
+        <T w="regular" size={15} color={mine ? colors.onAccent : colors.ink} selectable>
           {message.text}
         </T>
       </View>
@@ -90,8 +90,8 @@ function ToolbarButton({ icon: Icon, label, onPress, disabled, on }) {
       disabled={disabled}
       onPress={onPress}
       style={{ flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 44, paddingHorizontal: 14, borderRadius: radius.pill, backgroundColor: on ? colors.orangeDark : colors.white, opacity: disabled ? 0.45 : 1, borderWidth: on ? 0 : 1, borderColor: colors.border }}>
-      <Icon size={16} color={on ? '#fff' : colors.ink} />
-      <T w="extra" size={14} color={on ? '#fff' : colors.ink}>
+      <Icon size={16} color={on ? colors.onAccent : colors.ink} />
+      <T w="extra" size={14} color={on ? colors.onAccent : colors.ink}>
         {label}
       </T>
     </PressableScale>
@@ -151,8 +151,8 @@ export default function AssistantChat({ header, style }) {
                   </View>
                 ) : null}
                 {error ? (
-                  <View accessibilityRole="alert" style={{ backgroundColor: '#FEE2E2', borderRadius: 20, padding: 14, gap: 8 }}>
-                    <T w="bold" size={14} color="#991B1B">
+                  <View accessibilityRole="alert" style={{ backgroundColor: colors.redSoft, borderRadius: 20, padding: 14, gap: 8 }}>
+                    <T w="bold" size={14} color={colors.redDark}>
                       {error}
                     </T>
                     <PrimaryButton title="Try again" small onPress={retry} style={{ alignSelf: 'flex-start' }} />
@@ -170,7 +170,7 @@ export default function AssistantChat({ header, style }) {
                   onPress={() => submit(s)}
                   disabled={loading}
                   style={{ minHeight: 44, justifyContent: 'center', paddingHorizontal: 14, borderRadius: radius.pill, backgroundColor: colors.cream, borderWidth: 1, borderColor: colors.border, opacity: loading ? 0.6 : 1 }}>
-                  <T w="extra" size={14} color="#4B443E">
+                  <T w="extra" size={14} color={colors.ink}>
                     {s}
                   </T>
                 </PressableScale>
@@ -182,7 +182,7 @@ export default function AssistantChat({ header, style }) {
                 value={text}
                 onChangeText={setText}
                 placeholder="Ask Paw anything..."
-                placeholderTextColor="#9A9189"
+                placeholderTextColor={colors.mute}
                 maxLength={1000}
                 returnKeyType="send"
                 onSubmitEditing={() => submit(text)}
@@ -194,7 +194,7 @@ export default function AssistantChat({ header, style }) {
                 disabled={!text.trim() || loading}
                 onPress={() => submit(text)}
                 style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: colors.orange, alignItems: 'center', justifyContent: 'center', opacity: !text.trim() || loading ? 0.5 : 1 }}>
-                <Send size={18} color="#fff" />
+                <Send size={18} color={colors.onAccent} />
               </PressableScale>
             </View>
           </View>

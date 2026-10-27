@@ -14,7 +14,7 @@ export default function Badge({ badge }) {
           width: 48,
           height: 48,
           borderRadius: 24,
-          backgroundColor: badge.unlocked ? colors.yellow : '#EEE9E1',
+          backgroundColor: badge.unlocked ? colors.yellow : colors.track,
           alignItems: 'center',
           justifyContent: 'center',
           borderWidth: badge.unlocked ? 3 : 0,

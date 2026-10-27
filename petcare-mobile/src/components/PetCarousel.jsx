@@ -85,7 +85,7 @@ function AddCard({ width, index, step, scrollX, reduced, onPress }) {
 function Dot({ index, count, step, scrollX, reduced }) {
   const animStyle = useAnimatedStyle(() => {
     const input = [(index - 1) * step, index * step, (index + 1) * step];
-    const bg = interpolateColor(scrollX.get(), input, ['#D9CFC2', colors.orangeDark, '#D9CFC2']);
+    const bg = interpolateColor(scrollX.get(), input, [colors.track, colors.orangeDark, colors.track]);
     return reduced
       ? { opacity: interpolate(scrollX.get(), input, [0.45, 1, 0.45], Extrapolation.CLAMP), backgroundColor: bg }
       : {
@@ -183,8 +183,8 @@ const styles = StyleSheet.create({
     borderRadius: radius.card,
     borderWidth: 1.5,
     borderStyle: 'dashed',
-    borderColor: '#D9CFC2',
-    backgroundColor: '#FFFFFF',
+    borderColor: colors.track,
+    backgroundColor: colors.white,
     alignItems: 'center',
     justifyContent: 'center',
     gap: 4,
@@ -193,11 +193,11 @@ const styles = StyleSheet.create({
     width: 48,
     height: 48,
     borderRadius: 24,
-    backgroundColor: '#FBE9D6',
+    backgroundColor: colors.track,
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: 2,
   },
   dots: { flexDirection: 'row', justifyContent: 'center', gap: 6, marginTop: 10 },
-  dot: { width: 7, height: 7, borderRadius: 3.5, backgroundColor: '#D9CFC2' },
+  dot: { width: 7, height: 7, borderRadius: 3.5, backgroundColor: colors.track },
 });

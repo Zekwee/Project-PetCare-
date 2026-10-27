@@ -10,8 +10,11 @@ import {
   FileText,
   Flame,
   LogOut,
+  MonitorSmartphone,
+  Moon,
   Pencil,
   Settings,
+  Sun,
   ShieldCheck,
   Sparkles,
   Syringe,
@@ -31,29 +34,36 @@ import EditProfileSheet from '../components/EditProfileSheet';
 import HouseholdSheet from '../components/HouseholdSheet';
 import { Card, ErrorState, FadeIn, IconBox, PressableScale, PrimaryButton, Skeleton, T, Toggle, useDeferredRender } from '../components/ui';
 import { useAuth } from '../context/AuthContext';
+import { useTheme } from '../context/ThemeContext';
 import { useDashboard, useMembers, usePrefs, useUpdatePrefs } from '../hooks/useApi';
 import { errorMessage, filePart, householdApi } from '../services/api';
 import { pushPermissionStatus, registerForPush } from '../services/push';
-import { colors, shadow } from '../theme';
+import { colors, shadow, themedStyles, themedObj } from '../theme';
 import { confirmDialog, notify } from '../utils/dialog';
 import { chooseImageSource, pickImage } from '../utils/pickImage';
 
-const ROLE_META = {
-  owner: { label: 'Owner', bg: '#FEF3C7', text: '#B45309', border: '#FDE68A', Icon: Crown },
-  caregiver: { label: 'Caregiver', bg: '#DDF1E8', text: '#2F6B55', border: '#B9E2D0', Icon: ShieldCheck },
-  helper: { label: 'Pet helper', bg: '#F3EFEA', text: '#6E655F', border: '#E6DFD5', Icon: null },
-};
+const ROLE_META = themedObj(() => ({
+  owner: { label: 'Owner', bg: colors.yellow, text: colors.goldDeep, border: colors.goldSoft, Icon: Crown },
+  caregiver: { label: 'Caregiver', bg: colors.mint, text: colors.sageDark, border: colors.sageSoft, Icon: ShieldCheck },
+  helper: { label: 'Pet helper', bg: colors.neutral, text: colors.mute, border: colors.border, Icon: null },
+}))
 
 const PRIVACY_URL = 'https://gist.github.com/Zekwee/b7dd77f3144b011c8ef85539ea2a15be';
 const TERMS_URL = 'https://gist.github.com/Zekwee/f9c116dc8f886104e05246403c4e0a1f';
 
-const TOGGLES = [
+const THEME_OPTIONS = [
+  { key: 'system', label: 'System default', sub: 'Follows your phone’s appearance', Icon: MonitorSmartphone },
+  { key: 'light', label: 'Light', sub: 'Warm cream, always daytime', Icon: Sun },
+  { key: 'dark', label: 'Dark', sub: 'Cozy warm night mode', Icon: Moon },
+];
+
+const TOGGLES = themedObj(() => [
   {
     key: 'feeding',
     label: 'Feeding reminders',
     sub: 'Get notified before scheduled meal times',
     Icon: Utensils,
-    bg: '#FFEDD5',
+    bg: colors.amberSoft,
     tint: colors.orangeDark,
   },
   {
@@ -61,7 +71,7 @@ const TOGGLES = [
     label: 'Medication reminders',
     sub: 'Alerts for vaccines, meds & vet follow-ups',
     Icon: Syringe,
-    bg: '#DDF1E8',
+    bg: colors.mint,
     tint: colors.sageDark,
   },
   {
@@ -69,14 +79,15 @@ const TOGGLES = [
     label: 'Weekly summary',
     sub: 'A recap of your household care streak & tasks',
     Icon: Calendar,
-    bg: '#FEF3C7',
-    tint: '#B45309',
+    bg: colors.yellow,
+    tint: colors.goldDeep,
   },
-];
+])
 
 export default function ProfileScreen({ navigation }) {
   const insets = useSafeAreaInsets();
   const { user, household, logout, updateProfile, syncHousehold } = useAuth();
+  const { mode: themeMode, setMode: setThemeMode } = useTheme();
   const members = useMembers();
   const prefs = usePrefs();
   const dash = useDashboard();
@@ -157,7 +168,7 @@ export default function ProfileScreen({ navigation }) {
     <View style={{ flex: 1, backgroundColor: colors.cream }}>
       <ScrollView
         contentContainerStyle={{ paddingBottom: 190 }}
-        refreshControl={<RefreshControl refreshing={members.isRefetching} onRefresh={refresh} tintColor="#FFFFFF" colors={[colors.orange]} />}>
+        refreshControl={<RefreshControl refreshing={members.isRefetching} onRefresh={refresh} tintColor={colors.onAccent} colors={[colors.orange]} />}>
         {/* Full-bleed cover hero — the photo itself is the curved surface, no wrapping card */}
         <Pressable
           accessibilityRole="button"
@@ -168,7 +179,7 @@ export default function ProfileScreen({ navigation }) {
             <Image source={{ uri: user.cover_photo_url }} style={StyleSheet.absoluteFill} resizeMode="cover" />
           ) : (
             <LinearGradient
-              colors={['#9A3412', '#C2410C', '#EA580C']}
+              colors={[colors.ember, colors.orangeDark, colors.orangeDeep]}
               start={{ x: 0, y: 0 }}
               end={{ x: 1, y: 1 }}
               style={StyleSheet.absoluteFill}
@@ -204,12 +215,12 @@ export default function ProfileScreen({ navigation }) {
               setMenuOpen(true);
             }}
             style={[styles.menuDotsBtn, { top: insets.top + 12 }]}>
-            <Settings size={20} color="#FFFFFF" />
+            <Settings size={20} color={colors.onAccent} />
           </PressableScale>
 
           <View style={[styles.coverChip, { opacity: coverBusy ? 0.65 : 1 }]} pointerEvents="none">
-            {coverBusy ? <ActivityIndicator size="small" color="#fff" /> : <Camera size={14} color="#fff" />}
-            <T w="extra" size={12} color="#FFFFFF">
+            {coverBusy ? <ActivityIndicator size="small" color={colors.onAccent} /> : <Camera size={14} color={colors.onAccent} />}
+            <T w="extra" size={12} color={colors.onAccent}>
               Cover
             </T>
           </View>
@@ -230,7 +241,7 @@ export default function ProfileScreen({ navigation }) {
               )}
             </View>
             <View style={styles.avatarEditBadge}>
-              <Pencil size={11} color="#FFFFFF" />
+              <Pencil size={11} color={colors.onAccent} />
             </View>
           </PressableScale>
 
@@ -247,8 +258,8 @@ export default function ProfileScreen({ navigation }) {
             onPress={() => navigation.navigate('Rewards')}>
             <View style={styles.statRow}>
               <View style={styles.statTile}>
-                <View style={[styles.statIconWrap, { backgroundColor: '#FEF3C7' }]}>
-                  <Sparkles size={15} color="#D97706" />
+                <View style={[styles.statIconWrap, { backgroundColor: colors.yellow }]}>
+                  <Sparkles size={15} color={colors.goldDeep} />
                 </View>
                 <T w="black" size={16}>
                   LVL {xp?.level ?? 1}
@@ -258,7 +269,7 @@ export default function ProfileScreen({ navigation }) {
                 </T>
               </View>
               <View style={styles.statTile}>
-                <View style={[styles.statIconWrap, { backgroundColor: '#FFEDD5' }]}>
+                <View style={[styles.statIconWrap, { backgroundColor: colors.amberSoft }]}>
                   <Flame size={15} color={colors.orangeDark} fill={colors.orangeDark} />
                 </View>
                 <T w="black" size={16}>
@@ -269,7 +280,7 @@ export default function ProfileScreen({ navigation }) {
                 </T>
               </View>
               <View style={styles.statTile}>
-                <View style={[styles.statIconWrap, { backgroundColor: '#DDF1E8' }]}>
+                <View style={[styles.statIconWrap, { backgroundColor: colors.mint }]}>
                   <T size={14}>🐾</T>
                 </View>
                 <T w="black" size={16}>
@@ -352,8 +363,8 @@ export default function ProfileScreen({ navigation }) {
                   accessibilityLabel="Invite or add household member"
                   onPress={() => setAddOpen(true)}
                   style={styles.inviteBtn}>
-                  <UserPlus size={15} color="#FFFFFF" />
-                  <T w="extra" size={13} color="#FFFFFF">
+                  <UserPlus size={15} color={colors.onAccent} />
+                  <T w="extra" size={13} color={colors.onAccent}>
                     Invite
                   </T>
                 </PressableScale>
@@ -373,12 +384,12 @@ export default function ProfileScreen({ navigation }) {
                       key={m.id}
                       style={[
                         styles.memberRow,
-                        i > 0 && { borderTopWidth: 1, borderTopColor: '#F2ECE1' },
+                        i > 0 && { borderTopWidth: 1, borderTopColor: colors.neutral },
                       ]}>
                       <View
                         style={[
                           styles.memberAvatar,
-                          { borderColor: m.role === 'owner' ? '#F59E0B' : m.role === 'caregiver' ? colors.sage : '#E6DFD5' },
+                          { borderColor: m.role === 'owner' ? colors.gold : m.role === 'caregiver' ? colors.sage : colors.border },
                         ]}>
                         {m.avatar_photo_url ? (
                           <Image source={{ uri: m.avatar_photo_url }} style={{ width: 44, height: 44 }} />
@@ -436,22 +447,22 @@ export default function ProfileScreen({ navigation }) {
               accessibilityLabel="Rewards and achievements"
               onPress={() => navigation.navigate('Rewards')}>
               <LinearGradient
-                colors={['#9A3412', '#C2410C', '#EA580C']}
+                colors={[colors.ember, colors.orangeDark, colors.orangeDeep]}
                 start={{ x: 0, y: 0 }}
                 end={{ x: 1, y: 1 }}
                 style={[styles.rewardsBanner, shadow]}>
                 <View style={styles.rewardsIconCircle}>
-                  <Trophy size={22} color="#F59E0B" />
+                  <Trophy size={22} color={colors.gold} />
                 </View>
                 <View style={{ flex: 1 }}>
-                  <T w="black" size={17} color="#FFFFFF">
+                  <T w="black" size={17} color={colors.onAccent}>
                     Rewards & Achievements
                   </T>
                   <T w="bold" size={12} color="rgba(255,255,255,0.86)" style={{ marginTop: 2 }}>
                     View your care badges, XP milestones & streaks
                   </T>
                 </View>
-                <ChevronRight size={22} color="#FFFFFF" />
+                <ChevronRight size={22} color={colors.onAccent} />
               </LinearGradient>
             </PressableScale>
           </FadeIn>
@@ -467,15 +478,68 @@ export default function ProfileScreen({ navigation }) {
           setMenuOpen(false);
           setSettingsView('menu');
         }}
-        title={settingsView === 'notifications' ? 'Notifications' : 'Settings'}>
-        {settingsView === 'notifications' ? (
+        title={settingsView === 'notifications' ? 'Notifications' : settingsView === 'appearance' ? 'Appearance' : 'Settings'}>
+        {settingsView === 'appearance' ? (
           <>
             <PressableScale
               accessibilityRole="button"
               accessibilityLabel="Back to settings"
               onPress={() => setSettingsView('menu')}
               style={styles.menuRow}>
-              <View style={[styles.menuIconWrap, { backgroundColor: '#F3EFEA' }]}>
+              <View style={[styles.menuIconWrap, { backgroundColor: colors.neutral }]}>
+                <ChevronLeft size={17} color={colors.ink} />
+              </View>
+              <T w="extra" size={15} style={{ flex: 1 }}>
+                Back to Settings
+              </T>
+            </PressableScale>
+
+            <Card style={{ overflow: 'hidden' }}>
+              {THEME_OPTIONS.map(({ key, label, sub, Icon }, i) => {
+                const active = themeMode === key;
+                return (
+                  <PressableScale
+                    key={key}
+                    accessibilityRole="button"
+                    accessibilityLabel={`${label} theme`}
+                    onPress={() => setThemeMode(key)}
+                    style={[styles.prefRow, i > 0 && { borderTopWidth: 1, borderTopColor: colors.neutral }]}>
+                    <IconBox bg={active ? colors.amberSoft : colors.neutral} size={42}>
+                      <Icon size={19} color={active ? colors.orangeDark : colors.mute} />
+                    </IconBox>
+                    <View style={{ flex: 1 }}>
+                      <T w="extra" size={15}>
+                        {label}
+                      </T>
+                      <T w="regular" size={12} color={colors.mute} style={{ marginTop: 1 }}>
+                        {sub}
+                      </T>
+                    </View>
+                    <View
+                      style={{
+                        width: 22,
+                        height: 22,
+                        borderRadius: 11,
+                        borderWidth: 2,
+                        borderColor: active ? colors.orange : colors.border,
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                      }}>
+                      {active ? <View style={{ width: 12, height: 12, borderRadius: 6, backgroundColor: colors.orange }} /> : null}
+                    </View>
+                  </PressableScale>
+                );
+              })}
+            </Card>
+          </>
+        ) : settingsView === 'notifications' ? (
+          <>
+            <PressableScale
+              accessibilityRole="button"
+              accessibilityLabel="Back to settings"
+              onPress={() => setSettingsView('menu')}
+              style={styles.menuRow}>
+              <View style={[styles.menuIconWrap, { backgroundColor: colors.neutral }]}>
                 <ChevronLeft size={17} color={colors.ink} />
               </View>
               <T w="extra" size={15} style={{ flex: 1 }}>
@@ -484,8 +548,8 @@ export default function ProfileScreen({ navigation }) {
             </PressableScale>
 
             {push === 'denied' || push === 'undetermined' ? (
-              <Card style={{ padding: 14, marginBottom: 12, flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: '#FFF7ED' }}>
-                <IconBox bg="#FFEDD5" size={42}>
+              <Card style={{ padding: 14, marginBottom: 12, flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.warm }}>
+                <IconBox bg={colors.amberSoft} size={42}>
                   <Bell size={20} color={colors.orangeDark} />
                 </IconBox>
                 <View style={{ flex: 1, gap: 6 }}>
@@ -512,7 +576,7 @@ export default function ProfileScreen({ navigation }) {
                     key={key}
                     style={[
                       styles.prefRow,
-                      i > 0 && { borderTopWidth: 1, borderTopColor: '#F2ECE1' },
+                      i > 0 && { borderTopWidth: 1, borderTopColor: colors.neutral },
                     ]}>
                     <IconBox bg={bg} size={42}>
                       <Icon size={19} color={tint} />
@@ -547,7 +611,7 @@ export default function ProfileScreen({ navigation }) {
               accessibilityLabel="Notification settings"
               onPress={() => setSettingsView('notifications')}
               style={styles.menuRow}>
-              <View style={[styles.menuIconWrap, { backgroundColor: '#FFEDD5' }]}>
+              <View style={[styles.menuIconWrap, { backgroundColor: colors.amberSoft }]}>
                 <Bell size={17} color={colors.orangeDark} />
               </View>
               <View style={{ flex: 1 }}>
@@ -563,12 +627,31 @@ export default function ProfileScreen({ navigation }) {
 
             <PressableScale
               accessibilityRole="button"
+              accessibilityLabel="Appearance settings"
+              onPress={() => setSettingsView('appearance')}
+              style={styles.menuRow}>
+              <View style={[styles.menuIconWrap, { backgroundColor: colors.lilac }]}>
+                <Moon size={17} color={colors.ink} />
+              </View>
+              <View style={{ flex: 1 }}>
+                <T w="extra" size={15}>
+                  Appearance
+                </T>
+                <T w="regular" size={12} color={colors.mute} style={{ marginTop: 1 }}>
+                  {THEME_OPTIONS.find((o) => o.key === themeMode)?.label ?? 'System default'}
+                </T>
+              </View>
+              <ChevronRight size={18} color={colors.mute} />
+            </PressableScale>
+
+            <PressableScale
+              accessibilityRole="button"
               onPress={() => {
                 setMenuOpen(false);
                 Linking.openURL(PRIVACY_URL);
               }}
               style={styles.menuRow}>
-              <View style={[styles.menuIconWrap, { backgroundColor: '#DDF1E8' }]}>
+              <View style={[styles.menuIconWrap, { backgroundColor: colors.mint }]}>
                 <ShieldCheck size={17} color={colors.sageDark} />
               </View>
               <View style={{ flex: 1 }}>
@@ -589,7 +672,7 @@ export default function ProfileScreen({ navigation }) {
                 Linking.openURL(TERMS_URL);
               }}
               style={styles.menuRow}>
-              <View style={[styles.menuIconWrap, { backgroundColor: '#E4ECFB' }]}>
+              <View style={[styles.menuIconWrap, { backgroundColor: colors.powder }]}>
                 <FileText size={17} color={colors.ink} />
               </View>
               <View style={{ flex: 1 }}>
@@ -611,7 +694,7 @@ export default function ProfileScreen({ navigation }) {
                 logout();
               }}
               style={styles.menuRow}>
-              <View style={[styles.menuIconWrap, { backgroundColor: '#F3EFEA' }]}>
+              <View style={[styles.menuIconWrap, { backgroundColor: colors.neutral }]}>
                 <LogOut size={17} color={colors.ink} />
               </View>
               <T w="extra" size={15} style={{ flex: 1 }}>
@@ -627,7 +710,7 @@ export default function ProfileScreen({ navigation }) {
                 setDeleteOpen(true);
               }}
               style={styles.menuRow}>
-              <View style={[styles.menuIconWrap, { backgroundColor: '#FEE2E2' }]}>
+              <View style={[styles.menuIconWrap, { backgroundColor: colors.redSoft }]}>
                 <Trash2 size={17} color={colors.red} />
               </View>
               <T w="extra" size={15} color={colors.red} style={{ flex: 1 }}>
@@ -645,12 +728,12 @@ export default function ProfileScreen({ navigation }) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   coverHero: {
     paddingHorizontal: 20,
     paddingBottom: 16,
     overflow: 'hidden',
-    backgroundColor: '#B45309',
+    backgroundColor: colors.goldDeep,
   },
   coverPaw: {
     position: 'absolute',
@@ -757,7 +840,7 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
     paddingHorizontal: 6,
     borderWidth: 1,
-    borderColor: '#EDE5D8',
+    borderColor: colors.border,
   },
   statIconWrap: {
     width: 30,
@@ -777,32 +860,32 @@ const styles = StyleSheet.create({
   xpTrack: {
     height: 8,
     borderRadius: 4,
-    backgroundColor: '#EFE6D8',
+    backgroundColor: colors.track,
     overflow: 'hidden',
   },
   xpFill: {
     height: '100%',
     borderRadius: 4,
-    backgroundColor: '#F59E0B',
+    backgroundColor: colors.gold,
   },
   householdCard: {
     padding: 16,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 14,
-    backgroundColor: '#FFF5E9',
+    backgroundColor: colors.warm,
     borderWidth: 1,
-    borderColor: '#F5DFC6',
+    borderColor: colors.track,
   },
   householdEmojiBox: {
     width: 56,
     height: 56,
     borderRadius: 18,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.white,
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 1,
-    borderColor: '#F3E3D0',
+    borderColor: colors.track,
   },
   switchPill: {
     flexDirection: 'row',
@@ -811,9 +894,9 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     paddingVertical: 8,
     borderRadius: 999,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.white,
     borderWidth: 1,
-    borderColor: '#F3D9BC',
+    borderColor: colors.track,
   },
   sectionHeaderRow: {
     flexDirection: 'row',
@@ -841,7 +924,7 @@ const styles = StyleSheet.create({
     width: 44,
     height: 44,
     borderRadius: 22,
-    backgroundColor: '#FDE7C8',
+    backgroundColor: colors.peach,
     alignItems: 'center',
     justifyContent: 'center',
     overflow: 'hidden',
@@ -851,7 +934,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 6,
     paddingVertical: 2,
     borderRadius: 6,
-    backgroundColor: '#FFEDD5',
+    backgroundColor: colors.amberSoft,
   },
   roleBadge: {
     flexDirection: 'row',
@@ -868,9 +951,9 @@ const styles = StyleSheet.create({
     borderRadius: 16,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#FEE2E2',
+    backgroundColor: colors.redSoft,
     borderWidth: 1,
-    borderColor: '#FECACA',
+    borderColor: colors.redPale,
     marginLeft: 8,
   },
   rewardsBanner: {
@@ -897,4 +980,4 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 12,
   },
-});
+}));

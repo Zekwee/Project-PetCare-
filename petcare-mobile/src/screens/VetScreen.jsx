@@ -15,7 +15,7 @@ export default function VetScreen() {
     <SafeAreaView edges={['top']} style={{ flex: 1, backgroundColor: colors.cream, paddingBottom: keyboardOpen ? 0 : tabBarSpace - 12 }}>
       <View style={{ paddingHorizontal: 20, paddingTop: 12, flexDirection: 'row', alignItems: 'center', gap: 12 }}>
         <View style={{ width: 48, height: 48, borderRadius: 24, backgroundColor: colors.sage, alignItems: 'center', justifyContent: 'center' }}>
-          <PawPrint color="#fff" fill="#fff" />
+          <PawPrint color={colors.onAccent} fill={colors.onAccent} />
         </View>
         <View style={{ flex: 1 }}>
           <T w="black" size={22}>

@@ -41,9 +41,9 @@ export default function AvatarXP({ user, household, xp, onPressAvatar, onPressHo
               width: AVATAR,
               height: AVATAR,
               borderRadius: AVATAR / 2,
-              backgroundColor: '#fff',
+              backgroundColor: colors.white,
               borderWidth: 2.5,
-              borderColor: light ? '#FFFFFF' : colors.orange,
+              borderColor: light ? colors.onAccent : colors.orange,
               overflow: 'hidden',
               alignItems: 'center',
               justifyContent: 'center',
@@ -65,13 +65,13 @@ export default function AvatarXP({ user, household, xp, onPressAvatar, onPressHo
           onPress={onPressHousehold ?? onPressAvatar}>
           <View style={{ gap: 1 }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
-              <HomeIcon size={12} color={light ? '#FDE68A' : colors.orange} strokeWidth={2.6} />
+              <HomeIcon size={12} color={light ? colors.goldSoft : colors.orange} strokeWidth={2.6} />
               <T w="bold" size={12} color={light ? 'rgba(255,255,255,0.85)' : colors.mute} numberOfLines={1}>
                 {household?.name ?? 'My Household'}
               </T>
               {onPressHousehold ? <ChevronDown size={13} color={light ? 'rgba(255,255,255,0.85)' : colors.mute} /> : null}
             </View>
-            <T w="black" size={16} color={light ? '#FFFFFF' : colors.ink} numberOfLines={1}>
+            <T w="black" size={16} color={light ? colors.onAccent : colors.ink} numberOfLines={1}>
               {user?.name ?? 'Pet Parent'}
             </T>
           </View>
@@ -102,16 +102,16 @@ export default function AvatarXP({ user, household, xp, onPressAvatar, onPressHo
                     left: 0,
                     top: 0,
                     bottom: 0,
-                    backgroundColor: light ? '#F59E0B' : colors.orange,
+                    backgroundColor: light ? colors.gold : colors.orange,
                     borderRadius: 10,
                   },
                   fillStyle,
                 ]}
               />
-              <T w="black" size={11} color={light ? '#FFFFFF' : progress > 0.12 ? '#fff' : colors.ink}>
+              <T w="black" size={11} color={light ? colors.onAccent : progress > 0.12 ? colors.onAccent : colors.ink}>
                 LVL {xp.level}
               </T>
-              <T w="extra" size={11} color={light ? '#FFFFFF' : colors.ink}>
+              <T w="extra" size={11} color={light ? colors.onAccent : colors.ink}>
                 {xpText}
               </T>
             </View>

@@ -33,7 +33,7 @@ export default function RewardsScreen({ navigation }) {
     <SafeAreaView style={{ flex: 1, backgroundColor: colors.cream }}>
       <ScrollView contentContainerStyle={{ padding: 20, gap: 16, paddingBottom: 60 }} refreshControl={<RefreshControl refreshing={q.isRefetching} onRefresh={q.refetch} tintColor={colors.orange} colors={[colors.orange]} />}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-          <PressableScale accessibilityRole="button" accessibilityLabel="Go back" onPress={() => navigation.goBack()} style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: '#fff', alignItems: 'center', justifyContent: 'center' }}>
+          <PressableScale accessibilityRole="button" accessibilityLabel="Go back" onPress={() => navigation.goBack()} style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: colors.white, alignItems: 'center', justifyContent: 'center' }}>
             <ArrowLeft size={20} color={colors.ink} />
           </PressableScale>
           <T w="black" size={24}>
@@ -52,22 +52,22 @@ export default function RewardsScreen({ navigation }) {
 
         {d ? (
           <>
-            <FadeIn delay={0} style={{ borderRadius: 24, padding: 20, backgroundColor: '#F2701C' }}>
+            <FadeIn delay={0} style={{ borderRadius: 24, padding: 20, backgroundColor: colors.orange }}>
               <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
                 <View>
-                  <T w="bold" size={14} color="#fff">
+                  <T w="bold" size={14} color={colors.onAccent}>
                     Level {d.xp.level}
                   </T>
-                  <T w="black" size={24} color="#fff">
+                  <T w="black" size={24} color={colors.onAccent}>
                     {d.xp.name}
                   </T>
                 </View>
-                <Trophy size={36} color="#fff" />
+                <Trophy size={36} color={colors.onAccent} />
               </View>
               <View style={{ marginTop: 16 }}>
-                <ProgressBar value={levelRatio} color="#fff" track="rgba(255,255,255,0.3)" height={14} />
+                <ProgressBar value={levelRatio} color={colors.onAccent} track="rgba(255,255,255,0.3)" height={14} />
               </View>
-              <T w="bold" size={14} color="#fff" style={{ marginTop: 8 }}>
+              <T w="bold" size={14} color={colors.onAccent} style={{ marginTop: 8 }}>
                 {d.xp.next_level_xp
                   ? `${inLevelXp} / ${levelSpan} XP · ${d.xp.xp_to_next} XP to Level ${d.xp.level + 1}`
                   : `${d.xp.xp} XP · Max level reached`}
@@ -114,7 +114,7 @@ export default function RewardsScreen({ navigation }) {
                 <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
                   <View style={{ flexDirection: 'row' }}>
                     {progress.members.map((m, i) => (
-                      <View key={m.id} style={{ marginLeft: i ? -8 : 0, width: 40, height: 40, borderRadius: 20, backgroundColor: '#FDE7C8', borderWidth: 2, borderColor: '#fff', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>
+                      <View key={m.id} style={{ marginLeft: i ? -8 : 0, width: 40, height: 40, borderRadius: 20, backgroundColor: colors.peach, borderWidth: 2, borderColor: colors.white, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>
                         {m.avatar_photo_url ? <Image source={{ uri: m.avatar_photo_url }} style={{ width: 36, height: 36 }} /> : <T size={20}>{m.avatar}</T>}
                       </View>
                     ))}

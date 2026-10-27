@@ -244,17 +244,17 @@ export default function AuthScreen() {
           {/* Curved animated hero header matching the TikTok Foodie showcase */}
           <Animated.View style={headerStyle}>
             <LinearGradient
-              colors={['#9A3412', '#C2410C', '#EA580C']}
+              colors={[colors.ember, colors.orangeDark, colors.orangeDeep]}
               start={{ x: 0, y: 0 }}
               end={{ x: 1, y: 1 }}
               style={[styles.hero, { paddingTop: insets.top + 20 }]}>
               <View style={styles.heroGlow} pointerEvents="none" />
               <View style={styles.heroLeft}>
                 <View style={{ flexDirection: 'row', alignItems: 'baseline' }}>
-                  <T w="black" size={30} color="#FFFFFF">
+                  <T w="black" size={30} color={colors.onAccent}>
                     PetCare
                   </T>
-                  <T w="black" size={32} color="#FDE68A">
+                  <T w="black" size={32} color={colors.goldSoft}>
                     +.
                   </T>
                 </View>
@@ -269,7 +269,7 @@ export default function AuthScreen() {
                   <Utensils size={13} color={colors.orangeDark} />
                 </OrbitBadge>
                 <OrbitBadge style={{ top: 8, right: 6 }} delay={280} reduced={reduced}>
-                  <Heart size={13} color="#EF4444" fill="#EF4444" />
+                  <Heart size={13} color={colors.red} fill={colors.red} />
                 </OrbitBadge>
                 <OrbitBadge style={{ bottom: 14, left: -4 }} delay={520} reduced={reduced}>
                   <Syringe size={13} color={colors.sageDark} />
@@ -397,7 +397,7 @@ export default function AuthScreen() {
                   title="Continue with Google"
                   loading={googleBusy}
                   disabled={busy}
-                  color="#fff"
+                  color={colors.onAccent}
                   textColor={colors.ink}
                   style={{ borderWidth: 1, borderColor: colors.border }}
                   onPress={googleSignIn}
@@ -474,7 +474,7 @@ const styles = StyleSheet.create({
     width: 28,
     height: 28,
     borderRadius: 14,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.white,
     alignItems: 'center',
     justifyContent: 'center',
     zIndex: 2,

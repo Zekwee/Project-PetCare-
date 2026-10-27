@@ -124,7 +124,7 @@ function CategoryCapsule({ item, index, active, onPress, catsIn, bob, reduced })
         style={styles.catPress}>
         {active ? (
           <LinearGradient
-            colors={['#9A3412', '#C2410C', '#EA580C']}
+            colors={[colors.ember, colors.orangeDark, colors.orangeDeep]}
             start={{ x: 0, y: 0 }}
             end={{ x: 0.9, y: 1 }}
             style={styles.catPill}
@@ -135,7 +135,7 @@ function CategoryCapsule({ item, index, active, onPress, catsIn, bob, reduced })
         <Animated.View style={[styles.catEmojiWrap, iconStyle]}>
           <T size={34}>{item.emoji}</T>
         </Animated.View>
-        <T w="extra" size={13} color={active ? '#FFFFFF' : colors.ink} style={styles.catLabel}>
+        <T w="extra" size={13} color={active ? colors.onAccent : colors.ink} style={styles.catLabel}>
           {item.label}
         </T>
       </Pressable>
@@ -170,10 +170,10 @@ function LivingHeroBanner({ onShowAllPets }) {
           borderRadius: 28,
           padding: 20,
           minHeight: 186,
-          backgroundColor: '#EBD6BC',
+          backgroundColor: colors.track,
           overflow: 'hidden',
           borderWidth: 2,
-          borderColor: '#FDFBF7',
+          borderColor: colors.cream,
         },
         shadow,
       ]}>
@@ -204,7 +204,7 @@ function LivingHeroBanner({ onShowAllPets }) {
         <PrimaryButton
           title="All Pets"
           small
-          icon={<ArrowRight size={16} color="#fff" />}
+          icon={<ArrowRight size={16} color={colors.onAccent} />}
           onPress={onShowAllPets}
           style={{ flexDirection: 'row-reverse' }}
         />
@@ -215,7 +215,7 @@ function LivingHeroBanner({ onShowAllPets }) {
         <Utensils size={13} color={colors.orangeDark} />
       </FloatingBadge>
       <FloatingBadge style={{ right: 18, top: 14 }} delay={280}>
-        <Heart size={13} color="#EF4444" fill="#EF4444" />
+        <Heart size={13} color={colors.red} fill={colors.red} />
       </FloatingBadge>
       <FloatingBadge style={{ right: 132, bottom: 58 }} delay={540}>
         <Syringe size={13} color={colors.sageDark} />
@@ -359,12 +359,12 @@ export default function HomeScreen({ navigation }) {
       <ScrollView
         ref={scroll}
         contentContainerStyle={{ paddingBottom: 190 }}
-        refreshControl={<RefreshControl refreshing={dash.isRefetching} onRefresh={dash.refetch} tintColor="#FFFFFF" colors={[colors.orange]} />}>
+        refreshControl={<RefreshControl refreshing={dash.isRefetching} onRefresh={dash.refetch} tintColor={colors.orange} colors={[colors.orange]} />}>
         {/* Single continuous curved terracotta-amber header backdrop:
             At 0–220ms it shows the "PetCare+." brand watermark (like "Foodie." at 13s in the reference),
             then cross-fades & pops into the Profile Row (Avatar + Household + Name + XP + Bell)! */}
         <LinearGradient
-          colors={['#9A3412', '#C2410C', '#EA580C']}
+          colors={[colors.ember, colors.orangeDark, colors.orangeDeep]}
           start={{ x: 0, y: 0 }}
           end={{ x: 1, y: 1 }}
           style={[styles.heroHeaderBackdrop, { paddingTop: insets.top + 12 }]}>
@@ -373,7 +373,7 @@ export default function HomeScreen({ navigation }) {
           {/* Pre-profile brand watermark ("PetCare+.") that holds first then fades upward */}
           <Animated.View pointerEvents="none" style={[styles.brandWatermark, { top: insets.top + 18 }, brandWatermarkStyle]}>
             <View style={{ flexDirection: 'row', alignItems: 'baseline' }}>
-              <T w="black" size={28} color="#FFFFFF" style={{ letterSpacing: -0.6 }}>
+              <T w="black" size={28} color={colors.onAccent} style={{ letterSpacing: -0.6 }}>
                 PetCare+
               </T>
               <View style={styles.brandDot} />
@@ -454,8 +454,8 @@ export default function HomeScreen({ navigation }) {
                 <StreakCard streak={data.streak} onPress={() => navigation.navigate('Rewards')} />
 
                 <View style={{ flexDirection: 'row', gap: 12 }}>
-                  <SummaryCard label="Total Pets" value={data.counts.pets} emoji="🐾" bg="#FBE9D6" onPress={showAllPets} />
-                  <SummaryCard label="Care Tasks Today" value={data.counts.tasks_today} emoji="✅" bg="#DDF1E8" onPress={() => goTab('Schedule')} />
+                  <SummaryCard label="Total Pets" value={data.counts.pets} emoji="🐾" bg={colors.track} onPress={showAllPets} />
+                  <SummaryCard label="Care Tasks Today" value={data.counts.tasks_today} emoji="✅" bg={colors.mint} onPress={() => goTab('Schedule')} />
                   <SummaryCard label="Upcoming Care" value={data.counts.upcoming_care} emoji="🔔" bg={colors.yellow} onPress={() => openCare('upcoming')} />
                 </View>
 
@@ -470,7 +470,7 @@ export default function HomeScreen({ navigation }) {
                         ? data.upcoming_care.slice(0, 3 - data.care.upcoming.length).map((r) => (
                             <PressableScale key={`r${r.id}`} accessibilityRole="button" onPress={() => navigation.navigate('PetDetail', { petId: r.pet_id })}>
                               <Card style={{ padding: 12, flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-                                <IconBox bg="#F3E3D0" size={44}>
+                                <IconBox bg={colors.track} size={44}>
                                   <Syringe size={20} color={colors.orange} />
                                 </IconBox>
                                 <View style={{ flex: 1 }}>
@@ -542,7 +542,7 @@ const styles = StyleSheet.create({
     width: 7,
     height: 7,
     borderRadius: 4,
-    backgroundColor: '#FDE68A',
+    backgroundColor: colors.goldSoft,
     marginLeft: 2,
   },
   headerGlow: {
@@ -559,11 +559,11 @@ const styles = StyleSheet.create({
     width: 28,
     height: 28,
     borderRadius: 14,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.white,
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 1,
-    borderColor: '#F3E5D0',
+    borderColor: colors.track,
   },
   catRow: {
     flexDirection: 'row',
@@ -590,9 +590,9 @@ const styles = StyleSheet.create({
     borderRadius: 24,
   },
   catPillIdle: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.white,
     borderWidth: 1,
-    borderColor: '#EDE5D8',
+    borderColor: colors.border,
   },
   catEmojiWrap: {
     marginBottom: 2,

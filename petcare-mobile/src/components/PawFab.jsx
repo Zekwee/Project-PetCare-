@@ -69,14 +69,14 @@ export default function PawFab() {
             alignItems: 'center',
             justifyContent: 'center',
             borderWidth: 2,
-            borderColor: '#FFFFFF',
+            borderColor: colors.white,
             shadowColor: colors.orange,
             shadowOpacity: 0.4,
             shadowRadius: 10,
             shadowOffset: { width: 0, height: 6 },
             elevation: 6,
           }}>
-          <PawPrint size={24} color="#fff" fill="#fff" />
+          <PawPrint size={24} color={colors.onAccent} fill={colors.onAccent} />
         </PressableScale>
       </Animated.View>
       {open ? (
@@ -85,7 +85,7 @@ export default function PawFab() {
             header={
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 16 }}>
                 <View style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: colors.orange, alignItems: 'center', justifyContent: 'center' }}>
-                  <PawPrint color="#fff" fill="#fff" size={22} />
+                  <PawPrint color={colors.onAccent} fill={colors.onAccent} size={22} />
                 </View>
                 <View>
                   <T w="black" size={18}>

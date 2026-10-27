@@ -46,7 +46,7 @@ export default function StreakCard({ streak, onPress, compact }) {
             justifyContent: 'center',
           }}>
           <Animated.View style={flameStyle}>
-            <Flame size={26} color="#fff" fill="#fff" />
+            <Flame size={26} color={colors.onAccent} fill={colors.onAccent} />
           </Animated.View>
         </View>
         <View style={{ flex: 1 }}>
@@ -74,11 +74,11 @@ export default function StreakCard({ streak, onPress, compact }) {
                 width: 36,
                 height: 36,
                 borderRadius: 18,
-                backgroundColor: week[i] ? colors.sageDark : '#E7DFD2',
+                backgroundColor: week[i] ? colors.sageDark : colors.border,
                 alignItems: 'center',
                 justifyContent: 'center',
               }}>
-              {week[i] ? <Check size={18} color="#fff" strokeWidth={3} /> : null}
+              {week[i] ? <Check size={18} color={colors.onTint} strokeWidth={3} /> : null}
             </View>
             <T w="bold" size={13} color={colors.mute}>
               {compact ? d[0] : d}
@@ -97,22 +97,22 @@ export default function StreakCard({ streak, onPress, compact }) {
                   alignItems: 'center',
                   paddingVertical: 6,
                   borderRadius: 12,
-                  backgroundColor: done ? colors.sageDark : '#E7DFD2',
+                  backgroundColor: done ? colors.sageDark : colors.border,
                 }}>
-                <T w="extra" size={12} color={done ? '#fff' : colors.mute}>
+                <T w="extra" size={12} color={done ? colors.onTint : colors.mute}>
                   {done ? '✓ ' : ''}
                   {PERIOD_LABELS[name] ?? name}
                 </T>
               </View>
             ))}
           </View>
-          <T w="bold" size={13} color="#6b625b">
+          <T w="bold" size={13} color={colors.mute}>
             {streakProgress(today)}
           </T>
         </View>
       ) : null}
       {compact ? null : (
-        <T w="bold" size={14} color="#6b625b" style={{ marginTop: 12 }}>
+        <T w="bold" size={14} color={colors.mute} style={{ marginTop: 12 }}>
           {message}
         </T>
       )}
@@ -130,7 +130,7 @@ export default function StreakCard({ streak, onPress, compact }) {
             </T>
           </Pressable>
           {showRule ? (
-            <T w="regular" size={13} color="#6b625b" style={{ marginTop: 4 }}>
+            <T w="regular" size={13} color={colors.mute} style={{ marginTop: 4 }}>
               {streak.rule}
             </T>
           ) : null}

@@ -5,19 +5,19 @@ import { Image, Linking, ScrollView, View } from 'react-native';
 
 import { refreshData } from '../hooks/useApi';
 import { errorMessage, petApi } from '../services/api';
-import { colors } from '../theme';
+import { colors, themedObj } from '../theme';
 import { confirmDialog, notify } from '../utils/dialog';
 import { formatDate, toDateKey } from '../utils/format';
 import BottomSheet from './BottomSheet';
 import ScannedDocumentView from './ScannedDocumentView';
 import { Card, IconBox, PrimaryButton, StatusPill, T } from './ui';
 
-const TYPE_META = {
-  vaccination: { label: 'Vaccination', icon: Syringe, bg: '#E4ECFB' },
-  medication: { label: 'Medication', icon: Pill, bg: '#F6E1EA' },
-  summary: { label: 'Health Summary', icon: FileText, bg: '#DDF1E8' },
-  document: { label: 'Medical Document', icon: FileText, bg: '#FDE7C8' },
-};
+const TYPE_META = themedObj(() => ({
+  vaccination: { label: 'Vaccination', icon: Syringe, bg: colors.powder },
+  medication: { label: 'Medication', icon: Pill, bg: colors.blush },
+  summary: { label: 'Health Summary', icon: FileText, bg: colors.mint },
+  document: { label: 'Medical Document', icon: FileText, bg: colors.peach },
+}))
 
 function DetailRow({ icon: Icon, label, value, valueColor = colors.ink }) {
   return (
@@ -148,7 +148,7 @@ export default function RecordDetailModal({ record, petName, onClose }) {
         <PrimaryButton
           title="Delete record"
           icon={<Trash2 size={16} color={colors.red} />}
-          color="#FDECEC"
+          color={colors.redSoft}
           textColor={colors.red}
           loading={deleting}
           onPress={handleDelete}

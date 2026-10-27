@@ -42,7 +42,7 @@ export default function ChatHistoryPanel({ onDone }) {
       refreshControl={<RefreshControl refreshing={history.isRefetching} onRefresh={history.refetch} tintColor={colors.orange} colors={[colors.orange]} />}
       ListHeaderComponent={
         <View style={{ gap: 10, marginBottom: 4 }}>
-          <PrimaryButton title="Start a new chat" small icon={<Plus size={16} color="#fff" strokeWidth={3} />} onPress={startNew} style={{ alignSelf: 'flex-start' }} />
+          <PrimaryButton title="Start a new chat" small icon={<Plus size={16} color={colors.onAccent} strokeWidth={3} />} onPress={startNew} style={{ alignSelf: 'flex-start' }} />
           <T w="regular" size={13} color={colors.mute}>
             Each chat keeps its own conversation. Chats are kept for 30 days, then cleared automatically.
           </T>

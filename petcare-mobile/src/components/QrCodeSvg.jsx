@@ -184,7 +184,7 @@ function buildMatrix(text) {
   return grid;
 }
 
-export default function QrCodeSvg({ value = 'PETCARE', size = 168, fg = '#231F1B', bg = '#FFFFFF' }) {
+export default function QrCodeSvg({ value = 'PETCARE', size = 168, fg = '#2B2623', bg = '#FFFFFF' }) {
   const matrix = buildMatrix(value);
   let d = '';
   for (let r = 0; r < SIZE; r++) {

@@ -59,7 +59,7 @@ export default function VerifyEmailScreen() {
         <ScrollView contentContainerStyle={{ padding: 24, flexGrow: 1, justifyContent: 'center' }} keyboardShouldPersistTaps="handled">
           <View style={{ alignItems: 'center', marginBottom: 28 }}>
             <View style={{ width: 72, height: 72, borderRadius: 24, backgroundColor: colors.orange, alignItems: 'center', justifyContent: 'center' }}>
-              <PawPrint size={36} color="#fff" fill="#fff" />
+              <PawPrint size={36} color={colors.onAccent} fill={colors.onAccent} />
             </View>
             <T w="black" size={30} style={{ marginTop: 12 }}>
               PetCare<T w="black" size={30} color={colors.orange}>+</T>

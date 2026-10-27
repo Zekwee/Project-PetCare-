@@ -34,8 +34,8 @@ export default function DeleteAccountSheet({ visible, onClose }) {
   return (
     <BottomSheet visible={visible} onClose={onClose} title="Delete account">
       <View style={{ gap: 14, paddingBottom: 8 }}>
-        <View style={{ flexDirection: 'row', gap: 12, alignItems: 'flex-start', backgroundColor: '#FEE2E2', borderRadius: 20, padding: 14 }}>
-          <IconBox bg="#FECACA" size={40}>
+        <View style={{ flexDirection: 'row', gap: 12, alignItems: 'flex-start', backgroundColor: colors.redSoft, borderRadius: 20, padding: 14 }}>
+          <IconBox bg={colors.redPale} size={40}>
             <TriangleAlert size={20} color={colors.red} />
           </IconBox>
           <T w="regular" size={14} color={colors.ink} style={{ flex: 1, lineHeight: 20 }}>

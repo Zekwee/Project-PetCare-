@@ -90,10 +90,10 @@ export default function NotificationBell({ onOpenSchedule, onOpenPet, light = fa
           alignItems: 'center',
           justifyContent: 'center',
         }}>
-        <Bell size={21} color={light ? '#FFFFFF' : colors.orange} fill={light ? '#FFFFFF' : colors.orange} />
+        <Bell size={21} color={light ? colors.onAccent : colors.orange} fill={light ? colors.onAccent : colors.orange} />
         {badge ? (
-          <View style={{ position: 'absolute', top: 4, right: 4, minWidth: 18, height: 18, borderRadius: 9, backgroundColor: colors.red, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 4, borderWidth: light ? 1.5 : 0, borderColor: '#C2410C' }}>
-            <T w="extra" size={11} color="#fff">
+          <View style={{ position: 'absolute', top: 4, right: 4, minWidth: 18, height: 18, borderRadius: 9, backgroundColor: colors.red, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 4, borderWidth: light ? 1.5 : 0, borderColor: colors.orangeDark }}>
+            <T w="extra" size={11} color={colors.onAccent}>
               {badge > 9 ? '9+' : badge}
             </T>
           </View>

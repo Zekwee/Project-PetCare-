@@ -1,11 +1,11 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { Plus } from 'lucide-react-native';
 import { useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Pressable, ScrollView, View } from 'react-native';
 
 import { refreshData, useMembers, usePets } from '../hooks/useApi';
 import { errorMessage, fieldErrors, taskApi } from '../services/api';
-import { colors, speciesEmoji, taskTypes } from '../theme';
+import { colors, speciesEmoji, taskTypes, themedStyles } from '../theme';
 import { splitScheduleWarnings } from '../utils/care';
 import { confirmDialog, notify } from '../utils/dialog';
 import { parseTime12, shortDay } from '../utils/format';
@@ -223,7 +223,7 @@ const ALL = 'all';
                   accessibilityState={{ selected: on }}
                   accessibilityLabel={`${t.label} task type`}
                   onPress={() => setType(key)}
-                  style={[styles.typeTile, on && { borderColor: colors.sageDark, backgroundColor: '#F0F7F3' }]}>
+                  style={[styles.typeTile, on && { borderColor: colors.sageDark, backgroundColor: colors.neutral }]}>
                   <View style={[styles.typeIconWrap, { backgroundColor: t.bg }]}>
                     {Icon ? <Icon size={17} color={colors.ink} /> : null}
                   </View>
@@ -321,7 +321,7 @@ export default function AddTaskSheet({ visible, onClose, ...props }) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   typeGrid: {
     flexDirection: 'row',
     flexWrap: 'wrap',
@@ -362,4 +362,4 @@ const styles = StyleSheet.create({
     borderColor: colors.sage,
     marginBottom: 14,
   },
-});
+}));

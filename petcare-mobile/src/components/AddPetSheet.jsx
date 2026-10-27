@@ -95,11 +95,11 @@ function PetForm({ onClose, pet, onDeleted }) {
   return (
     <>
       <Pressable accessibilityRole="button" accessibilityLabel="Choose pet photo" onPress={choosePhoto} style={{ alignSelf: 'center', marginBottom: 16 }}>
-        <View style={{ width: 96, height: 96, borderRadius: 48, backgroundColor: '#FDE7C8', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>
+        <View style={{ width: 96, height: 96, borderRadius: 48, backgroundColor: colors.peach, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>
           {preview ? <Image source={{ uri: preview }} style={{ width: 96, height: 96 }} /> : <T size={44}>{speciesEmoji[form.species]}</T>}
         </View>
         <View style={{ position: 'absolute', right: -2, bottom: -2, width: 32, height: 32, borderRadius: 16, backgroundColor: colors.orange, alignItems: 'center', justifyContent: 'center' }}>
-          <Camera size={16} color="#fff" />
+          <Camera size={16} color={colors.onAccent} />
         </View>
       </Pressable>
       <View style={{ flexDirection: 'row', gap: 8, marginBottom: 12 }}>

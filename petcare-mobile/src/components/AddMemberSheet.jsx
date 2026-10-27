@@ -53,7 +53,7 @@ function MemberForm({ onClose }) {
       <View style={{ flexDirection: 'row', gap: 8, marginBottom: 14 }}>
         <Chip
           label="QR Invite"
-          icon={<QrCode size={14} color={mode === 'qr' ? '#fff' : colors.ink} />}
+          icon={<QrCode size={14} color={mode === 'qr' ? colors.onAccent : colors.ink} />}
           on={mode === 'qr'}
           onPress={() => {
             setError(null);
@@ -62,7 +62,7 @@ function MemberForm({ onClose }) {
         />
         <Chip
           label="By Email"
-          icon={<Mail size={14} color={mode === 'email' ? '#fff' : colors.ink} />}
+          icon={<Mail size={14} color={mode === 'email' ? colors.onAccent : colors.ink} />}
           on={mode === 'email'}
           onPress={() => {
             setError(null);
@@ -84,7 +84,7 @@ function MemberForm({ onClose }) {
         <View style={{ gap: 12 }}>
           <View
             style={{
-              backgroundColor: '#FFF8EE',
+              backgroundColor: colors.warm,
               borderRadius: 24,
               padding: 18,
               alignItems: 'center',
@@ -101,10 +101,10 @@ function MemberForm({ onClose }) {
               </View>
             ) : invite ? (
               <>
-                <View style={{ padding: 10, backgroundColor: '#fff', borderRadius: 18, borderWidth: 1, borderColor: colors.border }}>
+                <View style={{ padding: 10, backgroundColor: colors.white, borderRadius: 18, borderWidth: 1, borderColor: colors.border }}>
                   <QrCodeSvg value={invite.qr_payload} size={164} />
                 </View>
-                <View style={{ backgroundColor: '#fff', paddingHorizontal: 16, paddingVertical: 8, borderRadius: 14, borderWidth: 1, borderColor: colors.border, alignItems: 'center' }}>
+                <View style={{ backgroundColor: colors.white, paddingHorizontal: 16, paddingVertical: 8, borderRadius: 14, borderWidth: 1, borderColor: colors.border, alignItems: 'center' }}>
                   <T w="bold" size={10} color={colors.mute} style={{ letterSpacing: 0.6 }}>
                     INVITE CODE
                   </T>

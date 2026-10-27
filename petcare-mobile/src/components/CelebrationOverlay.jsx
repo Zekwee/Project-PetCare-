@@ -11,13 +11,13 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 
-import { colors, radius, shadow } from '../theme';
+import { colors, radius, shadow, themedStyles, themedObj } from '../theme';
 import { EASE_IN_OUT, EASE_OUT, hapticSuccess, T, useReducedMotion } from './ui';
 
 const isWeb = Platform.OS === 'web';
 const memoryCache = new Map();
 
-const CONFETTI_COLORS = [colors.orange, colors.sage, '#FBBF24', '#F472B6', '#60A5FA', colors.orangeDark];
+const CONFETTI_COLORS = themedObj(() => [colors.orange, colors.sage, colors.gold, colors.pink, colors.blue, colors.orangeDark]);
 const GLYPHS = { 3: '🐾', 11: '✨', 19: '🐾', 26: '⭐' };
 
 // 30 deterministic particles in two waves: an outward burst, then a trailing
@@ -324,7 +324,7 @@ export default function CelebrationOverlay({ celebration, onDismiss }) {
   if (!celebration) return null;
 
   const kindColor =
-    celebration.kind === 'streak' ? colors.orange : celebration.kind === 'level' ? '#F59E0B' : colors.yellow;
+    celebration.kind === 'streak' ? colors.orange : celebration.kind === 'level' ? colors.gold : colors.yellow;
 
   return (
     <Modal visible transparent animationType="none" statusBarTranslucent onRequestClose={close}>
@@ -363,9 +363,9 @@ export default function CelebrationOverlay({ celebration, onDismiss }) {
               ) : null}
               <Animated.View style={[styles.iconWrap, { backgroundColor: kindColor }, iconStyle]}>
                 {celebration.kind === 'streak' ? (
-                  <Flame size={40} color="#fff" fill="#fff" />
+                  <Flame size={40} color={colors.onAccent} fill={colors.onAccent} />
                 ) : celebration.kind === 'level' ? (
-                  <Trophy size={38} color="#fff" />
+                  <Trophy size={38} color={colors.onAccent} />
                 ) : (
                   <T size={40}>{celebration.emoji ?? '🏆'}</T>
                 )}
@@ -396,7 +396,7 @@ export default function CelebrationOverlay({ celebration, onDismiss }) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   root: {
     flex: 1,
     alignItems: 'center',
@@ -470,4 +470,4 @@ const styles = StyleSheet.create({
     borderWidth: 3,
     borderColor: colors.white,
   },
-});
+}));

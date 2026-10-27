@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet } from 'react-native';
+import { Pressable, ScrollView } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withSpring, withTiming } from 'react-native-reanimated';
 
-import { colors, fonts, radius } from '../theme';
+import { colors, fonts, radius, themedStyles } from '../theme';
 import { EASE_OUT, hapticSelection, useReducedMotion } from './ui';
 
 const PILL_SPRING = { duration: 240, dampingRatio: 0.94 };
@@ -102,7 +102,7 @@ export default function MorphingPills({
             }}
             style={[styles.chip, !on && styles.chipIdle]}>
             {item.icon}
-            <Animated.Text numberOfLines={1} style={[styles.label, { color: on ? '#FFFFFF' : '#5B534C' }]}>
+            <Animated.Text numberOfLines={1} style={[styles.label, { color: on ? colors.onAccent : colors.ink }]}>
               {item.label}
             </Animated.Text>
           </Pressable>
@@ -112,7 +112,7 @@ export default function MorphingPills({
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   fullBleed: {
     marginHorizontal: -20,
   },
@@ -147,11 +147,11 @@ const styles = StyleSheet.create({
     zIndex: 2,
   },
   chipIdle: {
-    backgroundColor: 'rgba(255,255,255,0.78)',
-    borderColor: '#E4DACB',
+    backgroundColor: colors.glass,
+    borderColor: colors.border,
   },
   label: {
     fontFamily: fonts.extra,
     fontSize: 14,
   },
-});
+}));

@@ -116,6 +116,11 @@ export const filePart = async (asset, fallbackName = 'upload.jpg') => {
   return { uri: asset.uri, name, type };
 };
 
+export const downloadPetRecordsPdf = async (petId) => {
+  const { url } = await unwrap(api.get(`/pets/${petId}/records/export-url`));
+  return url;
+};
+
 const multipart = { headers: { 'Content-Type': 'multipart/form-data' } };
 const unwrap = (promise) => promise.then((r) => r.data);
 

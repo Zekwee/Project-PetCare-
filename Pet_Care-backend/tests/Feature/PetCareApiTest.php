@@ -174,6 +174,27 @@ it('stores medical record files privately and serves them via signed URLs', func
     ])->assertUnprocessable()->assertJsonValidationErrors('file');
 });
 
+it('exports a pet medical records PDF only for household members', function () {
+    [$user, $household] = memberWithHousehold();
+    $pet = Pet::factory()->create(['household_id' => $household->id]);
+    MedicalRecord::factory()->create(['pet_id' => $pet->id, 'type' => 'vaccination', 'title' => 'Rabies Shot']);
+    Sanctum::actingAs($user);
+
+    $url = $this->getJson("/api/pets/{$pet->id}/records/export-url")
+        ->assertOk()->json('url');
+    expect($url)->toContain('signature=')->toContain('by=');
+
+    $response = $this->get($url);
+    $response->assertOk()->assertHeader('content-type', 'application/pdf');
+    expect($response->headers->get('content-disposition'))->toContain('-medical-records.pdf');
+    expect(substr($response->getContent(), 0, 4))->toBe('%PDF');
+    $this->get(preg_replace('/signature=[^&]+/', 'signature=bad', $url))->assertForbidden();
+
+    [$outsider] = memberWithHousehold();
+    Sanctum::actingAs($outsider);
+    $this->getJson("/api/pets/{$pet->id}/records/export-url")->assertForbidden();
+});
+
 it('stores notification preferences and device tokens', function () {
     [$user] = memberWithHousehold();
     Sanctum::actingAs($user);

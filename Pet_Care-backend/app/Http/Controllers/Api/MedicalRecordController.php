@@ -10,9 +10,11 @@ use App\Models\MedicalRecord;
 use App\Models\Pet;
 use App\Services\GamificationService;
 use App\Services\OcrService;
+use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\URL;
 
 class MedicalRecordController extends Controller
 {
@@ -74,6 +76,36 @@ class MedicalRecordController extends Controller
         $record->delete();
 
         return response()->json(null, 204);
+    }
+
+    public function exportUrl(Request $request, Pet $pet): JsonResponse
+    {
+        $this->authorize('view', $pet);
+
+        return response()->json([
+            'url' => URL::temporarySignedRoute('records.export', now()->addMinutes(30), [
+                'pet' => $pet->id,
+                'by' => $request->user()->name,
+            ]),
+        ]);
+    }
+
+    public function export(Request $request, Pet $pet, \App\Services\OcrRecordParser $parser)
+    {
+        $records = $pet->medicalRecords()->orderByDesc('date')->get()
+            ->each(fn ($record) => $record->scan = $parser->parse($record->raw_text));
+
+        $pdf = Pdf::loadView('pdf.vet-summary', [
+            'pet' => $pet->loadMissing('household'),
+            'records' => $records,
+            'exportedBy' => $request->query('by', 'Household member'),
+            'generatedAt' => now(),
+            'ageLabel' => $pet->birthdate
+                ? (($y = floor($pet->birthdate->diffInYears(now()))) >= 1 ? $y.' yr'.($y > 1 ? 's' : '') : max((int) floor($pet->birthdate->diffInMonths(now())), 0).' mo')
+                : null,
+        ]);
+
+        return $pdf->download(str($pet->name)->slug().'-medical-records.pdf');
     }
 
     public function file(MedicalRecord $record)

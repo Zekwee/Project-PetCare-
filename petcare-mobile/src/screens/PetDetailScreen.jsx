@@ -7,6 +7,7 @@ import {
   Check,
   ChevronRight,
   Clock,
+  FileDown,
   FileText,
   Pencil,
   Pill,
@@ -16,7 +17,7 @@ import {
   Utensils,
 } from 'lucide-react-native';
 import { useState } from 'react';
-import { Image, Pressable, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
+import { Image, Linking, Pressable, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import AddPetSheet from '../components/AddPetSheet';
@@ -42,7 +43,7 @@ import {
 import { useAssistant } from '../context/AssistantContext';
 import { useAuth } from '../context/AuthContext';
 import { refreshData, useCompleteTask, usePet, useRecentCare, useRecords, useTasks, useUpcomingCare } from '../hooks/useApi';
-import { errorMessage, filePart, petApi } from '../services/api';
+import { errorMessage, filePart, petApi, downloadPetRecordsPdf } from '../services/api';
 import { colors, radius, shadow, speciesLabel, taskTypes, themedStyles, themedObj } from '../theme';
 import { confirmDialog, notify } from '../utils/dialog';
 import { dayRange, formatDate, formatShortDate, formatTime, lastFedText } from '../utils/format';
@@ -155,6 +156,7 @@ export default function PetDetailScreen({ route, navigation }) {
   const [taskPreset, setTaskPreset] = useState(null);
   const [selectedRecord, setSelectedRecord] = useState(null);
   const [feeding, setFeeding] = useState(false);
+  const [exporting, setExporting] = useState(false);
   const assistant = useAssistant();
 
   const refetchAll = () =>
@@ -181,6 +183,19 @@ export default function PetDetailScreen({ route, navigation }) {
       assistant?.reset?.();
       if (action.prompt) assistant?.send?.(action.prompt);
       navigation.navigate('Tabs', { screen: 'Vet' });
+    }
+  };
+
+  const exportPdf = async () => {
+    if (exporting || !p) return;
+    setExporting(true);
+    try {
+      const url = await downloadPetRecordsPdf(petId);
+      await Linking.openURL(url);
+    } catch (e) {
+      notify(errorMessage(e, "Couldn't export the PDF right now."));
+    } finally {
+      setExporting(false);
     }
   };
 
@@ -558,7 +573,21 @@ export default function PetDetailScreen({ route, navigation }) {
 
           {tab === 'Records' ? (
             <View style={{ gap: 16 }}>
-              <SectionTitle right={<PrimaryButton title="Scan" small onPress={() => navigation.navigate('Tabs', { screen: 'Scan', params: { petId } })} />}>
+              <SectionTitle
+                right={
+                  <View style={{ flexDirection: 'row', gap: 8 }}>
+                    <PrimaryButton
+                      title="Export"
+                      small
+                      color="#fff"
+                      textColor={colors.ink}
+                      icon={<FileDown size={14} color={colors.ink} />}
+                      loading={exporting}
+                      onPress={exportPdf}
+                    />
+                    <PrimaryButton title="Scan" small onPress={() => navigation.navigate('Tabs', { screen: 'Scan', params: { petId } })} />
+                  </View>
+                }>
                 Digital eHealth Card
               </SectionTitle>
               {records.isError ? <ErrorState message={errorMessage(records.error)} onRetry={records.refetch} /> : null}

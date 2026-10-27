@@ -2,7 +2,7 @@ import * as SecureStore from 'expo-secure-store';
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { Platform, useColorScheme } from 'react-native';
 
-import { setThemeDark } from '../theme';
+import { isThemeDark, setThemeDark } from '../theme';
 
 const THEME_KEY = 'petcare_theme_mode';
 const isWeb = Platform.OS === 'web';
@@ -33,7 +33,9 @@ export function ThemeProvider({ children }) {
   }, [forced]);
 
   const isDark = (mode === 'system' ? system : mode) === 'dark';
-  useEffect(() => setThemeDark(isDark), [isDark]);
+  // Set synchronously during render — the flag must be flipped BEFORE children
+  // paint, or they read the stale palette for one frame (or forever, if frozen).
+  if (isThemeDark() !== isDark) setThemeDark(isDark);
 
   const setMode = useCallback((m) => {
     setModeState(m);

@@ -43,8 +43,6 @@ function Tabs() {
           lazy: true,
           // Instant swap — the gliding pill already carries the transition feel.
           animation: 'none',
-          // Inactive screens stop re-rendering entirely; they unpause instantly on return.
-          freezeOnBlur: true,
           sceneStyle: { backgroundColor: colors.cream },
         }}>
         <Tab.Screen name="Home" component={HomeScreen} />

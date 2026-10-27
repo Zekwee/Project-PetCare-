@@ -156,7 +156,7 @@ export const householdApi = {
   createInvite: (body) => unwrap(api.post('/households/invite', body)),
   previewInvite: (body) =>
     body instanceof FormData
-      ? unwrap(api.post('/households/invite/preview', body, { headers: multipart.headers, timeout: 30000 }))
+      ? unwrap(api.post('/households/invite/preview', body, { headers: multipart.headers, timeout: 45000 }))
       : unwrap(api.post('/households/invite/preview', body)),
   acceptInvite: (body) => unwrap(api.post('/households/invite/accept', body)),
 };
@@ -173,9 +173,9 @@ export const petApi = {
   feed: (id, force = false) => unwrap(api.post(`/pets/${id}/feedings`, { force })),
   feedings: (id) => unwrap(api.get(`/pets/${id}/feedings`)),
   records: (id) => unwrap(api.get(`/pets/${id}/records`)),
-  createRecord: (id, form) => unwrap(api.post(`/pets/${id}/records`, form, multipart)),
+  createRecord: (id, form) => unwrap(api.post(`/pets/${id}/records`, form, { headers: multipart.headers, timeout: 45000 })),
   removeRecord: (recordId) => unwrap(api.delete(`/records/${recordId}`)),
-  ocrRecord: (id, form) => unwrap(api.post(`/pets/${id}/records/ocr`, form, { headers: multipart.headers, timeout: 30000 })),
+  ocrRecord: (id, form) => unwrap(api.post(`/pets/${id}/records/ocr`, form, { headers: multipart.headers, timeout: 45000 })),
 };
 
 export const taskApi = {

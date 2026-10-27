@@ -1,3 +1,5 @@
+// shortcut: mirrored in Pet_Care-backend/app/Services/OcrRecordParser.php — the two
+// parsers must stay in sync; merge into one source of truth when either changes.
 const NOISE_LINE = /(?:^https?:\/\/|^[a-z0-9.-]+\.(?:com|org|net|io)\/|gmail\b.*youtube|lastpass|express\s*vpn|imported\s+from|^clinic\s+name$|^dog\s+information$|^pet\s+medical\s+record$)/i;
 
 const SECTION_HEADERS = /^(?:vaccinations?|immunizations?|medical\s+history|recommended\s+immunization\s+schedule|vaccination\s+record|health\s+record)$/i;

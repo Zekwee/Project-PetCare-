@@ -17,6 +17,8 @@ class ReminderService
     public function sendDue(): int
     {
         $sent = 0;
+        // shortcut: full scan of every household+pet each minute — fine at small
+        // scale; scope to due-only queries when household count grows large.
         foreach (Household::with(['members.notificationPreference', 'pets'])->get() as $household) {
             $sent += $this->feeding($household) + $this->tasks($household) + $this->records($household);
         }

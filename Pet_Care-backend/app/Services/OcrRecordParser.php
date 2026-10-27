@@ -6,6 +6,8 @@ namespace App\Services;
  * PHP port of the mobile parseScannedText() parser (src/utils/ocrFormat.js) so the
  * exported vet PDF renders the same structured "digital record from scan" view.
  */
+// shortcut: mirrors petcare-mobile/src/utils/ocrFormat.js — the two parsers
+// must stay in sync; merge into one source of truth when either changes.
 class OcrRecordParser
 {
     private const NOISE_LINE = '/(?:^https?:\/\/|^[a-z0-9.-]+\.(?:com|org|net|io)\/|gmail\b.*youtube|lastpass|express\s*vpn|imported\s+from|^clinic\s+name$|^dog\s+information$|^pet\s+medical\s+record$)/i';

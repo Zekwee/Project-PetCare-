@@ -126,7 +126,9 @@ export const isThemeDark = () => _dark;
 
 // Live bindings: reads resolve against the active palette at access time,
 // so inline styles pick up the theme on every render without touching imports.
-const live = (light, dark) => new Proxy(Array.isArray(light) ? [] : {}, {
+// NOTE: the proxy target stays a plain object — array targets make 'length'
+// non-configurable and break RN dev-mode deepFreeze.
+const live = (light, dark) => new Proxy({}, {
   get: (_, key) => (_dark ? dark : light)[key],
   has: (_, key) => key in (_dark ? dark : light),
   ownKeys: () => Reflect.ownKeys(_dark ? dark : light),
@@ -140,7 +142,7 @@ export const shadow = live(shadowLight, shadowDark);
 
 // Wraps a module-level constant object/array so its colors re-resolve on every
 // access — member lookups like `META.owner` or `CONFETTI[2]` work unchanged.
-export const themedObj = (build) => new Proxy(Array.isArray(build()) ? [] : {}, {
+export const themedObj = (build) => new Proxy({}, {
   get: (_, key) => build()[key],
   has: (_, key) => key in build(),
   ownKeys: () => Reflect.ownKeys(build()),

@@ -92,18 +92,7 @@ class MedicalRecordController extends Controller
 
     public function export(Request $request, Pet $pet)
     {
-        $records = $pet->medicalRecords()->orderByDesc('date')->get()
-            ->map(function ($record) {
-                $record->scan_data_uri = null;
-                if ($record->file_path && Storage::disk()->exists($record->file_path)) {
-                    $mime = Storage::disk()->mimeType($record->file_path) ?? '';
-                    if (str_starts_with($mime, 'image/')) {
-                        $record->scan_data_uri = 'data:'.$mime.';base64,'.base64_encode(Storage::disk()->get($record->file_path));
-                    }
-                }
-
-                return $record;
-            });
+        $records = $pet->medicalRecords()->orderByDesc('date')->get();
 
         $pdf = Pdf::loadView('pdf.vet-summary', [
             'pet' => $pet->loadMissing('household'),
@@ -115,7 +104,7 @@ class MedicalRecordController extends Controller
                 : null,
         ]);
 
-        return $pdf->download(str($pet->name)->slug().'-vet-summary.pdf');
+        return $pdf->download(str($pet->name)->slug().'-medical-records.pdf');
     }
 
     public function file(MedicalRecord $record)

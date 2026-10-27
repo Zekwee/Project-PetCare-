@@ -174,7 +174,7 @@ it('stores medical record files privately and serves them via signed URLs', func
     ])->assertUnprocessable()->assertJsonValidationErrors('file');
 });
 
-it('exports a pet vet summary PDF only for household members', function () {
+it('exports a pet medical records PDF only for household members', function () {
     [$user, $household] = memberWithHousehold();
     $pet = Pet::factory()->create(['household_id' => $household->id]);
     MedicalRecord::factory()->create(['pet_id' => $pet->id, 'type' => 'vaccination', 'title' => 'Rabies Shot']);
@@ -186,7 +186,7 @@ it('exports a pet vet summary PDF only for household members', function () {
 
     $response = $this->get($url);
     $response->assertOk()->assertHeader('content-type', 'application/pdf');
-    expect($response->headers->get('content-disposition'))->toContain('-vet-summary.pdf');
+    expect($response->headers->get('content-disposition'))->toContain('-medical-records.pdf');
     expect(substr($response->getContent(), 0, 4))->toBe('%PDF');
     $this->get(preg_replace('/signature=[^&]+/', 'signature=bad', $url))->assertForbidden();
 

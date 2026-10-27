@@ -28,19 +28,13 @@
     .type-document { background: #F1E3D3; color: #7C4A21; }
     .due { color: #C2410C; font-size: 10px; }
     .empty { text-align: center; color: #8A6F5C; padding: 28px 0; border: 1px dashed #F1E3D3; border-radius: 12px; }
-    .scan { page-break-inside: avoid; margin-bottom: 18px; border: 1px solid #F1E3D3; border-radius: 12px; overflow: hidden; background: #fff; }
-    .scan-head { background: #FBE9D6; padding: 9px 14px; }
-    .scan-title { font-size: 12px; font-weight: bold; color: #9A3412; }
-    .scan-sub { font-size: 10px; color: #8A6F5C; margin-top: 2px; }
-    .scan-img { width: 100%; }
-    .scan-missing { padding: 18px; text-align: center; color: #8A6F5C; font-size: 10px; }
     .footer { margin-top: 26px; padding-top: 12px; border-top: 1px solid #F1E3D3; color: #8A6F5C; font-size: 10px; text-align: center; }
 </style>
 </head>
 <body>
 <div class="header">
     <div class="brand">PetCare+</div>
-    <div class="title">Vet Visit Summary</div>
+    <div class="title">Medical Record Details</div>
     <div class="subtitle">Digital health records export</div>
 </div>
 
@@ -96,20 +90,6 @@
             </tr>
             @endforeach
         </table>
-    @endif
-
-    @php $scans = $records->filter(fn ($r) => $r->scan_data_uri); @endphp
-    @if($scans->isNotEmpty())
-        <div class="section" style="page-break-before: always">Scanned documents ({{ $scans->count() }})</div>
-        @foreach($scans as $record)
-        <div class="scan">
-            <div class="scan-head">
-                <div class="scan-title">{{ $record->title }}</div>
-                <div class="scan-sub">{{ ucfirst($record->type) }} · {{ $record->date->format('M j, Y') }}{{ $record->clinic_name ? ' · '.$record->clinic_name : '' }}</div>
-            </div>
-            <img class="scan-img" src="{{ $record->scan_data_uri }}">
-        </div>
-        @endforeach
     @endif
 
     <div class="footer">

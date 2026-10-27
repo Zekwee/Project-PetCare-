@@ -5,47 +5,47 @@
 <title>Vet Visit Summary</title>
 <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }
-    body { font-family: 'DejaVu Sans', sans-serif; color: #33241A; font-size: 12px; background: #FDFBF7; }
-    .header { background: #F97316; color: #fff; padding: 22px 28px; }
-    .brand { font-size: 11px; letter-spacing: 2px; text-transform: uppercase; opacity: 0.85; }
-    .title { font-size: 24px; font-weight: bold; margin-top: 4px; }
-    .subtitle { font-size: 11px; opacity: 0.9; margin-top: 4px; }
-    .wrap { padding: 24px 28px; }
-    .pet-card { border: 1px solid #F1E3D3; border-radius: 12px; padding: 16px 18px; background: #fff; margin-bottom: 20px; }
-    .pet-name { font-size: 18px; font-weight: bold; color: #C2410C; }
-    .pet-meta { color: #8A6F5C; font-size: 11px; margin-top: 4px; }
-    .grid { width: 100%; margin-top: 12px; border-collapse: collapse; }
-    .grid td { padding: 6px 0; }
-    .label { color: #8A6F5C; font-size: 10px; text-transform: uppercase; letter-spacing: 1px; }
-    .value { font-size: 12px; font-weight: bold; }
-    .section { font-size: 13px; font-weight: bold; margin: 8px 0 10px; color: #33241A; }
+    body { font-family: 'DejaVu Sans', sans-serif; color: #33241A; font-size: 11px; background: #FDFBF7; }
+    .header { background: #F97316; color: #fff; padding: 14px 28px; }
+    .brand { font-size: 10px; letter-spacing: 2px; text-transform: uppercase; opacity: 0.85; }
+    .title { font-size: 20px; font-weight: bold; margin-top: 2px; }
+    .subtitle { font-size: 10px; opacity: 0.9; margin-top: 2px; }
+    .wrap { padding: 14px 28px; }
+    .pet-card { border: 1px solid #F1E3D3; border-radius: 12px; padding: 12px 14px; background: #fff; margin-bottom: 12px; }
+    .pet-name { font-size: 16px; font-weight: bold; color: #C2410C; }
+    .pet-meta { color: #8A6F5C; font-size: 10px; margin-top: 2px; }
+    .grid { width: 100%; margin-top: 8px; border-collapse: collapse; }
+    .grid td { padding: 3px 0; }
+    .label { color: #8A6F5C; font-size: 9px; text-transform: uppercase; letter-spacing: 1px; }
+    .value { font-size: 11px; font-weight: bold; }
+    .section { font-size: 12px; font-weight: bold; margin: 6px 0 8px; color: #33241A; }
     table.records { width: 100%; border-collapse: collapse; background: #fff; }
-    table.records th { background: #FBE9D6; color: #9A3412; font-size: 10px; text-transform: uppercase; letter-spacing: 1px; text-align: left; padding: 8px 10px; }
-    table.records td { padding: 9px 10px; border-bottom: 1px solid #F1E3D3; vertical-align: top; }
+    table.records th { background: #FBE9D6; color: #9A3412; font-size: 9px; text-transform: uppercase; letter-spacing: 1px; text-align: left; padding: 6px 8px; }
+    table.records td { padding: 6px 8px; border-bottom: 1px solid #F1E3D3; vertical-align: top; }
     .type { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 9px; font-weight: bold; text-transform: uppercase; letter-spacing: 0.5px; }
     .type-vaccination { background: #DCFCE7; color: #166534; }
     .type-medication { background: #DBEAFE; color: #1E40AF; }
     .type-document { background: #F1E3D3; color: #7C4A21; }
     .due { color: #C2410C; font-size: 10px; }
     .empty { text-align: center; color: #8A6F5C; padding: 28px 0; border: 1px dashed #F1E3D3; border-radius: 12px; }
-    .detail-card { page-break-inside: avoid; border: 1px solid #F1E3D3; border-radius: 12px; background: #fff; margin-bottom: 14px; overflow: hidden; }
-    .detail-head { background: #FBE9D6; padding: 9px 14px; }
-    .detail-title { font-size: 12px; font-weight: bold; color: #9A3412; }
-    .detail-sub { font-size: 10px; color: #8A6F5C; margin-top: 2px; }
-    .detail-body { padding: 12px 14px; }
-    .scan-section { margin-bottom: 12px; }
-    .scan-label { font-size: 10px; font-weight: bold; color: #C2410C; letter-spacing: 1px; margin-bottom: 6px; }
+    .detail-card { border: 1px solid #F1E3D3; border-radius: 12px; background: #fff; margin-bottom: 10px; overflow: hidden; }
+    .detail-head { background: #FBE9D6; padding: 7px 12px; }
+    .detail-title { font-size: 11px; font-weight: bold; color: #9A3412; }
+    .detail-sub { font-size: 9px; color: #8A6F5C; margin-top: 1px; }
+    .detail-body { padding: 8px 12px; }
+    .scan-section { margin-bottom: 8px; }
+    .scan-label { font-size: 9px; font-weight: bold; color: #C2410C; letter-spacing: 1px; margin-bottom: 4px; }
     table.kv { width: 100%; border-collapse: collapse; }
-    table.kv td { width: 50%; padding: 3px 8px 3px 0; vertical-align: top; }
-    .kv-label { font-size: 9px; color: #8A6F5C; text-transform: uppercase; letter-spacing: 0.5px; }
-    .kv-value { font-size: 11px; font-weight: bold; }
+    table.kv td { width: 33%; padding: 2px 8px 2px 0; vertical-align: top; }
+    .kv-label { font-size: 8px; color: #8A6F5C; text-transform: uppercase; letter-spacing: 0.5px; }
+    .kv-value { font-size: 10px; font-weight: bold; }
     table.rows { width: 100%; border-collapse: collapse; }
-    table.rows td { padding: 6px 0; border-bottom: 1px solid #F1E3D3; vertical-align: top; font-size: 11px; }
-    .chip { display: inline-block; background: #EFE8DC; border-radius: 6px; padding: 1px 7px; font-size: 10px; font-weight: bold; }
+    table.rows td { padding: 4px 0; border-bottom: 1px solid #F1E3D3; vertical-align: top; font-size: 10px; }
+    .chip { display: inline-block; background: #EFE8DC; border-radius: 6px; padding: 1px 6px; font-size: 9px; font-weight: bold; }
     .chip-orange { background: #FDE7C8; color: #C2410C; }
     .due-red { color: #DC2626; font-weight: bold; }
     .due-green { color: #10B981; font-weight: bold; }
-    .footer { margin-top: 26px; padding-top: 12px; border-top: 1px solid #F1E3D3; color: #8A6F5C; font-size: 10px; text-align: center; }
+    .footer { margin-top: 14px; padding-top: 8px; border-top: 1px solid #F1E3D3; color: #8A6F5C; font-size: 9px; text-align: center; }
 </style>
 </head>
 <body>
@@ -114,7 +114,7 @@
         $detailed = $records->filter(fn ($r) => $r->scan && (count($r->scan['fields']) || count($r->scan['vaccinations']) || count($r->scan['history']) || count($r->scan['schedule'])));
     @endphp
     @if($detailed->isNotEmpty())
-        <div class="section" style="page-break-before: always">Digital records from scan</div>
+        <div class="section">Digital records from scan</div>
         @foreach($detailed as $record)
         <div class="detail-card">
             <div class="detail-head">
@@ -127,7 +127,7 @@
                 <div class="scan-section">
                     <div class="scan-label">PATIENT &amp; OWNER DETAILS</div>
                     <table class="kv">
-                        @foreach(collect($record->scan['fields'])->chunk(2) as $pair)
+                        @foreach(collect($record->scan['fields'])->chunk(3) as $pair)
                         <tr>
                             @foreach($pair as $f)
                             <td>
@@ -135,7 +135,8 @@
                                 <div class="kv-value">{{ $f['value'] }}</div>
                             </td>
                             @endforeach
-                            @if($pair->count() === 1)<td></td>@endif
+                            @if($pair->count() === 1)<td></td><td></td>@endif
+                            @if($pair->count() === 2)<td></td>@endif
                         </tr>
                         @endforeach
                     </table>

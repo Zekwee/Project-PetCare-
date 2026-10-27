@@ -4,12 +4,14 @@ import {
   Bell,
   Calendar,
   Camera,
+  ChevronLeft,
   ChevronRight,
   Crown,
+  FileText,
   Flame,
   LogOut,
-  MoreHorizontal,
   Pencil,
+  Settings,
   ShieldCheck,
   Sparkles,
   Syringe,
@@ -27,13 +29,13 @@ import BottomSheet from '../components/BottomSheet';
 import DeleteAccountSheet from '../components/DeleteAccountSheet';
 import EditProfileSheet from '../components/EditProfileSheet';
 import HouseholdSheet from '../components/HouseholdSheet';
-import { Card, ErrorState, FadeIn, IconBox, PressableScale, PrimaryButton, SectionTitle, Skeleton, T, Toggle, useDeferredRender } from '../components/ui';
+import { Card, ErrorState, FadeIn, IconBox, PressableScale, PrimaryButton, Skeleton, T, Toggle, useDeferredRender } from '../components/ui';
 import { useAuth } from '../context/AuthContext';
 import { useDashboard, useMembers, usePrefs, useUpdatePrefs } from '../hooks/useApi';
-import { errorMessage, filePart } from '../services/api';
+import { errorMessage, filePart, householdApi } from '../services/api';
 import { pushPermissionStatus, registerForPush } from '../services/push';
 import { colors, shadow } from '../theme';
-import { notify } from '../utils/dialog';
+import { confirmDialog, notify } from '../utils/dialog';
 import { chooseImageSource, pickImage } from '../utils/pickImage';
 
 const ROLE_META = {
@@ -86,6 +88,7 @@ export default function ProfileScreen({ navigation }) {
   const [coverBusy, setCoverBusy] = useState(false);
   const [push, setPush] = useState('unknown');
   const [menuOpen, setMenuOpen] = useState(false);
+  const [settingsView, setSettingsView] = useState('menu');
   const bodyReady = useDeferredRender();
 
   useEffect(() => {
@@ -122,10 +125,27 @@ export default function ProfileScreen({ navigation }) {
       }
     }, 'Cover photo');
 
+  const removeMember = async (m) => {
+    const ok = await confirmDialog({
+      title: `Remove ${m.name}?`,
+      message: `They will lose access to ${activeHouse?.name ?? 'the household'}, its pets, and schedules. Their pending tasks become unassigned.`,
+      confirmText: 'Remove',
+      destructive: true,
+    });
+    if (!ok) return;
+    try {
+      await householdApi.removeMember(m.id);
+      await members.refetch();
+    } catch (e) {
+      notify('Could not remove member', errorMessage(e));
+    }
+  };
+
   const xp = dash.data?.xp;
   const streakDays = dash.data?.streak?.days ?? 0;
   const petCount = dash.data?.counts?.pets ?? 0;
   const memberCount = members.data?.length ?? 0;
+  const isOwner = members.data?.some((m) => m.id === user?.id && m.role === 'owner') ?? false;
   const activeHouse = dash.data?.household ?? household;
   const maxed = !xp?.next_level_xp;
   const levelFloor = xp?.current_level_xp ?? 0;
@@ -178,10 +198,13 @@ export default function ProfileScreen({ navigation }) {
 
           <PressableScale
             accessibilityRole="button"
-            accessibilityLabel="Profile options"
-            onPress={() => setMenuOpen(true)}
+            accessibilityLabel="Settings"
+            onPress={() => {
+              setSettingsView('menu');
+              setMenuOpen(true);
+            }}
             style={[styles.menuDotsBtn, { top: insets.top + 12 }]}>
-            <MoreHorizontal size={21} color="#FFFFFF" />
+            <Settings size={20} color="#FFFFFF" />
           </PressableScale>
 
           <View style={[styles.coverChip, { opacity: coverBusy ? 0.65 : 1 }]} pointerEvents="none">
@@ -323,16 +346,18 @@ export default function ProfileScreen({ navigation }) {
                   People caring for your pets together
                 </T>
               </View>
-              <PressableScale
-                accessibilityRole="button"
-                accessibilityLabel="Invite or add household member"
-                onPress={() => setAddOpen(true)}
-                style={styles.inviteBtn}>
-                <UserPlus size={15} color="#FFFFFF" />
-                <T w="extra" size={13} color="#FFFFFF">
-                  Invite
-                </T>
-              </PressableScale>
+              {isOwner ? (
+                <PressableScale
+                  accessibilityRole="button"
+                  accessibilityLabel="Invite or add household member"
+                  onPress={() => setAddOpen(true)}
+                  style={styles.inviteBtn}>
+                  <UserPlus size={15} color="#FFFFFF" />
+                  <T w="extra" size={13} color="#FFFFFF">
+                    Invite
+                  </T>
+                </PressableScale>
+              ) : null}
             </View>
 
             {members.isLoading ? <Skeleton height={140} radius={24} /> : null}
@@ -388,6 +413,15 @@ export default function ProfileScreen({ navigation }) {
                           {meta.label}
                         </T>
                       </View>
+                      {isOwner && !isYou && m.role !== 'owner' ? (
+                        <PressableScale
+                          accessibilityRole="button"
+                          accessibilityLabel={`Remove ${m.name} from household`}
+                          onPress={() => removeMember(m)}
+                          style={styles.removeBtn}>
+                          <Trash2 size={14} color={colors.red} />
+                        </PressableScale>
+                      ) : null}
                     </View>
                   );
                 })}
@@ -422,9 +456,33 @@ export default function ProfileScreen({ navigation }) {
             </PressableScale>
           </FadeIn>
 
-          {/* Notifications Section */}
-          <FadeIn delay={140}>
-            <SectionTitle>Notifications</SectionTitle>
+          </>
+          ) : <Skeleton height={220} radius={24} />}
+        </View>
+      </ScrollView>
+
+      <BottomSheet
+        visible={menuOpen}
+        onClose={() => {
+          setMenuOpen(false);
+          setSettingsView('menu');
+        }}
+        title={settingsView === 'notifications' ? 'Notifications' : 'Settings'}>
+        {settingsView === 'notifications' ? (
+          <>
+            <PressableScale
+              accessibilityRole="button"
+              accessibilityLabel="Back to settings"
+              onPress={() => setSettingsView('menu')}
+              style={styles.menuRow}>
+              <View style={[styles.menuIconWrap, { backgroundColor: '#F3EFEA' }]}>
+                <ChevronLeft size={17} color={colors.ink} />
+              </View>
+              <T w="extra" size={15} style={{ flex: 1 }}>
+                Back to Settings
+              </T>
+            </PressableScale>
+
             {push === 'denied' || push === 'undetermined' ? (
               <Card style={{ padding: 14, marginBottom: 12, flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: '#FFF7ED' }}>
                 <IconBox bg="#FFEDD5" size={42}>
@@ -481,17 +539,82 @@ export default function ProfileScreen({ navigation }) {
                 {errorMessage(updatePrefs.error)}
               </T>
             ) : null}
-          </FadeIn>
+          </>
+        ) : (
+          <>
+            <PressableScale
+              accessibilityRole="button"
+              accessibilityLabel="Notification settings"
+              onPress={() => setSettingsView('notifications')}
+              style={styles.menuRow}>
+              <View style={[styles.menuIconWrap, { backgroundColor: '#FFEDD5' }]}>
+                <Bell size={17} color={colors.orangeDark} />
+              </View>
+              <View style={{ flex: 1 }}>
+                <T w="extra" size={15}>
+                  Notifications
+                </T>
+                <T w="regular" size={12} color={colors.mute} style={{ marginTop: 1 }}>
+                  Reminders, push alerts & weekly summary
+                </T>
+              </View>
+              <ChevronRight size={18} color={colors.mute} />
+            </PressableScale>
 
-          {/* Account Actions & Legal */}
-          <FadeIn delay={170} style={{ gap: 10, marginTop: 4 }}>
+            <PressableScale
+              accessibilityRole="button"
+              onPress={() => {
+                setMenuOpen(false);
+                Linking.openURL(PRIVACY_URL);
+              }}
+              style={styles.menuRow}>
+              <View style={[styles.menuIconWrap, { backgroundColor: '#DDF1E8' }]}>
+                <ShieldCheck size={17} color={colors.sageDark} />
+              </View>
+              <View style={{ flex: 1 }}>
+                <T w="extra" size={15}>
+                  Privacy Policy
+                </T>
+                <T w="regular" size={12} color={colors.mute} style={{ marginTop: 1 }}>
+                  How we handle your data
+                </T>
+              </View>
+              <ChevronRight size={18} color={colors.mute} />
+            </PressableScale>
+
+            <PressableScale
+              accessibilityRole="button"
+              onPress={() => {
+                setMenuOpen(false);
+                Linking.openURL(TERMS_URL);
+              }}
+              style={styles.menuRow}>
+              <View style={[styles.menuIconWrap, { backgroundColor: '#E4ECFB' }]}>
+                <FileText size={17} color={colors.ink} />
+              </View>
+              <View style={{ flex: 1 }}>
+                <T w="extra" size={15}>
+                  Terms of Service
+                </T>
+                <T w="regular" size={12} color={colors.mute} style={{ marginTop: 1 }}>
+                  Rules for using PetCare+
+                </T>
+              </View>
+              <ChevronRight size={18} color={colors.mute} />
+            </PressableScale>
+
             <PressableScale
               accessibilityRole="button"
               accessibilityLabel="Log out"
-              onPress={logout}
-              style={styles.logoutBtn}>
-              <LogOut size={18} color={colors.ink} />
-              <T w="extra" size={15} color={colors.ink}>
+              onPress={() => {
+                setMenuOpen(false);
+                logout();
+              }}
+              style={styles.menuRow}>
+              <View style={[styles.menuIconWrap, { backgroundColor: '#F3EFEA' }]}>
+                <LogOut size={17} color={colors.ink} />
+              </View>
+              <T w="extra" size={15} style={{ flex: 1 }}>
                 Log out
               </T>
             </PressableScale>
@@ -499,73 +622,20 @@ export default function ProfileScreen({ navigation }) {
             <PressableScale
               accessibilityRole="button"
               accessibilityLabel="Delete account"
-              onPress={() => setDeleteOpen(true)}
-              style={styles.deleteBtn}>
-              <Trash2 size={15} color={colors.red} />
-              <T w="extra" size={13} color={colors.red}>
+              onPress={() => {
+                setMenuOpen(false);
+                setDeleteOpen(true);
+              }}
+              style={styles.menuRow}>
+              <View style={[styles.menuIconWrap, { backgroundColor: '#FEE2E2' }]}>
+                <Trash2 size={17} color={colors.red} />
+              </View>
+              <T w="extra" size={15} color={colors.red} style={{ flex: 1 }}>
                 Delete account
               </T>
             </PressableScale>
-
-            <View style={{ flexDirection: 'row', justifyContent: 'center', gap: 20, marginTop: 4 }}>
-              <Pressable accessibilityRole="link" onPress={() => Linking.openURL(PRIVACY_URL)} style={{ minHeight: 32, justifyContent: 'center' }}>
-                <T w="bold" size={12} color={colors.mute}>
-                  Privacy Policy
-                </T>
-              </Pressable>
-              <Pressable accessibilityRole="link" onPress={() => Linking.openURL(TERMS_URL)} style={{ minHeight: 32, justifyContent: 'center' }}>
-                <T w="bold" size={12} color={colors.mute}>
-                  Terms of Service
-                </T>
-              </Pressable>
-            </View>
-          </FadeIn>
           </>
-          ) : <Skeleton height={220} radius={24} />}
-        </View>
-      </ScrollView>
-
-      <BottomSheet visible={menuOpen} onClose={() => setMenuOpen(false)} title="Profile options">
-        <PressableScale
-          accessibilityRole="button"
-          onPress={() => {
-            setMenuOpen(false);
-            setEditOpen(true);
-          }}
-          style={styles.menuRow}>
-          <View style={[styles.menuIconWrap, { backgroundColor: '#FFEDD5' }]}>
-            <Pencil size={17} color={colors.orangeDark} />
-          </View>
-          <View style={{ flex: 1 }}>
-            <T w="extra" size={15}>
-              Edit Profile
-            </T>
-            <T w="regular" size={12} color={colors.mute} style={{ marginTop: 1 }}>
-              Name, photo & account details
-            </T>
-          </View>
-          <ChevronRight size={18} color={colors.mute} />
-        </PressableScale>
-        <PressableScale
-          accessibilityRole="button"
-          onPress={() => {
-            setMenuOpen(false);
-            changeCover();
-          }}
-          style={styles.menuRow}>
-          <View style={[styles.menuIconWrap, { backgroundColor: '#DDF1E8' }]}>
-            <Camera size={17} color={colors.sageDark} />
-          </View>
-          <View style={{ flex: 1 }}>
-            <T w="extra" size={15}>
-              Change cover photo
-            </T>
-            <T w="regular" size={12} color={colors.mute} style={{ marginTop: 1 }}>
-              Pick a new banner image
-            </T>
-          </View>
-          <ChevronRight size={18} color={colors.mute} />
-        </PressableScale>
+        )}
       </BottomSheet>
       <HouseholdSheet visible={houseOpen} onClose={() => setHouseOpen(false)} />
       <AddMemberSheet visible={addOpen} onClose={() => setAddOpen(false)} />
@@ -792,6 +862,17 @@ const styles = StyleSheet.create({
     borderRadius: 999,
     borderWidth: 1,
   },
+  removeBtn: {
+    width: 32,
+    height: 32,
+    borderRadius: 16,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: '#FEE2E2',
+    borderWidth: 1,
+    borderColor: '#FECACA',
+    marginLeft: 8,
+  },
   rewardsBanner: {
     borderRadius: 24,
     padding: 16,
@@ -815,23 +896,5 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
-  },
-  logoutBtn: {
-    minHeight: 50,
-    borderRadius: 20,
-    backgroundColor: '#EFE9E0',
-    borderWidth: 1,
-    borderColor: '#E2D9CC',
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 8,
-  },
-  deleteBtn: {
-    minHeight: 42,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 6,
   },
 });

@@ -147,6 +147,7 @@ export const householdApi = {
   switch: (id) => unwrap(api.post(`/households/${id}/switch`)),
   members: () => unwrap(api.get('/members')),
   addMember: (body) => unwrap(api.post('/members', body)),
+  removeMember: (id) => unwrap(api.delete(`/members/${id}`)),
   createInvite: (body) => unwrap(api.post('/households/invite', body)),
   previewInvite: (body) =>
     body instanceof FormData

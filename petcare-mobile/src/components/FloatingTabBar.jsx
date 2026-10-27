@@ -45,7 +45,7 @@ export function useKeyboardOpen() {
   return open;
 }
 
-const TabButton = memo(function TabButton({ routeName, index, label, focused, Icon, f0, f1, f2, f3, f4, unit, pillW, onSelect, onLongPress }) {
+const TabButton = memo(function TabButton({ routeName, index, label, focused, Icon, f0, f1, f2, f3, f4, unit, pillW, iconColor, activeColor, onSelect, onLongPress }) {
   const shift = LABEL_SHIFT[label] ?? 24;
   const focusList = [f0, f1, f2, f3, f4];
   const ownFocus = focusList[index];
@@ -102,10 +102,10 @@ const TabButton = memo(function TabButton({ routeName, index, label, focused, Ic
         <View pointerEvents="none" style={[styles.tabInner, { width: pillW }]}>
           <Animated.View style={[styles.iconBox, iconTranslateStyle]}>
             <Animated.View style={[StyleSheet.absoluteFill, styles.iconCenter, inactiveIconStyle]}>
-              <Icon size={21} color={colors.mute} strokeWidth={2} />
+              <Icon size={21} color={iconColor} strokeWidth={2} />
             </Animated.View>
             <Animated.View style={[StyleSheet.absoluteFill, styles.iconCenter, activeIconStyle]}>
-              <Icon size={21} color={colors.onAccent} strokeWidth={2.5} />
+              <Icon size={21} color={activeColor} strokeWidth={2.5} />
             </Animated.View>
           </Animated.View>
           <Animated.Text numberOfLines={1} style={[styles.label, labelStyle]}>
@@ -196,6 +196,8 @@ export default function FloatingTabBar({ state, descriptors, navigation, icons }
               f4={f4}
               unit={unit}
               pillW={pillW}
+              iconColor={colors.mute}
+              activeColor={colors.onAccent}
               onSelect={(idx) => {
                 if (targetRef.current === idx && focused) return;
                 targetRef.current = idx;

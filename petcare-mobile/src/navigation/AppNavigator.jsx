@@ -10,6 +10,7 @@ import PawFab from '../components/PawFab';
 import { ErrorState, OfflineBanner } from '../components/ui';
 import { AssistantProvider } from '../context/AssistantContext';
 import { useAuth } from '../context/AuthContext';
+import { themed, useTheme } from '../context/ThemeContext';
 import AuthScreen from '../screens/AuthScreen';
 import VerifyEmailScreen from '../screens/VerifyEmailScreen';
 import CareScreen from '../screens/CareScreen';
@@ -30,9 +31,24 @@ const Stack = createNativeStackNavigator();
 
 const ICONS = { Home, Schedule: CalendarDays, Scan: ScanLine, 'Paw AI': Stethoscope, Profile: User };
 
-const renderTabBar = (props) => <FloatingTabBar {...props} icons={ICONS} />;
+// Theme consumers wrapped once at module scope — context updates reach them
+// even though React Navigation memoizes screen descriptors/tabBar internals.
+const ThemedTabBar = themed(FloatingTabBar);
+const ThemedPawFab = themed(PawFab);
+const ThemedOfflineBanner = themed(OfflineBanner);
+const ThemedHome = themed(HomeScreen);
+const ThemedSchedule = themed(ScheduleScreen);
+const ThemedScan = themed(ScanScreen);
+const ThemedVet = themed(VetScreen);
+const ThemedProfile = themed(ProfileScreen);
+const ThemedPetDetail = themed(PetDetailScreen);
+const ThemedCare = themed(CareScreen);
+const ThemedRewards = themed(RewardsScreen);
+
+const renderTabBar = (props) => <ThemedTabBar {...props} icons={ICONS} />;
 
 function Tabs() {
+  useTheme(); // keeps sceneStyle colors fresh across theme flips
   return (
     <View style={{ flex: 1 }}>
       <Tab.Navigator
@@ -45,13 +61,13 @@ function Tabs() {
           animation: 'none',
           sceneStyle: { backgroundColor: colors.cream },
         }}>
-        <Tab.Screen name="Home" component={HomeScreen} />
-        <Tab.Screen name="Schedule" component={ScheduleScreen} />
-        <Tab.Screen name="Scan" component={ScanScreen} />
-        <Tab.Screen name="Paw AI" component={VetScreen} />
-        <Tab.Screen name="Profile" component={ProfileScreen} />
+        <Tab.Screen name="Home" component={ThemedHome} />
+        <Tab.Screen name="Schedule" component={ThemedSchedule} />
+        <Tab.Screen name="Scan" component={ThemedScan} />
+        <Tab.Screen name="Paw AI" component={ThemedVet} />
+        <Tab.Screen name="Profile" component={ThemedProfile} />
       </Tab.Navigator>
-      <PawFab />
+      <ThemedPawFab />
     </View>
   );
 }
@@ -75,15 +91,16 @@ function useNotificationNavigation() {
 }
 
 function SignedIn() {
+  useTheme(); // keeps contentStyle colors fresh across theme flips
   useNotificationNavigation();
   return (
     <AssistantProvider>
-      <OfflineBanner />
+      <ThemedOfflineBanner />
       <Stack.Navigator screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.cream } }}>
         <Stack.Screen name="Tabs" component={Tabs} />
-        <Stack.Screen name="PetDetail" component={PetDetailScreen} />
-        <Stack.Screen name="Care" component={CareScreen} />
-        <Stack.Screen name="Rewards" component={RewardsScreen} />
+        <Stack.Screen name="PetDetail" component={ThemedPetDetail} />
+        <Stack.Screen name="Care" component={ThemedCare} />
+        <Stack.Screen name="Rewards" component={ThemedRewards} />
       </Stack.Navigator>
     </AssistantProvider>
   );
@@ -113,12 +130,12 @@ export default function AppNavigator() {
         <SignedIn />
       ) : status === 'verify' ? (
         <View style={{ flex: 1 }}>
-          <OfflineBanner />
+          <ThemedOfflineBanner />
           <VerifyEmailScreen />
         </View>
       ) : (
         <View style={{ flex: 1 }}>
-          <OfflineBanner />
+          <ThemedOfflineBanner />
           <AuthScreen />
         </View>
       )}

@@ -47,3 +47,14 @@ export function ThemeProvider({ children }) {
 }
 
 export const useTheme = () => useContext(ThemeContext);
+
+// Subscribes a screen/component to theme flips — consumers re-render on context
+// change even when navigator memoization blocks the parent re-render chain.
+export const themed = (Component) => {
+  const Wrapped = (props) => {
+    useTheme();
+    return <Component {...props} />;
+  };
+  Wrapped.displayName = `themed(${Component.displayName ?? Component.name ?? 'Component'})`;
+  return Wrapped;
+};

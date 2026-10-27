@@ -116,30 +116,9 @@ export const filePart = async (asset, fallbackName = 'upload.jpg') => {
   return { uri: asset.uri, name, type };
 };
 
-export const downloadPetRecordsPdf = async (petId, petName = 'pet') => {
-  const filename = `${(petName || 'pet').toLowerCase().replace(/[^a-z0-9]+/g, '-')}-vet-summary.pdf`;
-  const url = `${apiBaseUrl}/pets/${petId}/records/export`;
-
-  if (isWeb) {
-    const res = await api.get(url, {}, { responseType: 'blob' });
-    if (!res.ok) throw res.originalError ?? new Error('Export failed');
-    const objectUrl = URL.createObjectURL(res.data);
-    const a = document.createElement('a');
-    a.href = objectUrl;
-    a.download = filename;
-    a.click();
-    URL.revokeObjectURL(objectUrl);
-    return null;
-  }
-
-  const { cacheDirectory, downloadAsync } = await import('expo-file-system/legacy');
-  const token = await tokenStore.get();
-  const result = await downloadAsync(url, `${cacheDirectory}${filename}`, {
-    headers: { Authorization: `Bearer ${token}` },
-  });
-  if (result.status !== 200) throw new Error('Export failed');
-
-  return result.uri;
+export const downloadPetRecordsPdf = async (petId) => {
+  const { url } = await unwrap(api.get(`/pets/${petId}/records/export-url`));
+  return url;
 };
 
 const multipart = { headers: { 'Content-Type': 'multipart/form-data' } };

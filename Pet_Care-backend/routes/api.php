@@ -31,6 +31,8 @@ Route::post('/auth/password/reset', [AuthController::class, 'resetPassword'])->m
 
 Route::get('/records/{record}/file', [MedicalRecordController::class, 'file'])
     ->middleware('signed')->name('records.file');
+Route::get('/pets/{pet}/records/export', [MedicalRecordController::class, 'export'])
+    ->middleware('signed')->name('records.export');
 
 Route::middleware(['auth:sanctum', SyncUserTimezone::class])->group(function () {
     Route::get('/auth/me', [AuthController::class, 'me']);
@@ -56,7 +58,7 @@ Route::middleware(['auth:sanctum', SyncUserTimezone::class])->group(function () 
     Route::get('/pets/{pet}/records', [MedicalRecordController::class, 'index']);
     Route::post('/pets/{pet}/records', [MedicalRecordController::class, 'store']);
     Route::post('/pets/{pet}/records/ocr', [MedicalRecordController::class, 'ocr'])->middleware('throttle:30,1');
-    Route::get('/pets/{pet}/records/export', [MedicalRecordController::class, 'export']);
+    Route::get('/pets/{pet}/records/export-url', [MedicalRecordController::class, 'exportUrl']);
 
     Route::post('/tasks/check', [TaskController::class, 'check']);
     Route::apiResource('tasks', TaskController::class);

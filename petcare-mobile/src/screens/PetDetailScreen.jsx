@@ -17,7 +17,7 @@ import {
   Utensils,
 } from 'lucide-react-native';
 import { useState } from 'react';
-import { Image, Pressable, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
+import { Image, Linking, Pressable, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import AddPetSheet from '../components/AddPetSheet';
@@ -190,15 +190,8 @@ export default function PetDetailScreen({ route, navigation }) {
     if (exporting || !p) return;
     setExporting(true);
     try {
-      const uri = await downloadPetRecordsPdf(petId, p.name);
-      if (uri) {
-        const Sharing = await import('expo-sharing');
-        if (await Sharing.isAvailableAsync()) {
-          await Sharing.shareAsync(uri, { mimeType: 'application/pdf', dialogTitle: `${p.name} — Vet Visit Summary` });
-        } else {
-          notify('PDF saved to your device');
-        }
-      }
+      const url = await downloadPetRecordsPdf(petId);
+      await Linking.openURL(url);
     } catch (e) {
       notify(errorMessage(e, "Couldn't export the PDF right now."));
     } finally {

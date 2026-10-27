@@ -13,6 +13,13 @@ class Household extends Model
 
     protected $guarded = [];
 
+    protected static function booted(): void
+    {
+        // FK cascadeOnDelete would silently drop pet rows without firing their
+        // deleting hooks — delete pets via Eloquent first so their files clean up.
+        static::deleting(fn (Household $household) => $household->pets->each->delete());
+    }
+
     public function members(): BelongsToMany
     {
         return $this->belongsToMany(User::class)->withPivot('role')->withTimestamps();

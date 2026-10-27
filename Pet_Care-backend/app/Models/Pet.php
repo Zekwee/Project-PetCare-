@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Support\Facades\Storage;
 
 class Pet extends Model
 {
@@ -16,6 +17,16 @@ class Pet extends Model
     use HasFactory;
 
     protected $guarded = [];
+
+    protected static function booted(): void
+    {
+        // DB-level cascadeOnDelete skips model events, so files are cleaned here
+        // when a pet is deleted directly; Household::deleting routes through this too.
+        static::deleting(function (Pet $pet) {
+            $pet->photo && Storage::disk('public')->delete($pet->photo);
+            Storage::disk()->deleteDirectory("records/{$pet->id}");
+        });
+    }
 
     protected function casts(): array
     {

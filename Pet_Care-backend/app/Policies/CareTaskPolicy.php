@@ -19,6 +19,6 @@ class CareTaskPolicy
 
     public function delete(User $user, CareTask $task): bool
     {
-        return $this->view($user, $task);
+        return $task->pet->household->members()->whereKey($user->id)->wherePivotIn('role', ['owner', 'caregiver'])->exists();
     }
 }

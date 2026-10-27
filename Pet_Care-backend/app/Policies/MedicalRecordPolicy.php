@@ -19,6 +19,6 @@ class MedicalRecordPolicy
 
     public function delete(User $user, MedicalRecord $record): bool
     {
-        return $this->view($user, $record);
+        return $record->pet->household->members()->whereKey($user->id)->wherePivotIn('role', ['owner', 'caregiver'])->exists();
     }
 }

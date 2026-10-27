@@ -7,6 +7,7 @@ use App\Models\User;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
 
 class SendPushNotification implements ShouldQueue
 {
@@ -53,6 +54,8 @@ class SendPushNotification implements ShouldQueue
         foreach ($response->json('data', []) as $i => $ticket) {
             if (($ticket['details']['error'] ?? null) === 'DeviceNotRegistered') {
                 DeviceToken::where('token', $messages[$i]['to'])->delete();
+            } elseif (($ticket['status'] ?? 'ok') !== 'ok') {
+                Log::warning('push.ticket_error', ['user_id' => $this->userId, 'ticket' => $ticket]);
             }
         }
     }

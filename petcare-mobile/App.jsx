@@ -15,6 +15,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import ErrorBoundary from './src/components/ErrorBoundary';
 import SplashIntro from './src/components/SplashIntro';
 import { AuthProvider } from './src/context/AuthContext';
+import { ThemeProvider, useTheme } from './src/context/ThemeContext';
 import AppNavigator from './src/navigation/AppNavigator';
 import { colors } from './src/theme';
 import { DialogHost } from './src/utils/dialog';
@@ -51,19 +52,30 @@ export default function App() {
   return (
     <SafeAreaProvider>
       <QueryClientProvider client={queryClient}>
-        <AuthProvider>
-          <StatusBar style="dark" />
-          <View style={{ flex: 1, backgroundColor: '#EFE8DC' }}>
-            <View style={{ flex: 1, width: '100%', maxWidth: 640, alignSelf: 'center', backgroundColor: colors.cream }}>
-              <ErrorBoundary>
-                <AppNavigator />
-                <DialogHost />
-                <SplashIntro />
-              </ErrorBoundary>
-            </View>
-          </View>
-        </AuthProvider>
+        <ThemeProvider>
+          <AuthProvider>
+            <Root />
+          </AuthProvider>
+        </ThemeProvider>
       </QueryClientProvider>
     </SafeAreaProvider>
+  );
+}
+
+function Root() {
+  const { isDark } = useTheme();
+  return (
+    <>
+      <StatusBar style={isDark ? 'light' : 'dark'} />
+      <View style={{ flex: 1, backgroundColor: colors.neutral }}>
+        <View style={{ flex: 1, width: '100%', maxWidth: 640, alignSelf: 'center', backgroundColor: colors.cream }}>
+          <ErrorBoundary>
+            <AppNavigator />
+            <DialogHost />
+            <SplashIntro />
+          </ErrorBoundary>
+        </View>
+      </View>
+    </>
   );
 }

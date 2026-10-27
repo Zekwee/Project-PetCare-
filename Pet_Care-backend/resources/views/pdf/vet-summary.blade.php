@@ -28,6 +28,23 @@
     .type-document { background: #F1E3D3; color: #7C4A21; }
     .due { color: #C2410C; font-size: 10px; }
     .empty { text-align: center; color: #8A6F5C; padding: 28px 0; border: 1px dashed #F1E3D3; border-radius: 12px; }
+    .detail-card { page-break-inside: avoid; border: 1px solid #F1E3D3; border-radius: 12px; background: #fff; margin-bottom: 14px; overflow: hidden; }
+    .detail-head { background: #FBE9D6; padding: 9px 14px; }
+    .detail-title { font-size: 12px; font-weight: bold; color: #9A3412; }
+    .detail-sub { font-size: 10px; color: #8A6F5C; margin-top: 2px; }
+    .detail-body { padding: 12px 14px; }
+    .scan-section { margin-bottom: 12px; }
+    .scan-label { font-size: 10px; font-weight: bold; color: #C2410C; letter-spacing: 1px; margin-bottom: 6px; }
+    table.kv { width: 100%; border-collapse: collapse; }
+    table.kv td { width: 50%; padding: 3px 8px 3px 0; vertical-align: top; }
+    .kv-label { font-size: 9px; color: #8A6F5C; text-transform: uppercase; letter-spacing: 0.5px; }
+    .kv-value { font-size: 11px; font-weight: bold; }
+    table.rows { width: 100%; border-collapse: collapse; }
+    table.rows td { padding: 6px 0; border-bottom: 1px solid #F1E3D3; vertical-align: top; font-size: 11px; }
+    .chip { display: inline-block; background: #EFE8DC; border-radius: 6px; padding: 1px 7px; font-size: 10px; font-weight: bold; }
+    .chip-orange { background: #FDE7C8; color: #C2410C; }
+    .due-red { color: #DC2626; font-weight: bold; }
+    .due-green { color: #10B981; font-weight: bold; }
     .footer { margin-top: 26px; padding-top: 12px; border-top: 1px solid #F1E3D3; color: #8A6F5C; font-size: 10px; text-align: center; }
 </style>
 </head>
@@ -90,6 +107,104 @@
             </tr>
             @endforeach
         </table>
+    @endif
+
+    @php
+        $today = now()->toDateString();
+        $detailed = $records->filter(fn ($r) => $r->scan && (count($r->scan['fields']) || count($r->scan['vaccinations']) || count($r->scan['history']) || count($r->scan['schedule'])));
+    @endphp
+    @if($detailed->isNotEmpty())
+        <div class="section" style="page-break-before: always">Digital records from scan</div>
+        @foreach($detailed as $record)
+        <div class="detail-card">
+            <div class="detail-head">
+                <div class="detail-title">{{ $record->title }}</div>
+                <div class="detail-sub">{{ ucfirst($record->type) }} · {{ $record->date->format('M j, Y') }}{{ $record->clinic_name ? ' · '.$record->clinic_name : '' }}</div>
+            </div>
+            <div class="detail-body">
+
+                @if(count($record->scan['fields']))
+                <div class="scan-section">
+                    <div class="scan-label">PATIENT &amp; OWNER DETAILS</div>
+                    <table class="kv">
+                        @foreach(collect($record->scan['fields'])->chunk(2) as $pair)
+                        <tr>
+                            @foreach($pair as $f)
+                            <td>
+                                <div class="kv-label">{{ $f['label'] }}</div>
+                                <div class="kv-value">{{ $f['value'] }}</div>
+                            </td>
+                            @endforeach
+                            @if($pair->count() === 1)<td></td>@endif
+                        </tr>
+                        @endforeach
+                    </table>
+                </div>
+                @endif
+
+                @if(count($record->scan['vaccinations']))
+                <div class="scan-section">
+                    <div class="scan-label">VACCINATIONS ({{ count($record->scan['vaccinations']) }})</div>
+                    <table class="rows">
+                        @foreach($record->scan['vaccinations'] as $v)
+                        @php $expired = $v['next_due_date'] && $v['next_due_date'] < $today; @endphp
+                        <tr>
+                            <td style="width: 55%">
+                                <div class="kv-value">{{ $v['name'] }}</div>
+                                <div class="kv-label">Given: {{ \Carbon\Carbon::parse($v['date'])->format('M j, Y') }}</div>
+                            </td>
+                            <td>
+                                @if($v['next_due_date'])
+                                    <span class="{{ $expired ? 'due-red' : 'due-green' }}">{{ $expired ? 'Expired' : 'Valid until' }} {{ \Carbon\Carbon::parse($v['next_due_date'])->format('M j, Y') }}</span>
+                                @else
+                                    <span class="kv-label">Recorded</span>
+                                @endif
+                            </td>
+                        </tr>
+                        @endforeach
+                    </table>
+                </div>
+                @endif
+
+                @if(count($record->scan['history']))
+                <div class="scan-section">
+                    <div class="scan-label">MEDICAL HISTORY ({{ count($record->scan['history']) }})</div>
+                    <table class="rows">
+                        @foreach($record->scan['history'] as $h)
+                        <tr>
+                            <td style="width: 110px"><span class="chip">{{ \Carbon\Carbon::parse($h['date'])->format('M j, Y') }}</span></td>
+                            <td>
+                                <div class="kv-value">{{ $h['condition'] }}</div>
+                                @if($h['vet'])<div class="kv-label">{{ $h['vet'] }}</div>@endif
+                            </td>
+                        </tr>
+                        @endforeach
+                    </table>
+                </div>
+                @endif
+
+                @if(count($record->scan['schedule']))
+                <div class="scan-section" style="margin-bottom: 0">
+                    <div class="scan-label">IMMUNIZATION SCHEDULE ({{ count($record->scan['schedule']) }})</div>
+                    <table class="rows">
+                        @foreach($record->scan['schedule'] as $s)
+                        <tr>
+                            <td style="width: 110px"><span class="chip chip-orange">{{ $s['age'] }}</span></td>
+                            <td>
+                                <div class="kv-value">Recommended: <span style="font-weight: normal">{{ $s['recommended'] }}</span></div>
+                                @if($s['optional'] && $s['optional'] !== 'None')
+                                <div class="kv-label">Optional: {{ $s['optional'] }}</div>
+                                @endif
+                            </td>
+                        </tr>
+                        @endforeach
+                    </table>
+                </div>
+                @endif
+
+            </div>
+        </div>
+        @endforeach
     @endif
 
     <div class="footer">

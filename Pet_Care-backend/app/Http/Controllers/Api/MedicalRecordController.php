@@ -90,9 +90,10 @@ class MedicalRecordController extends Controller
         ]);
     }
 
-    public function export(Request $request, Pet $pet)
+    public function export(Request $request, Pet $pet, \App\Services\OcrRecordParser $parser)
     {
-        $records = $pet->medicalRecords()->orderByDesc('date')->get();
+        $records = $pet->medicalRecords()->orderByDesc('date')->get()
+            ->each(fn ($record) => $record->scan = $parser->parse($record->raw_text));
 
         $pdf = Pdf::loadView('pdf.vet-summary', [
             'pet' => $pet->loadMissing('household'),

@@ -9,6 +9,7 @@ use App\Http\Requests\StoreHouseholdRequest;
 use App\Http\Resources\HouseholdResource;
 use App\Http\Resources\UserResource;
 use App\Models\AppNotification;
+use App\Models\CareTask;
 use App\Models\Household;
 use App\Models\User;
 use App\Notifications\HouseholdInviteCode;
@@ -76,6 +77,31 @@ class HouseholdController extends Controller
         }
 
         return response()->json(['invited' => true, 'email' => $email], 201);
+    }
+
+    public function removeMember(Request $request, User $user): JsonResponse
+    {
+        $household = $this->household($request);
+        abort_unless($household->members()->whereKey($request->user()->id)->wherePivot('role', 'owner')->exists(), 403, 'Only the household owner can remove members.');
+        abort_if($user->is($request->user()), 422, 'You cannot remove yourself — create a new household or delete the account instead.');
+        abort_unless($household->hasMember($user), 404, 'That person is not in this household.');
+        abort_if($household->members()->whereKey($user->id)->wherePivot('role', 'owner')->exists(), 422, 'The household owner cannot be removed.');
+
+        $household->members()->detach($user->id);
+
+        CareTask::whereIn('pet_id', $household->pets()->select('id'))
+            ->where('assigned_user_id', $user->id)
+            ->whereNull('completed_at')
+            ->update(['assigned_user_id' => null]);
+
+        SendPushNotification::dispatch(
+            $user->id,
+            "Removed from {$household->name} ".($household->emoji ?? '🏡'),
+            "{$request->user()->name} removed you from the household.",
+            ['kind' => 'household_removed', 'household_id' => $household->id, 'screen' => 'household'],
+        );
+
+        return response()->json(['removed' => true]);
     }
 
     public function createInvite(Request $request): JsonResponse

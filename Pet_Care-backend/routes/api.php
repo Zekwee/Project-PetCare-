@@ -48,6 +48,7 @@ Route::middleware(['auth:sanctum', SyncUserTimezone::class])->group(function () 
     Route::post('/households/invite/accept', [HouseholdController::class, 'acceptInvite'])->middleware('throttle:10,1');
     Route::get('/members', [HouseholdController::class, 'members']);
     Route::post('/members', [HouseholdController::class, 'addMember'])->middleware('throttle:10,1');
+    Route::delete('/members/{user}', [HouseholdController::class, 'removeMember'])->middleware('throttle:10,1');
 
     Route::apiResource('pets', PetController::class);
     Route::get('/pets/{pet}/feedings', [FeedingController::class, 'index']);

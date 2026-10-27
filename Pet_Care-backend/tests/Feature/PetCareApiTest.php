@@ -77,6 +77,28 @@ it('cannot access another household\'s data', function () {
     $this->getJson('/api/tasks')->assertOk()->assertJsonCount(0, 'data');
 });
 
+it('lets only the owner remove household members', function () {
+    [$owner, $household] = memberWithHousehold();
+    $caregiver = User::factory()->create(['current_household_id' => $household->id]);
+    $helper = User::factory()->create(['current_household_id' => $household->id]);
+    $household->members()->attach($caregiver->id, ['role' => 'caregiver']);
+    $household->members()->attach($helper->id, ['role' => 'helper']);
+    $pet = Pet::factory()->create(['household_id' => $household->id]);
+    $task = CareTask::factory()->create(['pet_id' => $pet->id, 'assigned_user_id' => $helper->id, 'due_at' => now()]);
+
+    Sanctum::actingAs($caregiver);
+    $this->deleteJson("/api/members/{$helper->id}")->assertForbidden();
+
+    Sanctum::actingAs($owner);
+    $this->deleteJson("/api/members/{$owner->id}")->assertUnprocessable();
+    $this->deleteJson('/api/members/'.User::factory()->create()->id)->assertNotFound();
+    $this->deleteJson("/api/members/{$helper->id}")->assertOk()->assertJsonPath('removed', true);
+
+    expect($household->members()->whereKey($helper->id)->exists())->toBeFalse()
+        ->and($household->members()->whereKey($caregiver->id)->exists())->toBeTrue()
+        ->and($task->refresh()->assigned_user_id)->toBeNull();
+});
+
 it('rejects a duplicate feeding and reports who fed the pet', function () {
     [$user, $household] = memberWithHousehold();
     $mom = User::factory()->create(['name' => 'Mom']);

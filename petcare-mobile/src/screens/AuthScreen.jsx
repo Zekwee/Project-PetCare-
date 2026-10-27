@@ -3,7 +3,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import * as WebBrowser from 'expo-web-browser';
 import { Heart, Syringe, Utensils } from 'lucide-react-native';
 import { useEffect, useState } from 'react';
-import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, Pressable, ScrollView, View } from 'react-native';
 import Animated, {
   Easing,
   useAnimatedStyle,
@@ -19,7 +19,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { EASE_OUT, Field, PrimaryButton, T, useReducedMotion } from '../components/ui';
 import { useAuth } from '../context/AuthContext';
 import { authApi, errorMessage, fieldErrors } from '../services/api';
-import { colors } from '../theme';
+import { colors, themedStyles } from '../theme';
 
 WebBrowser.maybeCompleteAuthSession();
 
@@ -431,7 +431,7 @@ export default function AuthScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   hero: {
     minHeight: 224,
     paddingHorizontal: 24,
@@ -483,4 +483,4 @@ const styles = StyleSheet.create({
     paddingHorizontal: 24,
     paddingTop: 24,
   },
-});
+}));

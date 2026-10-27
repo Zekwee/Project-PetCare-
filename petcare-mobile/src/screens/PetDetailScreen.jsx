@@ -417,7 +417,7 @@ export default function PetDetailScreen({ route, navigation }) {
                         <PrimaryButton
                           title={`All (${recommendations.length})`}
                           small
-                          color={colors.onAccent}
+                          color={colors.white}
                           textColor={colors.ink}
                           onPress={() => setTab('Health')}
                         />
@@ -433,7 +433,7 @@ export default function PetDetailScreen({ route, navigation }) {
 
               <View>
                 <SectionTitle
-                  right={<PrimaryButton title="See all" small color={colors.onAccent} textColor={colors.ink} onPress={() => openCare({ tab: 'upcoming' })} />}>
+                  right={<PrimaryButton title="See all" small color={colors.white} textColor={colors.ink} onPress={() => openCare({ tab: 'upcoming' })} />}>
                   Upcoming care
                 </SectionTitle>
                 {upcomingCare.isLoading ? <Skeleton height={64} /> : null}
@@ -474,7 +474,7 @@ export default function PetDetailScreen({ route, navigation }) {
 
               <View>
                 <SectionTitle
-                  right={<PrimaryButton title="eHealth card" small color={colors.onAccent} textColor={colors.ink} onPress={() => setTab('Records')} />}>
+                  right={<PrimaryButton title="eHealth card" small color={colors.white} textColor={colors.ink} onPress={() => setTab('Records')} />}>
                   Medical records
                 </SectionTitle>
                 <Card style={{ padding: 16, gap: 8 }}>
@@ -579,7 +579,7 @@ export default function PetDetailScreen({ route, navigation }) {
                     <PrimaryButton
                       title="Export"
                       small
-                      color="#fff"
+                      color={colors.white}
                       textColor={colors.ink}
                       icon={<FileDown size={14} color={colors.ink} />}
                       loading={exporting}

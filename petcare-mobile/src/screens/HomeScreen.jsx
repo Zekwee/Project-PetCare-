@@ -1,7 +1,7 @@
 import { LinearGradient } from 'expo-linear-gradient';
 import { ArrowRight, ChevronRight, Heart, PawPrint, Syringe, Utensils } from 'lucide-react-native';
 import { useEffect, useRef, useState } from 'react';
-import { Pressable, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
+import { Pressable, RefreshControl, ScrollView, View } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withDelay, withSpring, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -35,7 +35,7 @@ import {
 import { useAuth } from '../context/AuthContext';
 import { useDashboard } from '../hooks/useApi';
 import { errorMessage } from '../services/api';
-import { colors, shadow, speciesLabel } from '../theme';
+import { colors, shadow, speciesLabel, themedStyles } from '../theme';
 import { upcomingSummary } from '../utils/care';
 import { formatDate } from '../utils/format';
 
@@ -525,7 +525,7 @@ export default function HomeScreen({ navigation }) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   heroHeaderBackdrop: {
     paddingHorizontal: 20,
     paddingBottom: 92,
@@ -600,4 +600,4 @@ const styles = StyleSheet.create({
   catLabel: {
     letterSpacing: 0.2,
   },
-});
+}));

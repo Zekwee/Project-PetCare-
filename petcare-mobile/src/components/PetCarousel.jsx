@@ -1,6 +1,6 @@
 import { ChevronRight, Plus } from 'lucide-react-native';
 import { useEffect, useRef } from 'react';
-import { StyleSheet, useWindowDimensions, View } from 'react-native';
+import { useWindowDimensions, View } from 'react-native';
 import Animated, {
   Extrapolation,
   interpolate,
@@ -12,7 +12,7 @@ import Animated, {
 } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
 
-import { colors, radius } from '../theme';
+import { colors, radius, themedStyles } from '../theme';
 import { lastFedText } from '../utils/format';
 import { PetPhoto } from './PetCard';
 import { Card, hapticSelection, PressableScale, StatusPill, T, useReducedMotion } from './ui';
@@ -158,7 +158,7 @@ export default function PetCarousel({ pets, onPressPet, onAddPet }) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   scroller: {
     marginHorizontal: -20,
     marginVertical: -12,
@@ -200,4 +200,4 @@ const styles = StyleSheet.create({
   },
   dots: { flexDirection: 'row', justifyContent: 'center', gap: 6, marginTop: 10 },
   dot: { width: 7, height: 7, borderRadius: 3.5, backgroundColor: colors.track },
-});
+}));

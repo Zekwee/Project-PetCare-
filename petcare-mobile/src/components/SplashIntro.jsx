@@ -18,7 +18,7 @@ import Svg, { Circle, Ellipse, G, Path } from 'react-native-svg';
 import { scheduleOnRN } from 'react-native-worklets';
 
 import { useAuth } from '../context/AuthContext';
-import { colors } from '../theme';
+import { colors, themedStyles } from '../theme';
 import { EASE_OUT, LITE_MOTION, T, useReducedMotion } from './ui';
 
 const ENTER_MS = 380;
@@ -511,7 +511,7 @@ export default function SplashIntro() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   curtain: {
     flex: 1,
     marginBottom: -40,
@@ -656,4 +656,4 @@ const styles = StyleSheet.create({
   subText: {
     letterSpacing: 1.8,
   },
-});
+}));

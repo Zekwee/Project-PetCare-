@@ -10,6 +10,7 @@ use App\Http\Controllers\Api\MedicalRecordController;
 use App\Http\Controllers\Api\NotificationController;
 use App\Http\Controllers\Api\NotificationPreferenceController;
 use App\Http\Controllers\Api\PetController;
+use App\Http\Controllers\Api\PetPhotoController;
 use App\Http\Controllers\Api\RewardsController;
 use App\Http\Controllers\Api\TaskController;
 use App\Http\Middleware\SyncUserTimezone;
@@ -53,6 +54,9 @@ Route::middleware(['auth:sanctum', SyncUserTimezone::class])->group(function () 
     Route::delete('/members/{user}', [HouseholdController::class, 'removeMember'])->middleware('throttle:10,1');
 
     Route::apiResource('pets', PetController::class)->middlewareFor('store', 'throttle:30,1');
+    Route::get('/pets/{pet}/photos', [PetPhotoController::class, 'index']);
+    Route::post('/pets/{pet}/photos', [PetPhotoController::class, 'store'])->middleware('throttle:30,1');
+    Route::delete('/photos/{photo}', [PetPhotoController::class, 'destroy']);
     Route::get('/pets/{pet}/feedings', [FeedingController::class, 'index']);
     Route::post('/pets/{pet}/feedings', [FeedingController::class, 'store']);
     Route::get('/pets/{pet}/records', [MedicalRecordController::class, 'index']);

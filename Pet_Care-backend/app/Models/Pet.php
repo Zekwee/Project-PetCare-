@@ -25,6 +25,7 @@ class Pet extends Model
         static::deleting(function (Pet $pet) {
             $pet->photo && Storage::disk('public')->delete($pet->photo);
             Storage::disk()->deleteDirectory("records/{$pet->id}");
+            Storage::disk('public')->deleteDirectory("pets/{$pet->id}");
         });
     }
 
@@ -51,6 +52,11 @@ class Pet extends Model
     public function medicalRecords(): HasMany
     {
         return $this->hasMany(MedicalRecord::class);
+    }
+
+    public function photos(): HasMany
+    {
+        return $this->hasMany(PetPhoto::class);
     }
 
     public function latestFeeding(): HasOne

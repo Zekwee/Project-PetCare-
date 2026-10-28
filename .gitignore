@@ -12,8 +12,12 @@ nul
 !README.md
 !training/README.md
 *.local.json
+training/real_conversations.jsonl
+training/dataset_staging.jsonl
 petcare-mockup/dist/
 petcare-mobile/.git-off/
 petcare-mobile/.git-off/
 .claude/
 !DIAGRAMS.md
+.impeccable/
+.taste-skill/

@@ -11,6 +11,8 @@
 | Optionally merges real exported conversations: export them first with
 |   php artisan tinker training/export_conversations.php
 | which writes training/real_conversations.jsonl, then re-run this script.
+| Merged output goes to training/dataset_staging.jsonl (gitignored) —
+| real user data is never written into the committed dataset.jsonl.
 */
 
 $system = "You are Paw, the friendly assistant inside PetCare+, a household pet care and health-tracking app. "
@@ -176,11 +178,14 @@ $total = count($rows);
 $real = __DIR__.'/real_conversations.jsonl';
 if (is_file($real)) {
     $extra = array_values(array_filter(array_map('trim', file($real))));
-    foreach ($extra as $line) {
-        file_put_contents($out, $line."\n", FILE_APPEND);
+    if ($extra) {
+        // Real conversations contain user data — merge into the gitignored staging
+        // file so they can never land in the committed dataset.jsonl.
+        $staging = __DIR__.'/dataset_staging.jsonl';
+        file_put_contents($staging, implode("\n", array_merge($rows, $extra))."\n");
+        $total += count($extra);
+        echo 'Merged '.count($extra)." real conversation rows into {$staging} (gitignored)."."\n";
     }
-    $total += count($extra);
-    echo 'Merged '.count($extra).' real conversation rows.'."\n";
 }
 
 echo "Wrote {$total} examples to {$out}\n";

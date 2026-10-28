@@ -21,6 +21,9 @@ class OcrService
 
     private const MAX_OCR_DIMENSION = 1500;
 
+    /** Reject decompression-bomb images (tiny file, huge declared pixels) before decoding. */
+    private const MAX_OCR_PIXELS = 25_000_000;
+
     /** @return array{raw_text: string, suggestions: array{title: string, date: ?string, next_due_date: ?string, type: string}} */
     public function scan(UploadedFile $file): array
     {
@@ -89,6 +92,13 @@ class OcrService
                 return [$raw, $name];
             }
             throw ValidationException::withMessages(['file' => 'File is over 1 MB and cannot be compressed for scanning. Fill the fields in manually.']);
+        }
+
+        // Check declared dimensions from the header before decoding — a small crafted
+        // file can claim tens of thousands of pixels per side and exhaust memory in GD.
+        $info = @getimagesizefromstring($raw);
+        if ($info && $info[0] * $info[1] > self::MAX_OCR_PIXELS) {
+            throw ValidationException::withMessages(['file' => 'Image is too large to auto-scan. Fill the fields in manually.']);
         }
 
         $image = @imagecreatefromstring($raw);

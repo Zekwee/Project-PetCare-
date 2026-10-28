@@ -112,6 +112,8 @@ class MedicalRecordController extends Controller
     {
         abort_unless($record->file_path && Storage::disk()->exists($record->file_path), 404);
 
-        return Storage::disk()->response($record->file_path);
+        return Storage::disk()->response($record->file_path, null, [
+            'Cache-Control' => 'private, no-store',
+        ]);
     }
 }

@@ -6,8 +6,8 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\AddMemberRequest;
 use App\Jobs\SendPushNotification;
 use App\Http\Requests\StoreHouseholdRequest;
+use App\Http\Resources\HouseholdMemberResource;
 use App\Http\Resources\HouseholdResource;
-use App\Http\Resources\UserResource;
 use App\Models\AppNotification;
 use App\Models\CareTask;
 use App\Models\Household;
@@ -48,7 +48,7 @@ class HouseholdController extends Controller
 
     public function members(Request $request)
     {
-        return UserResource::collection($this->household($request)->members()->get());
+        return HouseholdMemberResource::collection($this->household($request)->members()->get());
     }
 
     public function addMember(AddMemberRequest $request): JsonResponse
@@ -88,6 +88,7 @@ class HouseholdController extends Controller
         abort_if($household->members()->whereKey($user->id)->wherePivot('role', 'owner')->exists(), 422, 'The household owner cannot be removed.');
 
         $household->members()->detach($user->id);
+        $this->revokeInvites($household);
 
         CareTask::whereIn('pet_id', $household->pets()->select('id'))
             ->where('assigned_user_id', $user->id)
@@ -134,6 +135,15 @@ class HouseholdController extends Controller
 
         $rawCode = (string) $request->input('code', '');
         if ($rawCode === '' && $request->hasFile('file')) {
+            // Cap scanned previews per user per day — OCR.space quota is shared app-wide
+            // and this endpoint runs OCR before the invite code is even validated.
+            $quotaKey = "ocr_prev:{$request->user()->id}:".now()->toDateString();
+            Cache::add($quotaKey, 0, now()->endOfDay());
+            if (Cache::increment($quotaKey) > 20) {
+                throw ValidationException::withMessages([
+                    'code' => ['Invalid or expired invite QR code. Ask the household owner for a fresh invite.'],
+                ]);
+            }
             $scan = $ocr->scan($request->file('file'));
             $rawCode = $scan['raw_text'] ?? '';
         }
@@ -242,7 +252,20 @@ class HouseholdController extends Controller
         }
         Cache::put("hh_invite:{$code}", $invite, $expiresAt);
 
+        // Track issued codes per household so removing a member can revoke them.
+        $setKey = "hh_invites:{$household->id}";
+        Cache::put($setKey, array_values(array_unique([...Cache::get($setKey, []), $code])), $expiresAt);
+
         return $invite;
+    }
+
+    private function revokeInvites(Household $household): void
+    {
+        $setKey = "hh_invites:{$household->id}";
+        foreach (Cache::get($setKey, []) as $code) {
+            Cache::forget("hh_invite:{$code}");
+        }
+        Cache::forget($setKey);
     }
 
     private function extractInviteCode(string $input): ?string

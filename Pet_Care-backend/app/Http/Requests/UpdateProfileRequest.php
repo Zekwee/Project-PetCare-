@@ -17,7 +17,7 @@ class UpdateProfileRequest extends FormRequest
             'remove_photo' => ['nullable', 'boolean'],
             'cover' => ['nullable', 'image', 'max:5120'],
             'remove_cover' => ['nullable', 'boolean'],
-            'current_password' => ['required_with:password'],
+            'current_password' => ['required_with:password,email'],
             'password' => ['nullable', 'string', 'min:8'],
         ];
     }

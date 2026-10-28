@@ -11,15 +11,29 @@ use App\Models\User;
 use App\Models\XpEvent;
 use App\Support\StreakCalculator;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Cache;
 
 class GamificationService
 {
+    /** Per-user-per-household daily XP ceiling so create→complete loops can't farm unbounded XP. */
+    private const DAILY_XP_CAP = 200;
+
     public function awardTaskCompletion(CareTask $task, User $user, Household $household): XpEvent
     {
+        $points = config('petcare.xp_per_type.'.$task->type) ?? config('petcare.xp_per_task');
+
+        $quotaKey = "xp_daily:{$user->id}:{$household->id}:".now()->toDateString();
+        Cache::add($quotaKey, 0, now()->endOfDay());
+        $earnedToday = (int) Cache::get($quotaKey);
+        $points = max(0, min($points, self::DAILY_XP_CAP - $earnedToday));
+        if ($points > 0) {
+            Cache::increment($quotaKey, $points);
+        }
+
         $event = XpEvent::create([
             'household_id' => $household->id,
             'user_id' => $user->id,
-            'points' => config('petcare.xp_per_type.'.$task->type) ?? config('petcare.xp_per_task'),
+            'points' => $points,
             'reason' => 'task_completed:'.$task->id,
         ]);
         $this->dayStats = [];

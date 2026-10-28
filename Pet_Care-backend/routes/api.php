@@ -23,11 +23,11 @@ Route::get('/health', function () {
     ]);
 })->name('api.health');
 
-Route::post('/auth/register', [AuthController::class, 'register'])->middleware('throttle:10,1');
-Route::post('/auth/login', [AuthController::class, 'login'])->middleware('throttle:10,1');
-Route::post('/auth/google', [AuthController::class, 'google'])->middleware('throttle:10,1');
-Route::post('/auth/password/forgot', [AuthController::class, 'forgotPassword'])->middleware('throttle:6,1');
-Route::post('/auth/password/reset', [AuthController::class, 'resetPassword'])->middleware('throttle:10,1');
+Route::post('/auth/register', [AuthController::class, 'register'])->middleware('throttle:register');
+Route::post('/auth/login', [AuthController::class, 'login'])->middleware('throttle:login');
+Route::post('/auth/google', [AuthController::class, 'google'])->middleware('throttle:google');
+Route::post('/auth/password/forgot', [AuthController::class, 'forgotPassword'])->middleware('throttle:password-forgot');
+Route::post('/auth/password/reset', [AuthController::class, 'resetPassword'])->middleware('throttle:password-reset');
 
 Route::get('/records/{record}/file', [MedicalRecordController::class, 'file'])
     ->middleware('signed')->name('records.file');
@@ -38,31 +38,31 @@ Route::middleware(['auth:sanctum', SyncUserTimezone::class])->group(function () 
     Route::get('/auth/me', [AuthController::class, 'me']);
     Route::post('/auth/email/resend', [AuthController::class, 'resendVerification'])->middleware('throttle:6,1');
     Route::post('/auth/email/verify', [AuthController::class, 'verifyEmail'])->middleware('throttle:10,1');
-    Route::put('/auth/me', [AuthController::class, 'update']);
+    Route::put('/auth/me', [AuthController::class, 'update'])->middleware('throttle:30,1');
     Route::delete('/auth/me', [AuthController::class, 'destroy']);
     Route::post('/auth/logout', [AuthController::class, 'logout']);
 
     Route::get('/households', [HouseholdController::class, 'index']);
     Route::post('/households', [HouseholdController::class, 'store']);
     Route::post('/households/{household}/switch', [HouseholdController::class, 'switch']);
-    Route::post('/households/invite', [HouseholdController::class, 'createInvite'])->middleware('throttle:10,1');
-    Route::post('/households/invite/preview', [HouseholdController::class, 'previewInvite'])->middleware('throttle:10,1');
+    Route::post('/households/invite', [HouseholdController::class, 'createInvite'])->middleware(['throttle:10,1', 'verified']);
+    Route::post('/households/invite/preview', [HouseholdController::class, 'previewInvite'])->middleware(['throttle:10,1', 'verified']);
     Route::post('/households/invite/accept', [HouseholdController::class, 'acceptInvite'])->middleware('throttle:10,1');
     Route::get('/members', [HouseholdController::class, 'members']);
-    Route::post('/members', [HouseholdController::class, 'addMember'])->middleware('throttle:10,1');
+    Route::post('/members', [HouseholdController::class, 'addMember'])->middleware(['throttle:10,1', 'verified']);
     Route::delete('/members/{user}', [HouseholdController::class, 'removeMember'])->middleware('throttle:10,1');
 
-    Route::apiResource('pets', PetController::class);
+    Route::apiResource('pets', PetController::class)->middlewareFor('store', 'throttle:30,1');
     Route::get('/pets/{pet}/feedings', [FeedingController::class, 'index']);
     Route::post('/pets/{pet}/feedings', [FeedingController::class, 'store']);
     Route::get('/pets/{pet}/records', [MedicalRecordController::class, 'index']);
-    Route::post('/pets/{pet}/records', [MedicalRecordController::class, 'store']);
-    Route::post('/pets/{pet}/records/ocr', [MedicalRecordController::class, 'ocr'])->middleware('throttle:30,1');
+    Route::post('/pets/{pet}/records', [MedicalRecordController::class, 'store'])->middleware('throttle:30,1');
+    Route::post('/pets/{pet}/records/ocr', [MedicalRecordController::class, 'ocr'])->middleware(['throttle:30,1', 'verified']);
     Route::get('/pets/{pet}/records/export-url', [MedicalRecordController::class, 'exportUrl']);
 
     Route::post('/tasks/check', [TaskController::class, 'check']);
-    Route::apiResource('tasks', TaskController::class);
-    Route::post('/tasks/{task}/complete', [TaskController::class, 'complete']);
+    Route::apiResource('tasks', TaskController::class)->middlewareFor('store', 'throttle:60,1');
+    Route::post('/tasks/{task}/complete', [TaskController::class, 'complete'])->middleware('throttle:60,1');
 
     Route::get('/records/{record}', [MedicalRecordController::class, 'show']);
     Route::match(['put', 'patch', 'post'], '/records/{record}', [MedicalRecordController::class, 'update']);
@@ -76,11 +76,12 @@ Route::middleware(['auth:sanctum', SyncUserTimezone::class])->group(function () 
 
     Route::get('/assistant/conversations', [AssistantController::class, 'index']);
     Route::get('/assistant/conversations/{conversation}', [AssistantController::class, 'show']);
-    Route::post('/assistant/messages', [AssistantController::class, 'store'])->middleware('throttle:assistant');
+    Route::post('/assistant/messages', [AssistantController::class, 'store'])->middleware(['throttle:assistant', 'verified']);
 
     Route::get('/notification-preferences', [NotificationPreferenceController::class, 'show']);
     Route::put('/notification-preferences', [NotificationPreferenceController::class, 'update']);
-    Route::post('/device-tokens', [NotificationPreferenceController::class, 'storeDeviceToken']);
+    Route::post('/device-tokens', [NotificationPreferenceController::class, 'storeDeviceToken'])->middleware('throttle:10,1');
+    Route::delete('/device-tokens', [NotificationPreferenceController::class, 'destroyDeviceToken']);
     Route::get('/notifications', [NotificationController::class, 'index']);
     Route::post('/notifications/read-all', [NotificationController::class, 'readAll']);
     Route::post('/notifications/{notification}/read', [NotificationController::class, 'read']);

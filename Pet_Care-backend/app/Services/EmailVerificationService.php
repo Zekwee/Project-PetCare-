@@ -10,10 +10,19 @@ use Illuminate\Validation\ValidationException;
 
 class EmailVerificationService
 {
+    private const DAILY_MAIL_LIMIT = 5;
+
     public function send(User $user): void
     {
         $cooldownKey = "email_verify_cooldown:{$user->id}";
         if (Cache::has($cooldownKey)) {
+            throw ValidationException::withMessages(['code' => ['Please wait a moment before requesting a new code.']]);
+        }
+
+        // Per-recipient daily cap so one address cannot drain the shared sender quota.
+        $dailyKey = "mail_daily:{$user->id}:".now()->toDateString();
+        Cache::add($dailyKey, 0, now()->endOfDay());
+        if (Cache::increment($dailyKey) > self::DAILY_MAIL_LIMIT) {
             throw ValidationException::withMessages(['code' => ['Please wait a moment before requesting a new code.']]);
         }
 
@@ -42,6 +51,7 @@ class EmailVerificationService
 
         Cache::forget($key);
         Cache::forget($attemptsKey);
+        Cache::forget("mail_daily:{$user->id}:".now()->toDateString());
         $user->forceFill(['email_verified_at' => now()])->save();
     }
 }

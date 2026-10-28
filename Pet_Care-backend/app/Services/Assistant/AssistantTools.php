@@ -95,7 +95,7 @@ class AssistantTools
         return match ($tool) {
             'create_task' => $this->validateCreateTask($args, $user, $household),
             'complete_task' => $this->validateComplete($args, $household),
-            'log_feeding', 'get_pet_summary' => ['pet_id' => $this->resolvePet($household, $args['pet'] ?? null)->id],
+            'log_feeding', 'get_pet_summary' => ['pet_id' => $this->petFromArgs($household, $args)->id],
             'add_medical_note' => $this->validateNote($args, $household),
             'list_tasks' => $this->validateList($args, $household),
             default => throw ValidationException::withMessages(['tool' => ["Unknown tool {$tool}."]]),
@@ -123,22 +123,28 @@ class AssistantTools
 
         return match ($tool) {
             'create_task' => sprintf(
-                "Create '%s' for %s at %s%s?",
+                "Create '%s' for %s at %s%s%s?",
                 $normalized['title'], $pet?->name,
                 Carbon::parse($normalized['due_at'])->format('M j, g:i A'),
                 isset($normalized['assigned_user_id']) ? ' for '.User::find($normalized['assigned_user_id'])?->name : '',
+                ! empty($normalized['auto_remind']) ? ' — will remind everyone hourly until done' : '',
             ),
             'complete_task' => "Mark '".CareTask::find($normalized['task_id'])?->title."' as done?",
             'log_feeding' => "Log that {$pet?->name} was fed just now?",
-            'add_medical_note' => "Add '{$normalized['title']}' to {$pet?->name}'s records?",
+            'add_medical_note' => sprintf(
+                "Add '%s' to %s's records dated %s%s?",
+                $normalized['title'], $pet?->name,
+                Carbon::parse($normalized['date'])->format('M j, Y'),
+                ! empty($normalized['next_due_date']) ? ' — next due '.Carbon::parse($normalized['next_due_date'])->format('M j, Y') : '',
+            ),
             default => 'Continue?',
         };
     }
 
     private function validateCreateTask(array $args, User $user, Household $household): array
     {
-        $pet = $this->resolvePet($household, $args['pet'] ?? null);
-        $assignee = isset($args['assignee']) ? $this->resolveMember($household, $args['assignee']) : null;
+        $pet = $this->petFromArgs($household, $args);
+        $assignee = $this->memberFromArgs($household, $args);
         $data = [
             'pet_id' => $pet->id, 'assigned_user_id' => $assignee?->id,
             'type' => $args['type'] ?? null, 'title' => $args['title'] ?? null, 'due_at' => $args['due_at'] ?? null,
@@ -159,7 +165,7 @@ class AssistantTools
 
     private function validateNote(array $args, Household $household): array
     {
-        $pet = $this->resolvePet($household, $args['pet'] ?? null);
+        $pet = $this->petFromArgs($household, $args);
         $data = ['title' => $args['title'] ?? null, 'date' => $args['date'] ?? null, 'next_due_date' => $args['next_due_date'] ?? null];
 
         return ['pet_id' => $pet->id] + $this->check($data, StoreMedicalRecordRequest::rulesFor());
@@ -168,7 +174,7 @@ class AssistantTools
     private function validateList(array $args, Household $household): array
     {
         $out = $this->check($args, ['from' => ['nullable', 'date'], 'to' => ['nullable', 'date'], 'pet' => ['nullable', 'string']]);
-        $out['pet_id'] = ! empty($args['pet']) ? $this->resolvePet($household, $args['pet'])->id : null;
+        $out['pet_id'] = ! empty($args['pet_id']) || ! empty($args['pet']) ? $this->petFromArgs($household, $args)->id : null;
 
         return $out;
     }
@@ -176,6 +182,36 @@ class AssistantTools
     private function check(array $data, array $rules): array
     {
         return Validator::make($data, $rules)->validate();
+    }
+
+    /**
+     * Prefer the normalized ids stored in a pending confirmation (so a rename
+     * between proposal and approval cannot redirect the write); fall back to
+     * resolving the raw name when no id was captured. Fails closed when the id
+     * is no longer in the household.
+     */
+    private function petFromArgs(Household $household, array $args): Pet
+    {
+        if (! empty($args['pet_id'])) {
+            $pet = $household->pets()->whereKey($args['pet_id'])->first();
+            throw_unless($pet, ValidationException::withMessages(['pet' => ['That pet is no longer in this household.']]));
+
+            return $pet;
+        }
+
+        return $this->resolvePet($household, $args['pet'] ?? null);
+    }
+
+    private function memberFromArgs(Household $household, array $args): ?User
+    {
+        if (! empty($args['assigned_user_id'])) {
+            $member = $household->members()->whereKey($args['assigned_user_id'])->first();
+            throw_unless($member, ValidationException::withMessages(['assignee' => ['That member is no longer in this household.']]));
+
+            return $member;
+        }
+
+        return isset($args['assignee']) ? $this->resolveMember($household, $args['assignee']) : null;
     }
 
     private function resolvePet(Household $household, ?string $name): Pet

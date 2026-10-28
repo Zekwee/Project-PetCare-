@@ -98,7 +98,16 @@ class AssistantService
             return ['pending' => [
                 'type' => 'confirm',
                 'label' => $this->tools->describe($call['name'], $normalized, $user),
-                'payload' => ['id' => (string) Str::uuid(), 'tool' => $call['name'], 'arguments' => $call['arguments']],
+                // Bind the confirmation to the resolved ids, not the raw names, so a
+                // rename between proposal and approval cannot redirect the write.
+                'payload' => [
+                    'id' => (string) Str::uuid(),
+                    'tool' => $call['name'],
+                    'arguments' => array_merge($call['arguments'], array_filter([
+                        'pet_id' => $normalized['pet_id'] ?? null,
+                        'assigned_user_id' => $normalized['assigned_user_id'] ?? null,
+                    ])),
+                ],
             ]];
         }
 

@@ -15,6 +15,19 @@ use Illuminate\Support\Str;
 class PetHealthRecommender
 {
     /**
+     * Member-controlled profile fields (names, health notes, record titles) can
+     * carry newlines/control characters and are later interpolated into Paw AI
+     * prompts — strip control chars and cap the length before use. Emoji
+     * joiners (ZWJ/ZWNJ) are kept so names like "🐕‍🦺 Max" survive intact.
+     */
+    private function clean(?string $value): string
+    {
+        $stripped = preg_replace('/[\p{Cc}\p{Co}\p{Cn}\p{Zl}\p{Zp}\x{202A}-\x{202E}\x{2066}-\x{2069}]+/u', ' ', (string) $value);
+
+        return trim(mb_strimwidth($stripped ?? '', 0, 160, ''));
+    }
+
+    /**
      * @return array<int, array{
      *     key: string,
      *     level: string,
@@ -28,6 +41,8 @@ class PetHealthRecommender
     {
         $tz = $user?->effectiveTimezone() ?? config('app.timezone');
         $today = now()->setTimezone($tz)->toDateString();
+        $name = $this->clean($pet->name);
+        $species = $this->clean($pet->species);
         $items = [];
 
         if (! blank($pet->medications)) {
@@ -38,13 +53,13 @@ class PetHealthRecommender
                 ->exists();
 
             if (! $hasMedicationTask) {
-                $med = trim($pet->medications);
+                $med = $this->clean($pet->medications);
                 $items[] = [
                     'key' => 'medication_unscheduled',
                     'level' => 'warning',
                     'category' => 'medication',
                     'title' => 'Medication reminder not scheduled',
-                    'message' => "{$pet->name} has \"{$med}\" listed in Health Info, but no upcoming medication task is on the schedule. ".CareScheduleValidator::GUIDANCE,
+                    'message' => "{$name} has \"{$med}\" listed in Health Info, but no upcoming medication task is on the schedule. ".CareScheduleValidator::GUIDANCE,
                     'action' => [
                         'type' => 'schedule_task',
                         'label' => 'Schedule dose',
@@ -68,14 +83,15 @@ class PetHealthRecommender
             $dueDate = $dueRecord->next_due_date->toDateString();
             $overdue = $dueDate < $today;
             $formatted = $dueRecord->next_due_date->format('M j, Y');
+            $recordTitle = $this->clean($dueRecord->title);
             $items[] = [
                 'key' => 'record_due_soon',
                 'level' => 'warning',
                 'category' => 'vaccination',
-                'title' => $overdue ? "{$dueRecord->title} is past due" : "{$dueRecord->title} due soon",
+                'title' => $overdue ? "{$recordTitle} is past due" : "{$recordTitle} due soon",
                 'message' => $overdue
-                    ? "{$pet->name}'s {$dueRecord->title} was due on {$formatted}. Follow up with your vet and log the new record. ".CareScheduleValidator::GUIDANCE
-                    : "{$pet->name}'s next {$dueRecord->title} is due on {$formatted}. ".CareScheduleValidator::GUIDANCE,
+                    ? "{$name}'s {$recordTitle} was due on {$formatted}. Follow up with your vet and log the new record. ".CareScheduleValidator::GUIDANCE
+                    : "{$name}'s next {$recordTitle} is due on {$formatted}. ".CareScheduleValidator::GUIDANCE,
                 'action' => [
                     'type' => 'scan_record',
                     'label' => 'Log record',
@@ -93,7 +109,7 @@ class PetHealthRecommender
                     'level' => 'info',
                     'category' => 'vaccination',
                     'title' => 'Vaccination check',
-                    'message' => "No vaccination record is logged for {$pet->name} in the past 12 months. Scan a vaccine card or ask your vet which boosters are due. ".CareScheduleValidator::GUIDANCE,
+                    'message' => "No vaccination record is logged for {$name} in the past 12 months. Scan a vaccine card or ask your vet which boosters are due. ".CareScheduleValidator::GUIDANCE,
                     'action' => [
                         'type' => 'scan_record',
                         'label' => 'Scan vaccine card',
@@ -104,20 +120,20 @@ class PetHealthRecommender
 
         if (! blank($pet->allergies) || ! blank($pet->conditions)) {
             $notes = collect([
-                ! blank($pet->allergies) ? 'Allergies: '.trim($pet->allergies) : null,
-                ! blank($pet->conditions) ? 'Conditions: '.trim($pet->conditions) : null,
+                ! blank($pet->allergies) ? 'Allergies: '.$this->clean($pet->allergies) : null,
+                ! blank($pet->conditions) ? 'Conditions: '.$this->clean($pet->conditions) : null,
             ])->filter()->implode(' · ');
 
             $items[] = [
                 'key' => 'health_watch',
                 'level' => 'info',
                 'category' => 'wellness',
-                'title' => "Health watch for {$pet->name}",
+                'title' => "Health watch for {$name}",
                 'message' => "{$notes}. Keep food labels, treats, and medications aligned with your vet's advice. ".CareScheduleValidator::GUIDANCE,
                 'action' => [
                     'type' => 'ask_paw',
                     'label' => 'Ask Paw AI',
-                    'prompt' => "What general daily care tips help for my {$pet->species} {$pet->name} ({$notes})?",
+                    'prompt' => "What general daily care tips help for my {$species} {$name} ({$notes})?",
                 ],
             ];
         }
@@ -132,13 +148,13 @@ class PetHealthRecommender
                     'key' => 'age_stage',
                     'level' => 'tip',
                     'category' => 'nutrition',
-                    'title' => "Young {$pet->species} care ({$months} mo)",
-                    'message' => "Growing {$pet->species}s under 1 year usually need 3–4 smaller meals a day (at least 3 hours apart) and timely core booster shots. ".CareScheduleValidator::GUIDANCE,
+                    'title' => "Young {$species} care ({$months} mo)",
+                    'message' => "Growing {$species}s under 1 year usually need 3–4 smaller meals a day (at least 3 hours apart) and timely core booster shots. ".CareScheduleValidator::GUIDANCE,
                     'action' => [
                         'type' => 'schedule_task',
                         'label' => 'Schedule meal',
                         'task_type' => 'feeding',
-                        'task_title' => "Feed {$pet->name}",
+                        'task_title' => "Feed {$name}",
                     ],
                 ];
             } elseif ($years >= $seniorAge && in_array($pet->species, ['dog', 'cat'], true)) {
@@ -147,27 +163,27 @@ class PetHealthRecommender
                     'level' => 'tip',
                     'category' => 'wellness',
                     'title' => "Senior wellness ({$years} yrs)",
-                    'message' => "Older {$pet->species}s benefit from wellness exams every 6 months, steady meal portions, and gentle joint and dental care. ".CareScheduleValidator::GUIDANCE,
+                    'message' => "Older {$species}s benefit from wellness exams every 6 months, steady meal portions, and gentle joint and dental care. ".CareScheduleValidator::GUIDANCE,
                     'action' => [
                         'type' => 'ask_paw',
                         'label' => 'Ask Paw AI',
-                        'prompt' => "Share gentle daily care tips for my senior {$pet->species} {$pet->name} ({$years} years old).",
+                        'prompt' => "Share gentle daily care tips for my senior {$species} {$name} ({$years} years old).",
                     ],
                 ];
             } elseif (in_array($pet->species, ['dog', 'cat'], true)) {
                 $weightNote = $pet->weight !== null && (float) $pet->weight < config('petcare.schedule_rules.small_weight_kg')
-                    ? " Because {$pet->name} is a small {$pet->species} ({$pet->weight} kg), smaller and slightly more frequent meals can help."
+                    ? " Because {$name} is a small {$species} ({$pet->weight} kg), smaller and slightly more frequent meals can help."
                     : '';
                 $items[] = [
                     'key' => 'age_stage',
                     'level' => 'tip',
                     'category' => 'nutrition',
-                    'title' => "Adult {$pet->species} routine ({$years} ".($years === 1 ? 'yr' : 'yrs').')',
-                    'message' => "Most adult {$pet->species}s do well with 2–3 regular meals a day (at least 4 hours apart), fresh water, and an annual wellness visit.{$weightNote} ".CareScheduleValidator::GUIDANCE,
+                    'title' => "Adult {$species} routine ({$years} ".($years === 1 ? 'yr' : 'yrs').')',
+                    'message' => "Most adult {$species}s do well with 2–3 regular meals a day (at least 4 hours apart), fresh water, and an annual wellness visit.{$weightNote} ".CareScheduleValidator::GUIDANCE,
                     'action' => [
                         'type' => 'ask_paw',
                         'label' => 'Ask Paw AI',
-                        'prompt' => "What is a balanced daily care and feeding routine for my {$pet->species} {$pet->name}?",
+                        'prompt' => "What is a balanced daily care and feeding routine for my {$species} {$name}?",
                     ],
                 ];
             }
@@ -183,8 +199,8 @@ class PetHealthRecommender
                 'key' => 'profile_incomplete',
                 'level' => 'info',
                 'category' => 'profile',
-                'title' => "Complete {$pet->name}'s profile",
-                'message' => "Add {$pet->name}'s {$missing} so feeding frequency and healthcare recommendations can be tailored to their age and size.",
+                'title' => "Complete {$name}'s profile",
+                'message' => "Add {$name}'s {$missing} so feeding frequency and healthcare recommendations can be tailored to their age and size.",
                 'action' => [
                     'type' => 'edit_pet',
                     'label' => 'Add details',

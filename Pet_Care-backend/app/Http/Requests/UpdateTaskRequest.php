@@ -12,7 +12,9 @@ class UpdateTaskRequest extends FormRequest
 {
     public function rules(): array
     {
-        $household = $this->user()->activeHousehold();
+        // Scope checks to the task's own household — a member of two households must not
+        // re-parent a task onto the other household's pet or assignee.
+        $household = $this->route('task')?->pet->household ?? $this->user()->activeHousehold();
 
         return [
             'pet_id' => ['sometimes', 'integer', Rule::exists('pets', 'id')->where('household_id', $household?->id)],

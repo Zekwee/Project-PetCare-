@@ -21,7 +21,7 @@ class MedicalRecordResource extends JsonResource
             'vet_name' => $this->vet_name,
             'clinic_name' => $this->clinic_name,
             'raw_text' => $this->raw_text,
-            'file_url' => $this->file_path ? URL::temporarySignedRoute('records.file', now()->addMinutes(30), ['record' => $this->id]) : null,
+            'file_url' => $this->file_path ? URL::temporarySignedRoute('records.file', now()->addMinutes(10), ['record' => $this->id]) : null,
         ];
     }
 }

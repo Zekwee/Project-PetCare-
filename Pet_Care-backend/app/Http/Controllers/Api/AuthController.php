@@ -64,10 +64,20 @@ class AuthController extends Controller
 
         $user = User::where('google_id', $payload['sub'])->first() ?? User::where('email', $payload['email'])->first();
         if ($user) {
+            // Merging onto an unverified account: the Google-verified identity
+            // owns the mailbox, so clear any squatter password and sessions.
+            $wasUnverified = $user->email_verified_at === null;
             $user->forceFill([
                 'google_id' => $payload['sub'],
                 'email_verified_at' => $user->email_verified_at ?? now(),
-            ])->save();
+            ]);
+            if ($wasUnverified) {
+                $user->forceFill(['password' => null]);
+            }
+            $user->save();
+            if ($wasUnverified) {
+                $user->tokens()->delete();
+            }
         } else {
             $user = User::create([
                 'name' => $payload['name'] ?? strstr($payload['email'], '@', true),
@@ -145,10 +155,16 @@ class AuthController extends Controller
     {
         $user = $request->user();
         $data = $request->validated();
-        if (! empty($data['password']) && ! Hash::check($data['current_password'], $user->password)) {
+        $stepUp = ! empty($data['password'])
+            || (isset($data['email']) && $data['email'] !== $user->email);
+        if ($stepUp && ! Hash::check($data['current_password'] ?? '', (string) $user->password)) {
             throw ValidationException::withMessages(['current_password' => ['The current password you entered is incorrect.']]);
         }
         $user->update(collect($data)->only(['name', 'email', 'avatar', 'password'])->filter()->all());
+        if (! empty($data['password'])) {
+            // Rotating the password must evict every other session.
+            $user->tokens()->whereKeyNot($user->currentAccessToken()->id)->delete();
+        }
         if ($user->wasChanged('email')) {
             $user->forceFill(['email_verified_at' => null])->save();
             try {
@@ -193,6 +209,7 @@ class AuthController extends Controller
             foreach ($user->households()->get() as $household) {
                 if ($household->members()->count() <= 1) {
                     $household->delete();
+
                     continue;
                 }
                 $wasOnlyOwner = $household->members()->whereKey($user->id)->wherePivot('role', 'owner')->exists()

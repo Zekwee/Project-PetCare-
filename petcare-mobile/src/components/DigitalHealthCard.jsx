@@ -1,7 +1,7 @@
 import { CheckCircle2, FileText, PawPrint, ScanLine, XCircle } from 'lucide-react-native';
 import { View } from 'react-native';
 
-import { colors, shadow, speciesLabel } from '../theme';
+import { colors, speciesLabel } from '../theme';
 import { formatDate, toDateKey } from '../utils/format';
 import { expandRecordsForHealthCard } from '../utils/ocrFormat';
 import { PetPhoto } from './PetCard';
@@ -18,7 +18,7 @@ export default function DigitalHealthCard({ pet, ownerName, records = [], onScan
     .join(' · ');
 
   return (
-    <View style={[{ backgroundColor: colors.white, borderRadius: 26, overflow: 'hidden', borderWidth: 1, borderColor: colors.border }, shadow()]}>
+    <View style={{ backgroundColor: colors.white, borderRadius: 20, overflow: 'hidden', borderWidth: 1, borderColor: colors.border }}>
       <View
         style={{
           backgroundColor: colors.orange,

@@ -68,7 +68,7 @@ function ProfileForm({ onClose }) {
   return (
     <BottomSheet visible onClose={onClose} title="Edit profile">
       <Label>Profile photo</Label>
-      <Pressable accessibilityRole="button" accessibilityLabel="Choose profile photo" onPress={pick} style={{ alignSelf: 'center', marginBottom: 8 }}>
+      <Pressable accessibilityRole="button" accessibilityLabel="Choose profile photo" onPress={pick} style={({ pressed }) => ({ alignSelf: 'center', marginBottom: 8, opacity: pressed ? 0.7 : 1 })}>
         <View style={{ width: 96, height: 96, borderRadius: 48, backgroundColor: colors.peach, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>
           {photoUri ? <Image source={{ uri: photoUri }} style={{ width: 96, height: 96 }} /> : <T size={44}>{form.avatar}</T>}
         </View>
@@ -83,7 +83,7 @@ function ProfileForm({ onClose }) {
             setPhoto(null);
             setRemovePhoto(true);
           }}
-          style={{ alignSelf: 'center', marginBottom: 10, minHeight: 44, justifyContent: 'center' }}>
+          style={({ pressed }) => ({ alignSelf: 'center', marginBottom: 10, minHeight: 44, justifyContent: 'center', opacity: pressed ? 0.6 : 1 })}>
           <T w="extra" size={14} color={colors.mute}>
             Remove photo, use emoji
           </T>
@@ -97,13 +97,13 @@ function ProfileForm({ onClose }) {
             accessibilityRole="button"
             accessibilityLabel={`Avatar ${a}`}
             onPress={() => set('avatar')(a)}
-            style={{ width: 52, height: 52, borderRadius: 26, alignItems: 'center', justifyContent: 'center', backgroundColor: form.avatar === a ? colors.peach : colors.white, borderWidth: 2, borderColor: form.avatar === a ? colors.orange : colors.border }}>
+            style={({ pressed }) => ({ width: 52, height: 52, borderRadius: 26, alignItems: 'center', justifyContent: 'center', backgroundColor: form.avatar === a ? colors.peach : colors.white, borderWidth: 2, borderColor: form.avatar === a ? colors.orange : colors.border, opacity: pressed ? 0.6 : 1 })}>
             <T size={26}>{a}</T>
           </Pressable>
         ))}
       </ScrollView>
-      <Field label="Name" value={form.name} onChangeText={set('name')} placeholder="Your name" autoComplete="name" error={errors.name?.[0]} />
-      <Field label="Email" value={form.email} onChangeText={set('email')} placeholder="you@example.com" autoCapitalize="none" autoComplete="email" keyboardType="email-address" error={errors.email?.[0]} />
+      <Field label="Name" value={form.name} onChangeText={set('name')} placeholder="Your name" autoComplete="name" maxLength={255} error={errors.name?.[0]} />
+      <Field label="Email" value={form.email} onChangeText={set('email')} placeholder="you@example.com" autoCapitalize="none" autoComplete="email" keyboardType="email-address" maxLength={255} error={errors.email?.[0]} />
       <Field label="New password (optional)" value={passwords.password} onChangeText={setPw('password')} placeholder="At least 8 characters" secureTextEntry autoComplete="new-password" error={errors.password?.[0]} />
       {passwords.password ? <Field label="Current password" value={passwords.current_password} onChangeText={setPw('current_password')} secureTextEntry autoComplete="current-password" error={errors.current_password?.[0]} /> : null}
       {error && !Object.keys(errors).length ? (

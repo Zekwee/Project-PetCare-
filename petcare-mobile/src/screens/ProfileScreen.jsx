@@ -38,7 +38,7 @@ import { useTheme } from '../context/ThemeContext';
 import { useDashboard, useMembers, usePrefs, useUpdatePrefs } from '../hooks/useApi';
 import { errorMessage, filePart, householdApi } from '../services/api';
 import { pushPermissionStatus, registerForPush } from '../services/push';
-import { colors, shadow, themedStyles, themedObj } from '../theme';
+import { colors, memberTint, themedStyles, themedObj } from '../theme';
 import { confirmDialog, notify } from '../utils/dialog';
 import { chooseImageSource, pickImage } from '../utils/pickImage';
 
@@ -97,6 +97,9 @@ export default function ProfileScreen({ navigation }) {
   const [editOpen, setEditOpen] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [coverBusy, setCoverBusy] = useState(false);
+  const [coverFailed, setCoverFailed] = useState(false);
+  const [avatarFailed, setAvatarFailed] = useState(false);
+  const [memberAvatarFailed, setMemberAvatarFailed] = useState(() => new Set());
   const [push, setPush] = useState('unknown');
   const [menuOpen, setMenuOpen] = useState(false);
   const [settingsView, setSettingsView] = useState('menu');
@@ -130,7 +133,7 @@ export default function ProfileScreen({ navigation }) {
         body.append('cover', await filePart(asset, 'cover.jpg'));
         await updateProfile(body);
       } catch (e) {
-        notify('Could not update cover', errorMessage(e));
+        notify('Could not update cover', errorMessage(e), 'error');
       } finally {
         setCoverBusy(false);
       }
@@ -148,7 +151,7 @@ export default function ProfileScreen({ navigation }) {
       await householdApi.removeMember(m.id);
       await members.refetch();
     } catch (e) {
-      notify('Could not remove member', errorMessage(e));
+      notify('Could not remove member', errorMessage(e), 'error');
     }
   };
 
@@ -174,15 +177,12 @@ export default function ProfileScreen({ navigation }) {
           accessibilityRole="button"
           accessibilityLabel="Change cover photo"
           onPress={changeCover}
-          style={[styles.coverHero, { paddingTop: insets.top + 14, minHeight: insets.top + 196 }]}>
-          {user?.cover_photo_url ? (
-            <Image source={{ uri: user.cover_photo_url }} style={StyleSheet.absoluteFill} resizeMode="cover" />
+          style={({ pressed }) => [styles.coverHero, { paddingTop: insets.top + 14, minHeight: insets.top + 196 }, pressed && { opacity: 0.92 }]}>
+          {user?.cover_photo_url && !coverFailed ? (
+            <Image source={{ uri: user.cover_photo_url }} onError={() => setCoverFailed(true)} style={StyleSheet.absoluteFill} resizeMode="cover" />
           ) : (
-            <LinearGradient
-              colors={[colors.ember, colors.orangeDark, colors.orangeDeep]}
-              start={{ x: 0, y: 0 }}
-              end={{ x: 1, y: 1 }}
-              style={StyleSheet.absoluteFill}
+            <View
+              style={[StyleSheet.absoluteFill, { backgroundColor: colors.ember }]}
             />
           )}
           {/* Decorative paw watermark when there's no cover photo */}
@@ -234,8 +234,8 @@ export default function ProfileScreen({ navigation }) {
             onPress={() => setEditOpen(true)}
             style={styles.avatarRingWrap}>
             <View style={styles.avatarCircle}>
-              {user?.avatar_photo_url ? (
-                <Image source={{ uri: user.avatar_photo_url }} style={{ width: 92, height: 92 }} />
+              {user?.avatar_photo_url && !avatarFailed ? (
+                <Image source={{ uri: user.avatar_photo_url }} onError={() => setAvatarFailed(true)} style={{ width: 92, height: 92 }} />
               ) : (
                 <T size={44}>{user?.avatar ?? '🙂'}</T>
               )}
@@ -379,6 +379,7 @@ export default function ProfileScreen({ navigation }) {
                   const meta = ROLE_META[m.role] ?? ROLE_META.helper;
                   const RoleIcon = meta.Icon;
                   const isYou = m.id === user?.id;
+                  const hue = memberTint(m.id);
                   return (
                     <View
                       key={m.id}
@@ -389,10 +390,14 @@ export default function ProfileScreen({ navigation }) {
                       <View
                         style={[
                           styles.memberAvatar,
-                          { borderColor: m.role === 'owner' ? colors.gold : m.role === 'caregiver' ? colors.sage : colors.border },
+                          { backgroundColor: hue.tint, borderColor: hue.ink },
                         ]}>
-                        {m.avatar_photo_url ? (
-                          <Image source={{ uri: m.avatar_photo_url }} style={{ width: 44, height: 44 }} />
+                        {m.avatar_photo_url && !memberAvatarFailed.has(m.id) ? (
+                          <Image
+                            source={{ uri: m.avatar_photo_url }}
+                            onError={() => setMemberAvatarFailed((s) => new Set(s).add(m.id))}
+                            style={{ width: 44, height: 44 }}
+                          />
                         ) : (
                           <T size={22}>{m.avatar ?? '🙂'}</T>
                         )}
@@ -446,11 +451,7 @@ export default function ProfileScreen({ navigation }) {
               accessibilityRole="button"
               accessibilityLabel="Rewards and achievements"
               onPress={() => navigation.navigate('Rewards')}>
-              <LinearGradient
-                colors={[colors.ember, colors.orangeDark, colors.orangeDeep]}
-                start={{ x: 0, y: 0 }}
-                end={{ x: 1, y: 1 }}
-                style={[styles.rewardsBanner, shadow()]}>
+              <View style={[styles.rewardsBanner, { backgroundColor: colors.ember }]}>
                 <View style={styles.rewardsIconCircle}>
                   <Trophy size={22} color={colors.gold} />
                 </View>
@@ -463,7 +464,7 @@ export default function ProfileScreen({ navigation }) {
                   </T>
                 </View>
                 <ChevronRight size={22} color={colors.onAccent} />
-              </LinearGradient>
+              </View>
             </PressableScale>
           </FadeIn>
 
@@ -957,7 +958,7 @@ const styles = themedStyles(() => ({
     marginLeft: 8,
   },
   rewardsBanner: {
-    borderRadius: 24,
+    borderRadius: 20,
     padding: 16,
     flexDirection: 'row',
     alignItems: 'center',

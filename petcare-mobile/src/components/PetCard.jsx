@@ -1,4 +1,5 @@
 import { ChevronRight } from 'lucide-react-native';
+import { useState } from 'react';
 import { Image, View } from 'react-native';
 
 import { colors, pastel, speciesEmoji } from '../theme';
@@ -8,10 +9,18 @@ import { Card, PressableScale, StatusPill, T } from './ui';
 export const petBg = (pet) => pastel[pet.id % pastel.length];
 
 export function PetPhoto({ pet, height = 112, radius = 16, emojiSize = 56, style }) {
+  const [failed, setFailed] = useState(false);
+  const showPhoto = pet.photo_url && !failed;
   return (
     <View style={[{ height, borderRadius: radius, backgroundColor: petBg(pet), alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }, style]}>
-      {pet.photo_url ? (
-        <Image source={{ uri: pet.photo_url }} accessibilityLabel={`Photo of ${pet.name}`} style={{ width: '100%', height: '100%' }} resizeMode="cover" />
+      {showPhoto ? (
+        <Image
+          source={{ uri: pet.photo_url }}
+          accessibilityLabel={`Photo of ${pet.name}`}
+          onError={() => setFailed(true)}
+          style={{ width: '100%', height: '100%' }}
+          resizeMode="cover"
+        />
       ) : (
         <T size={emojiSize}>{speciesEmoji[pet.species] ?? '🐾'}</T>
       )}
@@ -31,7 +40,7 @@ export default function PetCard({ pet, onPress }) {
           </View>
         </View>
         <View style={{ paddingHorizontal: 6, paddingTop: 10, gap: 4 }}>
-          <T w="extra" size={17}>
+          <T w="extra" size={17} numberOfLines={1}>
             {pet.name}
           </T>
           <T w="regular" size={13} color={colors.mute} numberOfLines={1}>

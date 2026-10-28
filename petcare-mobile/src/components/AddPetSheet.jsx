@@ -94,7 +94,7 @@ function PetForm({ onClose, pet, onDeleted }) {
 
   return (
     <>
-      <Pressable accessibilityRole="button" accessibilityLabel="Choose pet photo" onPress={choosePhoto} style={{ alignSelf: 'center', marginBottom: 16 }}>
+      <Pressable accessibilityRole="button" accessibilityLabel="Choose pet photo" onPress={choosePhoto} style={({ pressed }) => ({ alignSelf: 'center', marginBottom: 16, opacity: pressed ? 0.7 : 1 })}>
         <View style={{ width: 96, height: 96, borderRadius: 48, backgroundColor: colors.peach, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>
           {preview ? <Image source={{ uri: preview }} style={{ width: 96, height: 96 }} /> : <T size={44}>{speciesEmoji[form.species]}</T>}
         </View>
@@ -109,8 +109,8 @@ function PetForm({ onClose, pet, onDeleted }) {
           </View>
         ))}
       </View>
-      <Field label="Pet name" value={form.name} onChangeText={set('name')} placeholder="Pet name" error={errors.name?.[0]} />
-      <Field label="Breed" value={form.breed} onChangeText={set('breed')} placeholder="Type or pick a breed" error={errors.breed?.[0]}>
+      <Field label="Pet name" value={form.name} onChangeText={set('name')} placeholder="Pet name" maxLength={100} error={errors.name?.[0]} />
+      <Field label="Breed" value={form.breed} onChangeText={set('breed')} placeholder="Type or pick a breed" maxLength={100} error={errors.breed?.[0]}>
         {breedOptions.length ? (
           <ScrollView horizontal keyboardShouldPersistTaps="handled" showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, paddingTop: 8 }}>
             {breedOptions.map((b) => (

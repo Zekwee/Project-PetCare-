@@ -11,7 +11,7 @@ import TaskItem, { taskIcons } from '../components/TaskItem';
 import { Card, EmptyState, ErrorState, FadeIn, IconBox, PressableScale, PrimaryButton, ScreenHeader, Skeleton, StatusPill, T, useDeferredRender } from '../components/ui';
 import { refreshData, useCompleteTask, useTasks } from '../hooks/useApi';
 import { errorMessage, taskApi } from '../services/api';
-import { colors, shadow, taskTypes } from '../theme';
+import { colors, taskTypes } from '../theme';
 import { confirmDialog, notify } from '../utils/dialog';
 import { formatDate, formatLongDay, formatMonthYear, formatTime, monthGrid, monthRange, toDateKey } from '../utils/format';
 
@@ -121,11 +121,13 @@ export default function ScheduleScreen({ route }) {
       />
 
       {toast ? (
-        <View accessibilityRole="alert" style={{ marginHorizontal: 20, marginBottom: 8, backgroundColor: colors.pill.okBg, borderRadius: 16, padding: 10 }}>
-          <T w="extra" size={14} color={colors.sageDark} style={{ textAlign: 'center' }}>
-            {toast}
-          </T>
-        </View>
+        <FadeIn>
+          <View accessibilityRole="alert" style={{ marginHorizontal: 20, marginBottom: 8, backgroundColor: colors.pill.okBg, borderRadius: 16, padding: 10 }}>
+            <T w="extra" size={14} color={colors.sageDark} style={{ textAlign: 'center' }}>
+              {toast}
+            </T>
+          </View>
+        </FadeIn>
       ) : null}
 
       <ScrollView
@@ -133,7 +135,7 @@ export default function ScheduleScreen({ route }) {
         refreshControl={<RefreshControl refreshing={tasks.isRefetching} onRefresh={tasks.refetch} tintColor={colors.orange} colors={[colors.orange]} />}>
         {!bodyReady ? <Skeleton height={430} radius={24} /> : null}
         {bodyReady ? (
-        <View style={[{ backgroundColor: colors.white, borderRadius: 24, overflow: 'hidden', borderWidth: 1, borderColor: colors.border }, shadow()]}>
+        <View style={{ backgroundColor: colors.white, borderRadius: 20, overflow: 'hidden', borderWidth: 1, borderColor: colors.border }}>
           <View
             style={{
               flexDirection: 'row',
@@ -211,15 +213,15 @@ export default function ScheduleScreen({ route }) {
                     accessibilityLabel={`${formatLongDay(d)}, ${cellTasks.length} tasks`}
                     accessibilityState={{ selected: isSelected }}
                     onPress={() => handleSelectDate(d)}
-                    style={{
+                    style={({ pressed }) => ({
                       flex: 1,
                       minHeight: 78,
                       padding: 4,
                       borderLeftWidth: dIdx === 0 ? 0 : 1,
                       borderLeftColor: colors.border,
                       backgroundColor: isSelected ? colors.warm : inMonth ? colors.white : colors.cream,
-                      opacity: inMonth ? 1 : 0.48,
-                    }}>
+                      opacity: (inMonth ? 1 : 0.48) * (pressed ? 0.55 : 1),
+                    })}>
                     <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 3 }}>
                       <View
                         style={{
@@ -249,6 +251,7 @@ export default function ScheduleScreen({ route }) {
                       {cellTasks.slice(0, 2).map((t) => {
                         const doneTask = !!t.completed_at;
                         const bg = doneTask ? colors.sagePale : (taskTypes[t.type]?.bg ?? colors.peach);
+                        const ink = doneTask ? colors.sageDark : (taskTypes[t.type]?.ink ?? colors.ink);
                         return (
                           <View
                             key={t.id}
@@ -265,7 +268,7 @@ export default function ScheduleScreen({ route }) {
                             <T
                               w="bold"
                               size={9}
-                              color={doneTask ? colors.sageDark : colors.ink}
+                              color={ink}
                               numberOfLines={1}
                               style={{ flex: 1, textDecorationLine: doneTask ? 'line-through' : 'none' }}>
                               {t.title}
@@ -294,8 +297,8 @@ export default function ScheduleScreen({ route }) {
             <PressableScale
               accessibilityRole="button"
               onPress={() => setDayModalOpen(true)}
-              style={[{ backgroundColor: colors.white, borderRadius: 22, padding: 16, borderWidth: 1, borderColor: colors.border, flexDirection: 'row', alignItems: 'center', gap: 12 }, shadow()]}>
-              <IconBox bg={colors.peach} size={44} radius={14}>
+              style={{ backgroundColor: colors.white, borderRadius: 20, padding: 16, borderWidth: 1, borderColor: colors.border, flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+              <IconBox bg={colors.peach} size={44}>
                 <CalendarIcon size={20} color={colors.orangeDark} />
               </IconBox>
               <View style={{ flex: 1, gap: 2 }}>
@@ -323,17 +326,9 @@ export default function ScheduleScreen({ route }) {
         visible={dayModalOpen && !manage && !addOpen && !editTask}
         onClose={() => setDayModalOpen(false)}
         title={formatLongDay(day)}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 14 }}>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-            <StatusPill label={`${pending.length} to do`} ok={pending.length === 0} />
-            {done.length > 0 ? <StatusPill label={`${done.length} done`} ok /> : null}
-          </View>
-          <PrimaryButton
-            title="Add task"
-            small
-            icon={<Plus size={15} color={colors.onAccent} strokeWidth={3} />}
-            onPress={() => setAddOpen(true)}
-          />
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 14 }}>
+          <StatusPill label={`${pending.length} to do`} ok={pending.length === 0} />
+          {done.length > 0 ? <StatusPill label={`${done.length} done`} ok /> : null}
         </View>
 
         {complete.isError ? (
@@ -388,7 +383,7 @@ export default function ScheduleScreen({ route }) {
               <IconBox bg={taskTypes[manage.type]?.bg ?? colors.yellow} size={48}>
                 {(() => {
                   const Icon = taskIcons[manage.type];
-                  return Icon ? <Icon size={22} color={colors.ink} /> : null;
+                  return Icon ? <Icon size={22} color={taskTypes[manage.type]?.ink ?? colors.ink} /> : null;
                 })()}
               </IconBox>
               <View style={{ flex: 1, gap: 2 }}>
@@ -459,7 +454,7 @@ export default function ScheduleScreen({ route }) {
                 await refreshData(qc);
                 setManage(null);
               } catch (e) {
-                notify('Could not delete task', errorMessage(e));
+                notify('Could not delete task', errorMessage(e), 'error');
               }
             }}
           />

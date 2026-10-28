@@ -8,7 +8,7 @@ const ALLOWED = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp', 'image/he
 
 const permissionDenied = (what) => {
   if (Platform.OS === 'web') {
-    notify(`${what} access is off`, `Allow ${what.toLowerCase()} access in your browser settings to use this.`);
+    notify(`${what} access is off`, `Allow ${what.toLowerCase()} access in your browser settings to use this.`, 'error');
     return;
   }
   Alert.alert(`${what} access is off`, `Allow ${what.toLowerCase()} access in Settings to use this.`, [
@@ -30,16 +30,16 @@ export async function pickImage(source, options = {}) {
   const result = await launch({ mediaTypes: ['images'], quality: 0.6, ...options });
   if (result.canceled) return null;
 
-  const asset = result.assets[0];
-  if (asset.fileSize && asset.fileSize > MAX_BYTES) {
-    notify('Image too large', 'Please choose an image under 10 MB.');
-    return null;
+  const multi = !!options.allowsMultipleSelection;
+  const assets = multi ? result.assets : [result.assets[0]];
+  const valid = assets.filter(
+    (a) => !(a.fileSize && a.fileSize > MAX_BYTES) && !(a.mimeType && !ALLOWED.includes(a.mimeType.toLowerCase())),
+  );
+  if (valid.length !== assets.length) {
+    notify('Some images were skipped', 'Only JPG, PNG, WEBP or HEIC under 10 MB.', 'error');
   }
-  if (asset.mimeType && !ALLOWED.includes(asset.mimeType.toLowerCase())) {
-    notify('Unsupported file', 'Please choose a JPG, PNG, WEBP or HEIC image.');
-    return null;
-  }
-  return asset;
+  if (!valid.length) return null;
+  return multi ? valid : valid[0];
 }
 
 export const chooseImageSource = (onChoose, title = 'Add a photo') => {

@@ -1,9 +1,9 @@
-import { AlertTriangle, Info, Trash2 } from 'lucide-react-native';
+import { AlertTriangle, CircleCheckBig, Info, Trash2 } from 'lucide-react-native';
 import { useEffect, useState } from 'react';
 import { Alert, Keyboard, Modal, Pressable, View } from 'react-native';
 
 import { IconBox, PrimaryButton, T } from '../components/ui';
-import { colors, radius, shadow } from '../theme';
+import { colors, elevation, radius } from '../theme';
 
 let listener = null;
 const queue = [];
@@ -18,12 +18,12 @@ const enqueue = (item) => {
   pump();
 };
 
-export const notify = (title, message) => {
+export const notify = (title, message, tone = 'info') => {
   if (!listener) {
     Alert.alert(title, message);
     return;
   }
-  enqueue({ kind: 'notify', title, message });
+  enqueue({ kind: 'notify', title, message, tone });
 };
 
 export const confirmDialog = ({ title, message, confirmText = 'OK', cancelText = 'Cancel', destructive = false }) =>
@@ -64,9 +64,16 @@ export function DialogHost() {
 
   const isConfirm = current.kind === 'confirm';
   const isDestructive = !!current.destructive;
-  const Icon = isDestructive ? Trash2 : isConfirm ? AlertTriangle : Info;
-  const iconBg = isDestructive ? colors.redSoft : isConfirm ? colors.pill.warnBg : colors.powder;
-  const iconColor = isDestructive ? colors.red : isConfirm ? colors.orangeDark : colors.ink;
+  // Built per render: `colors` is swapped on theme flips.
+  const tones = {
+    destructive: [Trash2, colors.redSoft, colors.red],
+    confirm: [AlertTriangle, colors.pill.warnBg, colors.orangeDark],
+    success: [CircleCheckBig, colors.sageSoft, colors.sageDark],
+    error: [AlertTriangle, colors.redSoft, colors.red],
+    info: [Info, colors.powder, colors.ink],
+  };
+  const key = isDestructive ? 'destructive' : isConfirm ? 'confirm' : current.tone;
+  const [Icon, iconBg, iconColor] = tones[key] ?? tones.info;
 
   return (
     <Modal visible transparent animationType="fade" statusBarTranslucent onRequestClose={() => close(false)}>
@@ -85,7 +92,7 @@ export function DialogHost() {
               borderColor: colors.border,
               gap: 12,
             },
-            shadow(),
+            elevation(),
           ]}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
             <IconBox bg={iconBg} size={44}>

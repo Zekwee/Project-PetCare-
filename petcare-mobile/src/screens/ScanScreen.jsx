@@ -207,11 +207,11 @@ export default function ScanScreen({ route }) {
             <Chip key={t} label={t[0].toUpperCase() + t.slice(1)} on={form.type === t} onPress={() => set('type')(t)} />
           ))}
         </View>
-        <Field label="Title" value={form.title} onChangeText={set('title')} placeholder="e.g. Rabies vaccination card" error={errors.title?.[0]} />
+        <Field label="Title" value={form.title} onChangeText={set('title')} placeholder="e.g. Rabies vaccination card" maxLength={150} error={errors.title?.[0]} />
         <Field label="Date (YYYY-MM-DD)" value={form.date} onChangeText={set('date')} keyboardType="numbers-and-punctuation" error={errors.date?.[0]} />
         <Field label="Next due date (optional)" value={form.next_due_date} onChangeText={set('next_due_date')} placeholder="2027-03-12" keyboardType="numbers-and-punctuation" error={errors.next_due_date?.[0]} />
-        <Field label="Administered by / Vet (optional)" value={form.vet_name} onChangeText={set('vet_name')} placeholder="e.g. Dr. Maria Santos" error={errors.vet_name?.[0]} />
-        <Field label="Veterinary clinic (optional)" value={form.clinic_name} onChangeText={set('clinic_name')} placeholder="e.g. Greenfield Animal Hospital" error={errors.clinic_name?.[0]} />
+        <Field label="Administered by / Vet (optional)" value={form.vet_name} onChangeText={set('vet_name')} placeholder="e.g. Dr. Maria Santos" maxLength={150} error={errors.vet_name?.[0]} />
+        <Field label="Veterinary clinic (optional)" value={form.clinic_name} onChangeText={set('clinic_name')} placeholder="e.g. Greenfield Animal Hospital" maxLength={150} error={errors.clinic_name?.[0]} />
         {rawText ? (
           <View style={{ marginBottom: 14 }}>
             <ScannedDocumentView rawText={rawText} />

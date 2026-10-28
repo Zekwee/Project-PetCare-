@@ -4,7 +4,7 @@ import { ActivityIndicator, FlatList, KeyboardAvoidingView, Platform, Pressable,
 
 import { useAssistant } from '../context/AssistantContext';
 import { navigate } from '../navigation/navigationRef';
-import { colors, fonts, radius, shadow } from '../theme';
+import { colors, elevation, fonts, radius, shadow } from '../theme';
 import ChatHistoryPanel from './ChatHistoryPanel';
 import { PressableScale, PrimaryButton, T } from './ui';
 
@@ -18,7 +18,7 @@ const SUGGESTIONS = [
 function ConfirmCard({ action, onConfirm, onCancel, disabled }) {
   const resolved = action.resolved;
   return (
-    <View style={[{ backgroundColor: colors.white, borderRadius: 20, padding: 14, marginTop: 8, borderWidth: 1, borderColor: colors.border }, shadow()]}>
+    <View style={[{ backgroundColor: colors.white, borderRadius: 20, padding: 14, marginTop: 8, borderWidth: 1, borderColor: colors.border }]}>
       <T w="extra" size={15}>
         {action.label}
       </T>
@@ -46,7 +46,7 @@ function SuccessCard({ action }) {
         {action.label}
       </T>
       {target ? (
-        <Pressable accessibilityRole="button" accessibilityLabel={`View in ${target}`} onPress={() => navigate('Tabs', { screen: target, params: action.payload?.due_at ? { date: action.payload.due_at } : undefined })} style={{ minHeight: 44, justifyContent: 'center' }}>
+        <Pressable accessibilityRole="button" accessibilityLabel={`View in ${target}`} onPress={() => navigate('Tabs', { screen: target, params: action.payload?.due_at ? { date: action.payload.due_at } : undefined })} style={({ pressed }) => ({ minHeight: 44, justifyContent: 'center', opacity: pressed ? 0.6 : 1 })}>
           <T w="extra" size={14} color={colors.orangeDark}>
             View in {target}
           </T>
@@ -98,11 +98,21 @@ function ToolbarButton({ icon: Icon, label, onPress, disabled, on }) {
   );
 }
 
-export default function AssistantChat({ header, style }) {
+export default function AssistantChat({ header, style, prefill }) {
   const { messages, loading, error, send, resolveConfirm, retry, reset, isEmpty } = useAssistant();
   const [text, setText] = useState('');
   const [view, setView] = useState('chat');
   const list = useRef(null);
+  const [seenPrefill, setSeenPrefill] = useState(null);
+
+  // Seed the composer once per consumed prefill (e.g. an Ask Paw AI recommendation)
+  // — never auto-sent, and re-renders can't clobber the user's edits.
+  if (!prefill && seenPrefill !== null) setSeenPrefill(null);
+  if (prefill && prefill !== seenPrefill) {
+    setSeenPrefill(prefill);
+    setText(prefill);
+    setView('chat');
+  }
 
   useEffect(() => {
     const t = setTimeout(() => list.current?.scrollToEnd({ animated: true }), 50);
@@ -161,7 +171,7 @@ export default function AssistantChat({ header, style }) {
               </View>
             }
           />
-          <View style={{ marginHorizontal: 20, backgroundColor: colors.white, borderRadius: 24, paddingVertical: 6, paddingHorizontal: 6, ...shadow() }}>
+          <View style={{ marginHorizontal: 20, backgroundColor: colors.white, borderRadius: 24, paddingVertical: 6, paddingHorizontal: 6, ...elevation() }}>
             <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ flexGrow: 0 }} contentContainerStyle={{ gap: 8, paddingHorizontal: 10, paddingVertical: 6 }} keyboardShouldPersistTaps="handled">
               {SUGGESTIONS.map((s) => (
                 <PressableScale

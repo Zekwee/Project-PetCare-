@@ -172,6 +172,9 @@ export const petApi = {
   remove: (id) => unwrap(api.delete(`/pets/${id}`)),
   feed: (id, force = false) => unwrap(api.post(`/pets/${id}/feedings`, { force })),
   feedings: (id) => unwrap(api.get(`/pets/${id}/feedings`)),
+  photos: (id) => unwrap(api.get(`/pets/${id}/photos`)),
+  uploadPhoto: (id, form) => unwrap(api.post(`/pets/${id}/photos`, form, { headers: multipart.headers, timeout: 45000 })),
+  deletePhoto: (photoId) => unwrap(api.delete(`/photos/${photoId}`)),
   records: (id) => unwrap(api.get(`/pets/${id}/records`)),
   createRecord: (id, form) => unwrap(api.post(`/pets/${id}/records`, form, { headers: multipart.headers, timeout: 45000 })),
   removeRecord: (recordId) => unwrap(api.delete(`/records/${recordId}`)),
@@ -206,6 +209,8 @@ export const prefsApi = {
   update: (body) => unwrap(api.put('/notification-preferences', body)),
   registerDevice: (body) => unwrap(api.post('/device-tokens', body)),
 };
+
+export const unregisterDeviceToken = (token) => unwrap(api.delete('/device-tokens', { data: { token } }));
 
 export const assistantApi = {
   send: (body) => unwrap(api.post('/assistant/messages', body)),

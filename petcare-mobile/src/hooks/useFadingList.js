@@ -1,6 +1,8 @@
 import { useCallback, useState } from 'react';
 import { LayoutAnimation } from 'react-native';
 
+import { useReducedMotion } from '../components/ui';
+
 const signature = (items) => items.map((i) => i.key).join('|');
 
 /**
@@ -8,6 +10,7 @@ const signature = (items) => items.map((i) => i.key).join('|');
  * Tracking only happens while `active` (panel open); otherwise removals are applied instantly.
  */
 export default function useFadingList(items, active) {
+  const reduced = useReducedMotion();
   const [state, setState] = useState({ prev: items, sig: signature(items), leaving: [] });
   const sig = signature(items);
 
@@ -18,10 +21,13 @@ export default function useFadingList(items, active) {
     setState({ prev: items, sig, leaving: [...kept, ...removed] });
   }
 
-  const done = useCallback((key) => {
-    LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
-    setState((s) => ({ ...s, leaving: s.leaving.filter((l) => l.item.key !== key) }));
-  }, []);
+  const done = useCallback(
+    (key) => {
+      if (!reduced) LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
+      setState((s) => ({ ...s, leaving: s.leaving.filter((l) => l.item.key !== key) }));
+    },
+    [reduced],
+  );
 
   const rows = items.map((item) => ({ ...item, leaving: false }));
   [...state.leaving]

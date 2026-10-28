@@ -9,7 +9,7 @@ import useFadingList from '../hooks/useFadingList';
 import { notificationsApi } from '../services/api';
 import { colors } from '../theme';
 import { dayRange, formatDate, formatTime, timeAgo } from '../utils/format';
-import { Card, EmptyState, PressableScale, T } from './ui';
+import { Card, EmptyState, PressableScale, T, useReducedMotion } from './ui';
 
 const EMOJI = { pet: '🐾', schedule: '⏰', rewards: '🏆', household: '🏡' };
 
@@ -47,11 +47,13 @@ function buildItems(taskList, data, dbNotifs) {
 
 function FadeRow({ itemKey, leaving, onGone, children }) {
   const [opacity] = useState(() => new Animated.Value(0));
+  const reduced = useReducedMotion();
   useEffect(() => {
-    Animated.timing(opacity, { toValue: leaving ? 0 : 1, duration: leaving ? 350 : 180, useNativeDriver: true }).start(({ finished }) => {
+    const duration = reduced ? 120 : leaving ? 220 : 180;
+    Animated.timing(opacity, { toValue: leaving ? 0 : 1, duration, useNativeDriver: true }).start(({ finished }) => {
       if (leaving && finished) onGone(itemKey);
     });
-  }, [leaving, opacity, onGone, itemKey]);
+  }, [leaving, opacity, onGone, itemKey, reduced]);
   return <Animated.View style={{ opacity }}>{children}</Animated.View>;
 }
 
@@ -105,7 +107,7 @@ export default function NotificationBell({ onOpenSchedule, onOpenPet, light = fa
             <View
               accessibilityViewIsModal
               onStartShouldSetResponder={() => true}
-              style={{ marginTop: insets.top + 8, marginHorizontal: 12, maxHeight: '70%', backgroundColor: colors.cream, borderRadius: 28, padding: 16, alignSelf: 'center', width: '100%', maxWidth: 640 }}>
+              style={{ marginTop: insets.top + 8, marginHorizontal: 12, maxHeight: '70%', backgroundColor: colors.cream, borderRadius: 20, padding: 16, alignSelf: 'center', width: '100%', maxWidth: 640 }}>
               <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 12 }}>
                 <T w="black" size={20} style={{ flex: 1 }}>
                   Notifications
@@ -131,10 +133,10 @@ export default function NotificationBell({ onOpenSchedule, onOpenPet, light = fa
                 <Card style={{ padding: 14, flexDirection: 'row', gap: 12, alignItems: 'center', elevation: 0, shadowOpacity: 0, borderWidth: 1, borderColor: colors.ink }}>
                   <T size={26}>{n.emoji}</T>
                   <View style={{ flex: 1 }}>
-                    <T w="extra" size={15}>
+                    <T w="extra" size={15} numberOfLines={2}>
                       {n.title}
                     </T>
-                    <T w="regular" size={14} color={colors.mute}>
+                    <T w="regular" size={14} color={colors.mute} numberOfLines={3}>
                       {n.body}
                     </T>
                     {n.time ? (

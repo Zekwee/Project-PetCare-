@@ -33,7 +33,7 @@ function SwipeCard({ pet, width, index, step, scrollX, reduced, onPress }) {
   const subtitle = [pet.breed, pet.age_label].filter(Boolean).join(' · ');
   return (
     <Animated.View style={[{ width }, animStyle]}>
-      <PressableScale accessibilityRole="button" accessibilityLabel={`${pet.name}, ${pet.status.label}`} onPress={onPress}>
+      <PressableScale accessibilityRole="button" accessibilityLabel={`${pet.name}, ${pet.status?.label ?? 'pet'}`} onPress={onPress}>
         <Card style={styles.card}>
           <PetPhoto pet={pet} height={CARD_H - 24} radius={18} emojiSize={52} style={{ width: CARD_H - 24 }} />
           <View style={styles.cardBody}>
@@ -43,7 +43,7 @@ function SwipeCard({ pet, width, index, step, scrollX, reduced, onPress }) {
             <T w="regular" size={13} color={colors.mute} numberOfLines={1}>
               {subtitle || 'No details yet'}
             </T>
-            <StatusPill label={pet.status.label} ok={pet.status.ok} style={{ marginTop: 4 }} />
+            {pet.status ? <StatusPill label={pet.status.label} ok={pet.status.ok} style={{ marginTop: 4 }} /> : null}
             <T w="regular" size={13} color={colors.mute} numberOfLines={1} style={{ marginTop: 'auto' }}>
               {lastFedText(pet)}
             </T>

@@ -5,7 +5,7 @@ import Animated, { useAnimatedStyle, useSharedValue } from 'react-native-reanima
 
 import { colors } from '../theme';
 import { streakProgress } from '../utils/care';
-import { Card, PressableScale, T, useAmbientLoop } from './ui';
+import { Card, FadeIn, PressableScale, T, useAmbientLoop } from './ui';
 
 const DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 const PERIOD_LABELS = { morning: 'Morning', afternoon: 'Afternoon', evening: 'Evening' };
@@ -123,16 +123,18 @@ export default function StreakCard({ streak, onPress, compact }) {
             accessibilityState={{ expanded: showRule }}
             onPress={() => setShowRule((v) => !v)}
             hitSlop={8}
-            style={{ flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 32 }}>
+            style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 32, opacity: pressed ? 0.6 : 1 })}>
             <Info size={16} color={colors.orangeDark} />
             <T w="extra" size={13} color={colors.orangeDark}>
               {showRule ? 'Hide how it works' : 'How is this calculated?'}
             </T>
           </Pressable>
           {showRule ? (
-            <T w="regular" size={13} color={colors.mute} style={{ marginTop: 4 }}>
-              {streak.rule}
-            </T>
+            <FadeIn>
+              <T w="regular" size={13} color={colors.mute} style={{ marginTop: 4 }}>
+                {streak.rule}
+              </T>
+            </FadeIn>
           ) : null}
         </View>
       ) : null}

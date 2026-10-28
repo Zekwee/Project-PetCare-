@@ -2,7 +2,7 @@ import Constants from 'expo-constants';
 import * as Device from 'expo-device';
 import { Platform } from 'react-native';
 
-import { prefsApi } from './api';
+import { prefsApi, unregisterDeviceToken } from './api';
 
 // Remote push was removed from Expo Go on Android (SDK 53+). Importing
 // expo-notifications there throws during module evaluation, so load it lazily.
@@ -40,6 +40,17 @@ export const pushPermissionStatus = async () => {
   return (await Notifications.getPermissionsAsync()).status;
 };
 
+// Cached after registration so logout can unregister without a permission prompt.
+let registeredToken = null;
+
+const fetchExpoToken = async () => {
+  if (!Notifications || !Device.isDevice) return null;
+  const projectId = Constants.expoConfig?.extra?.eas?.projectId ?? Constants.easConfig?.projectId;
+  if (!projectId) return null;
+  const { data } = await Notifications.getExpoPushTokenAsync({ projectId });
+  return data;
+};
+
 /** Returns 'granted' | 'denied' | 'unsupported' | 'error'. Never throws. onError gets the real error for debugging. */
 export const registerForPush = async ({ ask = true, onError } = {}) => {
   if (!Notifications || !Device.isDevice) return 'unsupported';
@@ -55,13 +66,25 @@ export const registerForPush = async ({ ask = true, onError } = {}) => {
     if (status !== 'granted' && ask) status = (await Notifications.requestPermissionsAsync()).status;
     if (status !== 'granted') return 'denied';
 
-    const projectId = Constants.expoConfig?.extra?.eas?.projectId ?? Constants.easConfig?.projectId;
-    if (!projectId) return 'unsupported';
-    const { data: token } = await Notifications.getExpoPushTokenAsync({ projectId });
+    const token = await fetchExpoToken();
+    if (!token) return 'unsupported';
+    registeredToken = token;
     await prefsApi.registerDevice({ token, platform: Platform.OS });
     return 'granted';
   } catch (e) {
     onError?.(e);
     return 'error';
+  }
+};
+
+/** Best-effort server-side push unbinding on logout. Never throws. */
+export const unregisterForPush = async () => {
+  try {
+    const token = registeredToken ?? (await fetchExpoToken());
+    if (!token) return;
+    await unregisterDeviceToken(token);
+    registeredToken = null;
+  } catch {
+    // push cleanup is best-effort; sign-out must not fail on it
   }
 };

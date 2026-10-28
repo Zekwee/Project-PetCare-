@@ -88,30 +88,51 @@ const lightPastel = ['#FDE7C8', '#E4ECFB', '#F6E1EA', '#DDF1E8', '#EDE4FA', '#FE
 const darkPastel = ['#4A3A26', '#2C3A52', '#472836', '#234439', '#3A2D50', '#453A1C'];
 
 const lightTaskTypes = {
-  feeding: { label: 'Feeding', bg: '#FDE7C8', xp: 10 },
-  water: { label: 'Water', bg: '#E4ECFB', xp: 10 },
-  medication: { label: 'Medication', bg: '#F6E1EA', xp: 20 },
-  grooming: { label: 'Grooming', bg: '#DDF1E8', xp: 15 },
-  cleaning: { label: 'Cleaning', bg: '#EDE4FA', xp: 10 },
-  records: { label: 'Records', bg: '#FEF3C7', xp: 15 },
+  feeding: { label: 'Feeding', bg: '#FDE7C8', ink: '#7C4A03', xp: 10 },
+  water: { label: 'Water', bg: '#E4ECFB', ink: '#1E3A8A', xp: 10 },
+  medication: { label: 'Medication', bg: '#F6E1EA', ink: '#8E3B5C', xp: 20 },
+  grooming: { label: 'Grooming', bg: '#DDF1E8', ink: '#045943', xp: 15 },
+  cleaning: { label: 'Cleaning', bg: '#EDE4FA', ink: '#5B21B6', xp: 10 },
+  records: { label: 'Records', bg: '#FEF3C7', ink: '#8A5A00', xp: 15 },
 };
 const darkTaskTypes = {
-  feeding: { label: 'Feeding', bg: '#4A3A26', xp: 10 },
-  water: { label: 'Water', bg: '#2C3A52', xp: 10 },
-  medication: { label: 'Medication', bg: '#472836', xp: 20 },
-  grooming: { label: 'Grooming', bg: '#234439', xp: 15 },
-  cleaning: { label: 'Cleaning', bg: '#3A2D50', xp: 10 },
-  records: { label: 'Records', bg: '#453A1C', xp: 15 },
+  feeding: { label: 'Feeding', bg: '#4A3A26', ink: '#FCD9A8', xp: 10 },
+  water: { label: 'Water', bg: '#2C3A52', ink: '#B8CCF0', xp: 10 },
+  medication: { label: 'Medication', bg: '#472836', ink: '#F0BDD0', xp: 20 },
+  grooming: { label: 'Grooming', bg: '#234439', ink: '#A8E0C8', xp: 15 },
+  cleaning: { label: 'Cleaning', bg: '#3A2D50', ink: '#D8C4F5', xp: 10 },
+  records: { label: 'Records', bg: '#453A1C', ink: '#F5D88A', xp: 15 },
 };
 
-const shadowLight = Platform.select({
-  ios: { shadowColor: '#785A32', shadowOpacity: 0.1, shadowRadius: 14, shadowOffset: { width: 0, height: 6 } },
-  android: { borderWidth: 1, borderColor: '#EDE5D8' },
-  default: { boxShadow: '0 6px 22px rgba(120,90,50,0.10)' },
+// Member hue pairs — one stable hue per household member, ≥60° apart.
+const lightMemberHues = [
+  { tint: '#FDE7C8', ink: '#7C4A03' },
+  { tint: '#DCF1FF', ink: '#0A3A80' },
+  { tint: '#DDF1E8', ink: '#045943' },
+  { tint: '#F6E1EA', ink: '#8E3B5C' },
+  { tint: '#EDE4FA', ink: '#5B21B6' },
+];
+const darkMemberHues = [
+  { tint: '#4A3A26', ink: '#FCD9A8' },
+  { tint: '#243B55', ink: '#BFE0FF' },
+  { tint: '#234439', ink: '#A8E0C8' },
+  { tint: '#472836', ink: '#F0BDD0' },
+  { tint: '#3A2D50', ink: '#D8C4F5' },
+];
+
+const shadowLight = { borderWidth: 1, borderColor: '#E8E2D6' };
+const shadowDark = { borderWidth: 1, borderColor: '#3D332A' };
+
+// Real elevation — only for chrome that genuinely floats above content
+// (tab bar, FAB, bottom sheets, toasts). Cards and panels stay flat.
+const elevationLight = Platform.select({
+  ios: { shadowColor: '#785A32', shadowOpacity: 0.12, shadowRadius: 14, shadowOffset: { width: 0, height: 6 } },
+  android: { elevation: 6 },
+  default: { boxShadow: '0 6px 22px rgba(120,90,50,0.12)' },
 });
-const shadowDark = Platform.select({
+const elevationDark = Platform.select({
   ios: { shadowColor: '#000000', shadowOpacity: 0.35, shadowRadius: 14, shadowOffset: { width: 0, height: 6 } },
-  android: { borderWidth: 1, borderColor: '#3D332A' },
+  android: { elevation: 6 },
   default: { boxShadow: '0 6px 22px rgba(0,0,0,0.4)' },
 });
 
@@ -136,8 +157,19 @@ export const colors = getterObj(lightColors, darkColors);
 export const taskTypes = getterObj(lightTaskTypes, darkTaskTypes);
 
 // Function, not an object: shadow sits inside style arrays that RN dev-mode
-// deepFreezes, so it must return a fresh plain object per call.
+// deepFreezes, so it must return a fresh plain object per call. Flat by
+// design — "shadow()" is now the 1px border separation between surfaces.
 export const shadow = () => ({ ...active(shadowLight, shadowDark) });
+export const elevation = () => ({ ...active(elevationLight, elevationDark) });
+
+// Stable member hue: hash the member id (string or number) into the palette.
+export const memberTint = (memberId) => {
+  const hues = active(lightMemberHues, darkMemberHues);
+  const s = String(memberId ?? '');
+  let h = 0;
+  for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0;
+  return hues[h % hues.length];
+};
 
 // Real array — mutated in place so the reference stays stable for `petBg()`.
 export const pastel = [...lightPastel];
@@ -178,13 +210,13 @@ export const themedStyles = (build) => {
 };
 
 export const fonts = {
-  regular: 'Nunito_500Medium',
-  bold: 'Nunito_700Bold',
-  extra: 'Nunito_800ExtraBold',
-  black: 'Nunito_900Black',
+  regular: 'Manrope_400Regular',
+  bold: 'Manrope_600SemiBold',
+  extra: 'Manrope_700Bold',
+  black: 'Manrope_800ExtraBold',
 };
 
-export const radius = { card: 24, pill: 999, input: 16 };
+export const radius = { card: 20, pill: 999, input: 10 };
 
 export const speciesEmoji = { dog: '🐶', cat: '🐱', other: '🐰' };
 export const speciesLabel = { dog: 'Dogs', cat: 'Cats', other: 'Others' };

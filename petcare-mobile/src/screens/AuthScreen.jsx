@@ -1,5 +1,4 @@
 import * as Google from 'expo-auth-session/providers/google';
-import { LinearGradient } from 'expo-linear-gradient';
 import * as WebBrowser from 'expo-web-browser';
 import { Heart, Syringe, Utensils } from 'lucide-react-native';
 import { useEffect, useState } from 'react';
@@ -243,11 +242,8 @@ export default function AuthScreen() {
         <ScrollView contentContainerStyle={{ flexGrow: 1, paddingBottom: 32 }} keyboardShouldPersistTaps="handled">
           {/* Curved animated hero header matching the TikTok Foodie showcase */}
           <Animated.View style={headerStyle}>
-            <LinearGradient
-              colors={[colors.ember, colors.orangeDark, colors.orangeDeep]}
-              start={{ x: 0, y: 0 }}
-              end={{ x: 1, y: 1 }}
-              style={[styles.hero, { paddingTop: insets.top + 20 }]}>
+            <View
+              style={[styles.hero, { paddingTop: insets.top + 20, backgroundColor: colors.ember }]}>
               <View style={styles.heroGlow} pointerEvents="none" />
               <View style={styles.heroLeft}>
                 <View style={{ flexDirection: 'row', alignItems: 'baseline' }}>
@@ -281,7 +277,7 @@ export default function AuthScreen() {
                   <T size={68}>🐶</T>
                 </View>
               </Animated.View>
-            </LinearGradient>
+            </View>
           </Animated.View>
 
           <Animated.View style={[styles.formWrap, formStyle]}>
@@ -305,7 +301,7 @@ export default function AuthScreen() {
             ) : null}
 
             {isRegister ? (
-              <Field label="Your name" value={form.name} onChangeText={set('name')} placeholder="Coca" autoComplete="name" error={errors.name?.[0]} />
+              <Field label="Your name" value={form.name} onChangeText={set('name')} placeholder="Coca" autoComplete="name" maxLength={255} error={errors.name?.[0]} />
             ) : null}
             <Field
               label="Email"
@@ -315,6 +311,7 @@ export default function AuthScreen() {
               autoCapitalize="none"
               autoComplete="email"
               keyboardType="email-address"
+              maxLength={255}
               error={errors.email?.[0]}
             />
             {mode === 'reset' ? (
@@ -352,7 +349,7 @@ export default function AuthScreen() {
               />
             ) : null}
             {isRegister ? (
-              <Field label="Household name (optional)" value={form.household_name} onChangeText={set('household_name')} placeholder="Happy Paws Home" />
+              <Field label="Household name (optional)" value={form.household_name} onChangeText={set('household_name')} placeholder="Happy Paws Home" maxLength={255} />
             ) : null}
 
             {mode === 'login' ? (
@@ -364,7 +361,7 @@ export default function AuthScreen() {
                   setErrors({});
                   setNotice(null);
                 }}
-                style={{ alignSelf: 'flex-end', marginTop: -4, marginBottom: 12, minHeight: 32, justifyContent: 'center' }}>
+                style={({ pressed }) => ({ alignSelf: 'flex-end', marginTop: -4, marginBottom: 12, minHeight: 32, justifyContent: 'center', opacity: pressed ? 0.6 : 1 })}>
                 <T w="bold" size={13} color={colors.orangeDark}>
                   Forgot Password?
                 </T>

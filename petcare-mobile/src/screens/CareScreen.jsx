@@ -137,7 +137,7 @@ export default function CareScreen({ route, navigation }) {
         {tab === 'recent' ? RANGES.map(([d, label]) => <Chip key={d} label={label} on={days === d} onPress={() => setDays(d)} color={colors.mute} />) : null}
         <Chip label="Any type" on={type === null} onPress={() => setType(null)} color={colors.sageDark} />
         {Object.entries(taskTypes).map(([key, t]) => (
-          <Chip key={key} label={t.label} on={type === key} onPress={() => setType(key)} color={colors.sageDark} />
+          <Chip key={key} label={t.label} on={type === key} onPress={() => setType(key)} color={t.bg} ink={t.ink} />
         ))}
       </View>
 

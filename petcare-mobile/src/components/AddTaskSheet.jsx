@@ -5,7 +5,7 @@ import { Pressable, ScrollView, View } from 'react-native';
 
 import { refreshData, useMembers, usePets } from '../hooks/useApi';
 import { errorMessage, fieldErrors, taskApi } from '../services/api';
-import { colors, speciesEmoji, taskTypes, themedStyles } from '../theme';
+import { colors, memberTint, speciesEmoji, taskTypes, themedStyles } from '../theme';
 import { splitScheduleWarnings } from '../utils/care';
 import { confirmDialog, notify } from '../utils/dialog';
 import { parseTime12, shortDay } from '../utils/format';
@@ -238,13 +238,13 @@ const ALL = 'all';
             })}
           </View>
           {customName ? (
-            <Field label="Task name (optional)" value={title} onChangeText={setTitle} placeholder={`e.g. Give Browny his vitamins`} />
+            <Field label="Task name (optional)" value={title} onChangeText={setTitle} maxLength={150} placeholder={`e.g. Give Browny his vitamins`} />
           ) : (
             <Pressable
               accessibilityRole="button"
               accessibilityLabel="Add a custom task name"
               onPress={() => setCustomName(true)}
-              style={styles.customNameBtn}>
+              style={({ pressed }) => [styles.customNameBtn, pressed && { opacity: 0.6 }]}>
               <Plus size={15} color={colors.sageDark} strokeWidth={2.6} />
               <T w="extra" size={13} color={colors.sageDark}>
                 Name this task (optional)
@@ -296,7 +296,7 @@ const ALL = 'all';
           <Row>
             <Chip label="Anyone" on={assignee === null} onPress={() => setAssignee(null)} color={colors.sageDark} />
             {members.data?.map((m) => (
-              <Chip key={m.id} label={`${m.avatar} ${m.name}`} on={assignee === m.id} onPress={() => setAssignee(m.id)} color={colors.sageDark} />
+              <Chip key={m.id} label={`${m.avatar} ${m.name}`} on={assignee === m.id} onPress={() => setAssignee(m.id)} color={memberTint(m.id).tint} ink={memberTint(m.id).ink} />
             ))}
           </Row>
           {error ? (

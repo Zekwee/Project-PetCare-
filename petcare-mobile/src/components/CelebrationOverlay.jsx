@@ -11,7 +11,7 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 
-import { colors, radius, shadow, themedStyles } from '../theme';
+import { colors, elevation, radius, themedStyles } from '../theme';
 import { EASE_IN_OUT, EASE_OUT, hapticSuccess, T, useReducedMotion } from './ui';
 
 const isWeb = Platform.OS === 'web';
@@ -345,7 +345,7 @@ export default function CelebrationOverlay({ celebration, onDismiss }) {
 
           <Animated.View
             accessibilityViewIsModal
-            style={[styles.card, shadow(), { borderColor: kindColor }, cardStyle]}>
+            style={[styles.card, elevation(), { borderColor: kindColor }, cardStyle]}>
             <View style={styles.iconStage}>
               {!reduced ? (
                 <>

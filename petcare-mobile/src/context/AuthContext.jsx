@@ -1,10 +1,14 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import { Platform } from 'react-native';
 
 import { authApi, bootCache, dashboardApi, householdApi, notificationsApi, setUnauthorizedHandler, tokenStore } from '../services/api';
-import { registerForPush } from '../services/push';
+import { registerForPush, unregisterForPush } from '../services/push';
 
 const AuthContext = createContext(null);
+
+// Same conditional native require as AuthScreen — absent on web and in Expo Go.
+const NativeSignin = Platform.OS === 'web' ? null : require('@react-native-google-signin/google-signin');
 
 function compactDashboard(d) {
   if (!d) return null;
@@ -113,12 +117,24 @@ export function AuthProvider({ children }) {
       },
       resendVerification: () => authApi.resendVerification(),
       logout: async () => {
+        // Sever the server→device push binding while the API token is still valid.
+        try {
+          await unregisterForPush();
+        } catch {
+          // best-effort; continue with logout
+        }
         try {
           await authApi.logout();
         } catch {
           // token may already be invalid; sign out locally regardless
         }
         await tokenStore.remove();
+        // Drop the Google provider session so the next device user must pick an account.
+        try {
+          await NativeSignin?.GoogleSignin.signOut();
+        } catch {
+          // native module unavailable or no Google session — ignore
+        }
         signedOut();
       },
       switchHousehold: async (id) => {

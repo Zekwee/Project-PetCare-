@@ -16,8 +16,8 @@ import {
   Syringe,
   Utensils,
 } from 'lucide-react-native';
-import { useState } from 'react';
-import { Image, Linking, Pressable, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
+import { useEffect, useState } from 'react';
+import { Image, Linking, Modal, Pressable, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import AddPetSheet from '../components/AddPetSheet';
@@ -40,11 +40,10 @@ import {
   StatusPill,
   T,
 } from '../components/ui';
-import { useAssistant } from '../context/AssistantContext';
 import { useAuth } from '../context/AuthContext';
 import { refreshData, useCompleteTask, usePet, useRecentCare, useRecords, useTasks, useUpcomingCare } from '../hooks/useApi';
 import { errorMessage, filePart, petApi, downloadPetRecordsPdf } from '../services/api';
-import { colors, radius, shadow, speciesLabel, taskTypes, themedStyles, themedObj } from '../theme';
+import { colors, radius, speciesLabel, taskTypes, themedStyles, themedObj } from '../theme';
 import { confirmDialog, notify } from '../utils/dialog';
 import { dayRange, formatDate, formatShortDate, formatTime, lastFedText } from '../utils/format';
 import { chooseImageSource, pickImage } from '../utils/pickImage';
@@ -116,14 +115,14 @@ function StatBox({ icon: Icon, iconColor = colors.orangeDark, value, label, onPr
   );
 }
 
-const Row = ({ icon: Icon, bg, title, sub, right, onPress }) => (
+const Row = ({ icon: Icon, bg, ink, title, sub, right, onPress }) => (
   <PressableScale
     accessibilityRole={onPress ? 'button' : undefined}
     disabled={!onPress}
     onPress={onPress}
     style={{ padding: 12, flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 56 }}>
     <IconBox bg={bg} size={42}>
-      <Icon size={20} color={colors.ink} />
+      <Icon size={20} color={ink ?? colors.ink} />
     </IconBox>
     <View style={{ flex: 1 }}>
       <T w="extra" size={15}>
@@ -157,7 +156,13 @@ export default function PetDetailScreen({ route, navigation }) {
   const [selectedRecord, setSelectedRecord] = useState(null);
   const [feeding, setFeeding] = useState(false);
   const [exporting, setExporting] = useState(false);
-  const assistant = useAssistant();
+  const [gallery, setGallery] = useState([]);
+  const [galleryBusy, setGalleryBusy] = useState(false);
+  const [viewer, setViewer] = useState(null);
+
+  useEffect(() => {
+    petApi.photos(petId).then(setGallery).catch(() => {});
+  }, [petId]);
 
   const refetchAll = () =>
     Promise.all([
@@ -180,9 +185,8 @@ export default function PetDetailScreen({ route, navigation }) {
     } else if (action.type === 'edit_pet') {
       setEditOpen(true);
     } else if (action.type === 'ask_paw') {
-      assistant?.reset?.();
-      if (action.prompt) assistant?.send?.(action.prompt);
-      navigation.navigate('Tabs', { screen: 'Vet' });
+      // Prefill the composer only — the user reviews and sends explicitly.
+      navigation.navigate('Tabs', { screen: 'Paw AI', params: { prefill: action.prompt } });
     }
   };
 
@@ -193,9 +197,41 @@ export default function PetDetailScreen({ route, navigation }) {
       const url = await downloadPetRecordsPdf(petId);
       await Linking.openURL(url);
     } catch (e) {
-      notify(errorMessage(e, "Couldn't export the PDF right now."));
+      notify(errorMessage(e, "Couldn't export the PDF right now."), 'error');
     } finally {
       setExporting(false);
+    }
+  };
+
+  const addGalleryPhoto = () =>
+    chooseImageSource(async (source) => {
+      const picked = await pickImage(source, source === 'library' ? { allowsMultipleSelection: true, selectionLimit: 9 } : {});
+      const assets = Array.isArray(picked) ? picked : picked ? [picked] : [];
+      if (!assets.length) return;
+      setGalleryBusy(true);
+      try {
+        const added = [];
+        for (const asset of assets) {
+          const body = new FormData();
+          body.append('photo', await filePart(asset, 'pet.jpg'));
+          added.push(await petApi.uploadPhoto(petId, body));
+        }
+        setGallery((g) => [...added.reverse(), ...g]);
+      } catch (e) {
+        notify('Could not add photo', errorMessage(e), 'error');
+      } finally {
+        setGalleryBusy(false);
+      }
+    }, 'Gallery photo');
+
+  const removeGalleryPhoto = async (photo) => {
+    const ok = await confirmDialog({ title: 'Delete this photo?', message: 'This cannot be undone.', confirmText: 'Delete', cancelText: 'Keep' });
+    if (!ok) return;
+    try {
+      await petApi.deletePhoto(photo.id);
+      setGallery((g) => g.filter((x) => x.id !== photo.id));
+    } catch (e) {
+      notify('Could not delete photo', errorMessage(e), 'error');
     }
   };
 
@@ -215,7 +251,7 @@ export default function PetDetailScreen({ route, navigation }) {
         });
         if (again) await feed(true);
       } else {
-        notify('Could not log feeding', errorMessage(e));
+        notify('Could not log feeding', errorMessage(e), 'error');
       }
     } finally {
       setFeeding(false);
@@ -232,7 +268,7 @@ export default function PetDetailScreen({ route, navigation }) {
         await petApi.update(petId, body);
         await refreshData(qc);
       } catch (e) {
-        notify('Could not update photo', errorMessage(e));
+        notify('Could not update photo', errorMessage(e), 'error');
       }
     }, 'Pet photo');
 
@@ -448,6 +484,7 @@ export default function PetDetailScreen({ route, navigation }) {
                         key={`t${t.id}`}
                         icon={taskIcons[t.type] ?? Utensils}
                         bg={taskTypes[t.type]?.bg ?? colors.peach}
+                        ink={taskTypes[t.type]?.ink}
                         title={t.title}
                         sub={t.assignee ? `Assigned to ${t.assignee.name}` : t.group === 'overdue' ? 'Overdue' : 'Care task'}
                         onPress={() => navigation.navigate('Tabs', { screen: 'Schedule', params: { date: t.due_at } })}
@@ -483,8 +520,8 @@ export default function PetDetailScreen({ route, navigation }) {
                       key={r.id}
                       accessibilityRole="button"
                       onPress={() => setSelectedRecord(r)}
-                      style={{ flexDirection: 'row', justifyContent: 'space-between', paddingVertical: 4 }}>
-                      <T w="regular" size={14} color={colors.mute}>
+                      style={({ pressed }) => ({ flexDirection: 'row', justifyContent: 'space-between', paddingVertical: 4, opacity: pressed ? 0.6 : 1 })}>
+                      <T w="regular" size={14} color={colors.mute} numberOfLines={1} style={{ flex: 1, marginRight: 8 }}>
                         {r.title}
                       </T>
                       <T w="extra" size={14}>
@@ -640,9 +677,22 @@ export default function PetDetailScreen({ route, navigation }) {
 
           {tab === 'Gallery' ? (
             <View style={{ gap: 12 }}>
-              <SectionTitle right={<PrimaryButton title="Change photo" small onPress={changePhoto} />}>Gallery</SectionTitle>
+              <SectionTitle
+                right={
+                  <View style={{ flexDirection: 'row', gap: 8 }}>
+                    <PrimaryButton title="Add photo" small color={colors.white} textColor={colors.ink} loading={galleryBusy} onPress={addGalleryPhoto} />
+                    <PrimaryButton title="Change photo" small onPress={changePhoto} />
+                  </View>
+                }>
+                Gallery
+              </SectionTitle>
               <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
                 <PetPhoto pet={p} height={110} radius={16} emojiSize={36} style={{ width: '31.5%' }} />
+                {gallery.map((g) => (
+                  <Pressable key={g.id} onPress={() => setViewer(g.url)} onLongPress={() => removeGalleryPhoto(g)} accessibilityLabel="Gallery photo, long-press to delete" style={({ pressed }) => ({ width: '31.5%', opacity: pressed ? 0.7 : 1 })}>
+                    <Image source={{ uri: g.url }} style={{ width: '100%', height: 110, borderRadius: 16, backgroundColor: colors.track }} />
+                  </Pressable>
+                ))}
                 {photos.map((r) => (
                   <Image
                     key={r.id}
@@ -652,7 +702,7 @@ export default function PetDetailScreen({ route, navigation }) {
                   />
                 ))}
               </View>
-              {!p.photo_url && !photos.length ? (
+              {!p.photo_url && !gallery.length && !photos.length ? (
                 <T w="regular" size={14} color={colors.mute}>
                   Add a photo, or scan documents to see them here.
                 </T>
@@ -672,6 +722,11 @@ export default function PetDetailScreen({ route, navigation }) {
         defaultType={taskPreset?.type}
         defaultTitle={taskPreset?.title}
       />
+      <Modal visible={!!viewer} transparent animationType="fade" onRequestClose={() => setViewer(null)}>
+        <Pressable style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.92)', justifyContent: 'center' }} onPress={() => setViewer(null)} accessibilityLabel="Close photo viewer">
+          {viewer ? <Image source={{ uri: viewer }} style={{ width: '100%', height: '80%' }} resizeMode="contain" /> : null}
+        </Pressable>
+      </Modal>
     </View>
   );
 }
@@ -730,7 +785,6 @@ const styles = themedStyles(() => ({
     justifyContent: 'center',
     borderWidth: 1,
     borderColor: colors.neutral,
-    ...shadow(),
   },
   statIconWrap: {
     width: 30,
@@ -764,7 +818,6 @@ const styles = themedStyles(() => ({
     gap: 12,
     borderWidth: 1,
     borderColor: colors.neutral,
-    ...shadow(),
   },
   feedMeta: {
     flex: 1,

@@ -259,14 +259,14 @@ export function PrimaryButton({ title, onPress, loading, disabled, icon, color =
         style,
       ]}>
       {loading ? <ActivityIndicator color={textColor} /> : icon}
-      <T w="extra" size={small ? 14 : 16} color={textColor}>
+      <T w="extra" size={small ? 14 : 16} color={textColor} numberOfLines={1} style={{ flexShrink: 1 }}>
         {title}
       </T>
     </PressableScale>
   );
 }
 
-export const Chip = ({ label, icon, on, onPress, color = colors.orangeDark }) => (
+export const Chip = ({ label, icon, on, onPress, color = colors.orangeDark, ink }) => (
   <PressableScale
     accessibilityRole="button"
     accessibilityState={{ selected: !!on }}
@@ -284,7 +284,7 @@ export const Chip = ({ label, icon, on, onPress, color = colors.orangeDark }) =>
       borderColor: on ? 'transparent' : colors.track,
     }}>
     {icon}
-    <T w="extra" size={14} color={on ? colors.onAccent : colors.ink}>
+    <T w="extra" size={14} color={on ? (ink ?? colors.onAccent) : colors.ink} numberOfLines={1} style={{ maxWidth: 220 }}>
       {label}
     </T>
   </PressableScale>
@@ -308,9 +308,9 @@ export const StatusPill = ({ label, ok, style }) => (
   </View>
 );
 
-export const IconBox = ({ bg, size = 44, round, children }) => (
+export const IconBox = ({ bg, size = 44, round, radius: r, children }) => (
   <View
-    style={{ width: size, height: size, borderRadius: round ? size / 2 : 14, backgroundColor: bg, alignItems: 'center', justifyContent: 'center' }}>
+    style={{ width: size, height: size, borderRadius: round ? size / 2 : (r ?? 10), backgroundColor: bg, alignItems: 'center', justifyContent: 'center' }}>
     {children}
   </View>
 );
@@ -417,8 +417,9 @@ export const SectionTitle = ({ children, right }) => (
   </View>
 );
 
-export function Field({ label, error, style, secureTextEntry, children, ...props }) {
+export function Field({ label, error, style, secureTextEntry, children, onFocus, onBlur, ...props }) {
   const [hidden, setHidden] = useState(true);
+  const [focused, setFocused] = useState(false);
   const Icon = hidden ? Eye : EyeOff;
   return (
     <View style={{ marginBottom: 12 }}>
@@ -433,6 +434,14 @@ export function Field({ label, error, style, secureTextEntry, children, ...props
           placeholderTextColor={colors.mute}
           secureTextEntry={secureTextEntry && hidden}
           {...props}
+          onFocus={(e) => {
+            setFocused(true);
+            onFocus?.(e);
+          }}
+          onBlur={(e) => {
+            setFocused(false);
+            onBlur?.(e);
+          }}
           style={[
             {
               minHeight: 48,
@@ -444,7 +453,7 @@ export function Field({ label, error, style, secureTextEntry, children, ...props
               fontSize: 15,
               color: colors.ink,
               borderWidth: 1,
-              borderColor: error ? colors.red : colors.border,
+              borderColor: error ? colors.red : focused ? colors.sageDark : colors.border,
             },
             style,
           ]}
@@ -454,7 +463,7 @@ export function Field({ label, error, style, secureTextEntry, children, ...props
             accessibilityRole="button"
             accessibilityLabel={hidden ? 'Show password' : 'Hide password'}
             onPress={() => setHidden((h) => !h)}
-            style={{ position: 'absolute', right: 0, top: 0, bottom: 0, width: 48, alignItems: 'center', justifyContent: 'center' }}>
+            style={({ pressed }) => ({ position: 'absolute', right: 0, top: 0, bottom: 0, width: 48, alignItems: 'center', justifyContent: 'center', opacity: pressed ? 0.5 : 1 })}>
             <Icon size={20} color={colors.mute} />
           </Pressable>
         ) : null}

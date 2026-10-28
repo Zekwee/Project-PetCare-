@@ -1,4 +1,3 @@
-import { LinearGradient } from 'expo-linear-gradient';
 import { ArrowRight, ChevronRight, Heart, PawPrint, Syringe, Utensils } from 'lucide-react-native';
 import { useEffect, useRef, useState } from 'react';
 import { Pressable, RefreshControl, ScrollView, View } from 'react-native';
@@ -35,7 +34,7 @@ import {
 import { useAuth } from '../context/AuthContext';
 import { useDashboard } from '../hooks/useApi';
 import { errorMessage } from '../services/api';
-import { colors, shadow, speciesLabel, themedStyles } from '../theme';
+import { colors, shadow, speciesLabel, taskTypes, themedStyles } from '../theme';
 import { upcomingSummary } from '../utils/care';
 import { formatDate } from '../utils/format';
 
@@ -47,7 +46,7 @@ const CATEGORIES = [
 ];
 
 const SeeAll = ({ label, onPress }) => (
-  <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={onPress} hitSlop={8} style={{ minHeight: 44, justifyContent: 'center' }}>
+  <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={onPress} hitSlop={8} style={({ pressed }) => ({ minHeight: 44, justifyContent: 'center', opacity: pressed ? 0.6 : 1 })}>
     <T w="extra" size={14} color={colors.orangeDark}>
       See All
     </T>
@@ -121,14 +120,9 @@ function CategoryCapsule({ item, index, active, onPress, catsIn, bob, reduced })
           if (!active) hapticSelection();
           onPress();
         }}
-        style={styles.catPress}>
+        style={({ pressed }) => [styles.catPress, pressed && { opacity: 0.7 }]}>
         {active ? (
-          <LinearGradient
-            colors={[colors.ember, colors.orangeDark, colors.orangeDeep]}
-            start={{ x: 0, y: 0 }}
-            end={{ x: 0.9, y: 1 }}
-            style={styles.catPill}
-          />
+          <View style={[styles.catPill, { backgroundColor: colors.ember }]} />
         ) : (
           <View style={[styles.catPill, styles.catPillIdle]} />
         )}
@@ -167,13 +161,11 @@ function LivingHeroBanner({ onShowAllPets }) {
     <View
       style={[
         {
-          borderRadius: 28,
+          borderRadius: 20,
           padding: 20,
           minHeight: 186,
           backgroundColor: colors.track,
           overflow: 'hidden',
-          borderWidth: 2,
-          borderColor: colors.cream,
         },
         shadow(),
       ]}>
@@ -363,11 +355,8 @@ export default function HomeScreen({ navigation }) {
         {/* Single continuous curved terracotta-amber header backdrop:
             At 0–220ms it shows the "PetCare+." brand watermark (like "Foodie." at 13s in the reference),
             then cross-fades & pops into the Profile Row (Avatar + Household + Name + XP + Bell)! */}
-        <LinearGradient
-          colors={[colors.ember, colors.orangeDark, colors.orangeDeep]}
-          start={{ x: 0, y: 0 }}
-          end={{ x: 1, y: 1 }}
-          style={[styles.heroHeaderBackdrop, { paddingTop: insets.top + 12 }]}>
+        <View
+          style={[styles.heroHeaderBackdrop, { paddingTop: insets.top + 12, backgroundColor: colors.ember }]}>
           <View style={styles.headerGlow} pointerEvents="none" />
 
           {/* Pre-profile brand watermark ("PetCare+.") that holds first then fades upward */}
@@ -397,7 +386,7 @@ export default function HomeScreen({ navigation }) {
               onOpenPet={(petId) => navigation.navigate('PetDetail', { petId })}
             />
           </Animated.View>
-        </LinearGradient>
+        </View>
 
         <View style={{ marginTop: -76 }}>
           <View style={{ padding: 20, paddingTop: 0, gap: 20 }} onLayout={(e) => (offsets.current.body = e.nativeEvent.layout.y)}>
@@ -455,8 +444,8 @@ export default function HomeScreen({ navigation }) {
 
                 <View style={{ flexDirection: 'row', gap: 12 }}>
                   <SummaryCard label="Total Pets" value={data.counts.pets} emoji="🐾" bg={colors.track} onPress={showAllPets} />
-                  <SummaryCard label="Care Tasks Today" value={data.counts.tasks_today} emoji="✅" bg={colors.mint} onPress={() => goTab('Schedule')} />
-                  <SummaryCard label="Upcoming Care" value={data.counts.upcoming_care} emoji="🔔" bg={colors.yellow} onPress={() => openCare('upcoming')} />
+                  <SummaryCard label="Care Tasks Today" value={data.counts.tasks_today} emoji="✅" bg={colors.mint} ink={taskTypes.grooming.ink} onPress={() => goTab('Schedule')} />
+                  <SummaryCard label="Upcoming Care" value={data.counts.upcoming_care} emoji="🔔" bg={colors.yellow} ink={taskTypes.records.ink} onPress={() => openCare('upcoming')} />
                 </View>
 
                 <View>

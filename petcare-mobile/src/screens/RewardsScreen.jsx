@@ -9,7 +9,7 @@ import { Card, ErrorState, FadeIn, PressableScale, ProgressBar, SectionTitle, Sk
 import { useAuth } from '../context/AuthContext';
 import { useRewards } from '../hooks/useApi';
 import { errorMessage } from '../services/api';
-import { colors } from '../theme';
+import { colors, memberTint } from '../theme';
 
 export default function RewardsScreen({ navigation }) {
   const { user } = useAuth();
@@ -114,7 +114,7 @@ export default function RewardsScreen({ navigation }) {
                 <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
                   <View style={{ flexDirection: 'row' }}>
                     {progress.members.map((m, i) => (
-                      <View key={m.id} style={{ marginLeft: i ? -8 : 0, width: 40, height: 40, borderRadius: 20, backgroundColor: colors.peach, borderWidth: 2, borderColor: colors.white, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>
+                      <View key={m.id} style={{ marginLeft: i ? -8 : 0, width: 40, height: 40, borderRadius: 20, backgroundColor: memberTint(m.id).tint, borderWidth: 2, borderColor: colors.white, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>
                         {m.avatar_photo_url ? <Image source={{ uri: m.avatar_photo_url }} style={{ width: 36, height: 36 }} /> : <T size={20}>{m.avatar}</T>}
                       </View>
                     ))}

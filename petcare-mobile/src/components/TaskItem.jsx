@@ -1,5 +1,5 @@
 import { Check, Droplets, FileText, MoreHorizontal, Pill, Scissors, Sparkles, Utensils } from 'lucide-react-native';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 import { View } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withSequence, withTiming } from 'react-native-reanimated';
 
@@ -19,8 +19,7 @@ export const taskSubtitle = (task) => {
 };
 
 export default function TaskItem({ task, next, onComplete, onManage, busy }) {
-  const [optimisticDone, setOptimisticDone] = useState(false);
-  const done = !!task.completed_at || optimisticDone;
+  const done = !!task.completed_at;
   const reduced = useReducedMotion();
   const prevDone = useRef(done);
   const dotScale = useSharedValue(1);
@@ -50,7 +49,6 @@ export default function TaskItem({ task, next, onComplete, onManage, busy }) {
   const handleComplete = () => {
     if (done || busy || (!done && task.can_complete === false)) return;
     prevDone.current = true;
-    setOptimisticDone(true);
     triggerPop();
     onComplete?.(task);
   };
@@ -128,7 +126,7 @@ export default function TaskItem({ task, next, onComplete, onManage, busy }) {
             shadow(),
           ]}>
           <IconBox bg={taskTypes[task.type]?.bg ?? colors.yellow} size={40}>
-            <Icon size={20} color={colors.ink} />
+            <Icon size={20} color={taskTypes[task.type]?.ink ?? colors.ink} />
           </IconBox>
           <View style={{ flex: 1 }}>
             <T w="extra" size={15} numberOfLines={1}>

@@ -66,7 +66,7 @@ export default function RecordDetailModal({ record, petName, onClose }) {
       await refreshData(qc);
       onClose?.();
     } catch (e) {
-      notify('Could not delete record', errorMessage(e));
+      notify('Could not delete record', errorMessage(e), 'error');
     } finally {
       setDeleting(false);
     }

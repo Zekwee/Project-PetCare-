@@ -81,6 +81,7 @@ export default function HouseholdSheet({ visible, onClose }) {
       notify(
         `Joined ${res.household?.name ?? 'household'}!`,
         res.message ?? 'Your account is now synced with this household.',
+        'success',
       );
     } catch (e) {
       setError(errorMessage(e));
@@ -214,7 +215,7 @@ export default function HouseholdSheet({ visible, onClose }) {
             </PressableScale>
           ))}
           <View style={{ marginTop: 12 }}>
-            <Field label="Create a new household" value={name} onChangeText={setName} placeholder="e.g. Beach House" error={error} />
+            <Field label="Create a new household" value={name} onChangeText={setName} placeholder="e.g. Beach House" maxLength={255} error={error} />
             <PrimaryButton title="Create household" loading={busy} disabled={!name.trim()} onPress={() => run(() => createHousehold({ name: name.trim() }).then(() => setName('')))} />
           </View>
         </ScrollView>

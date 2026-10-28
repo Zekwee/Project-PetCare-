@@ -11,12 +11,12 @@ const whenText = (iso, group) => (group === 'today' ? formatTime(iso) : `${forma
 
 const pillBlock = { alignSelf: 'stretch', alignItems: 'center' };
 
-function RowShell({ icon: Icon = FileText, bg, title, subtitle, right, onPress, label }) {
+function RowShell({ icon: Icon = FileText, bg, ink, title, subtitle, right, onPress, label }) {
   return (
     <PressableScale accessibilityRole={onPress ? 'button' : undefined} accessibilityLabel={label} disabled={!onPress} onPress={onPress}>
       <Card style={{ padding: 12, flexDirection: 'row', alignItems: 'center', gap: 12 }}>
         <IconBox bg={bg} size={44}>
-          <Icon size={20} color={colors.ink} />
+          <Icon size={20} color={ink ?? colors.ink} />
         </IconBox>
         <View style={{ flex: 1 }}>
           <T w="extra" size={15} numberOfLines={2}>
@@ -43,6 +43,7 @@ export function UpcomingRow({ item, onPress, onComplete, busy }) {
     <RowShell
       icon={taskIcons[item.type]}
       bg={taskTypes[item.type]?.bg ?? colors.yellow}
+      ink={taskTypes[item.type]?.ink}
       title={item.title}
       subtitle={subtitle}
       onPress={onPress}
@@ -81,6 +82,7 @@ export function RecentRow({ item, onPress }) {
     <RowShell
       icon={feeding ? Utensils : taskIcons[item.type]}
       bg={taskTypes[item.type]?.bg ?? colors.yellow}
+      ink={taskTypes[item.type]?.ink}
       title={title}
       subtitle={recentSubtitle(item)}
       onPress={onPress}

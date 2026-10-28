@@ -40,7 +40,7 @@ function MemberForm({ onClose }) {
       await householdApi.addMember({ email: email.trim(), role });
       await qc.invalidateQueries();
       onClose();
-      notify('Invite sent', `We emailed ${email.trim()} an invite code. They join once they enter it in the app — they'll stay pending until then.`);
+      notify('Invite sent', `We emailed ${email.trim()} an invite code. They join once they enter it in the app — they'll stay pending until then.`, 'success');
     } catch (e) {
       setError(fieldErrors(e).email?.[0] ?? errorMessage(e));
     } finally {
@@ -147,6 +147,7 @@ function MemberForm({ onClose }) {
             autoCapitalize="none"
             autoComplete="email"
             keyboardType="email-address"
+            maxLength={255}
             error={error}
           />
           <PrimaryButton title="Send invite" loading={busy} disabled={!email.trim()} onPress={saveEmail} />

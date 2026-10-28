@@ -39,9 +39,9 @@ function InfoForm({ pet, onClose }) {
 
   return (
     <BottomSheet visible onClose={onClose} title={`${pet.name}'s health info`}>
-      <Field label="Allergies" value={form.allergies} onChangeText={set('allergies')} placeholder="e.g. Chicken, Wheat, Pollen" error={errors.allergies?.[0]} />
-      <Field label="Current medications" value={form.medications} onChangeText={set('medications')} placeholder="e.g. Heartgard, Flea preventive" error={errors.medications?.[0]} />
-      <Field label="Medical conditions" value={form.conditions} onChangeText={set('conditions')} placeholder="e.g. Arthritis, Skin sensitivity" error={errors.conditions?.[0]} />
+      <Field label="Allergies" value={form.allergies} onChangeText={set('allergies')} placeholder="e.g. Chicken, Wheat, Pollen" maxLength={500} error={errors.allergies?.[0]} />
+      <Field label="Current medications" value={form.medications} onChangeText={set('medications')} placeholder="e.g. Heartgard, Flea preventive" maxLength={500} error={errors.medications?.[0]} />
+      <Field label="Medical conditions" value={form.conditions} onChangeText={set('conditions')} placeholder="e.g. Arthritis, Skin sensitivity" maxLength={500} error={errors.conditions?.[0]} />
       {error && !Object.keys(errors).length ? (
         <T w="bold" size={13} color={colors.red} style={{ marginBottom: 8 }}>
           {error}

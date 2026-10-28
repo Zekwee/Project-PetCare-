@@ -38,7 +38,7 @@ export default function ScannedDocumentView({ rawText }) {
           <Pressable
             accessibilityRole="button"
             onPress={() => setShowRaw((v) => !v)}
-            style={{ paddingHorizontal: 10, paddingVertical: 4, borderRadius: 999, backgroundColor: colors.cream, borderWidth: 1, borderColor: colors.border }}>
+            style={({ pressed }) => ({ paddingHorizontal: 10, paddingVertical: 4, borderRadius: 999, backgroundColor: colors.cream, borderWidth: 1, borderColor: colors.border, opacity: pressed ? 0.6 : 1 })}>
             <T w="bold" size={11} color={colors.orangeDark}>
               {showRaw ? 'Structured view' : 'Raw OCR text'}
             </T>

@@ -14,6 +14,7 @@ nul
 *.local.json
 training/real_conversations.jsonl
 training/dataset_staging.jsonl
+*.gguf
 petcare-mockup/dist/
 petcare-mobile/.git-off/
 petcare-mobile/.git-off/

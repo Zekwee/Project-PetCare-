@@ -21,7 +21,7 @@ class VerifyEmailCode extends Notification
     {
         return (new MailMessage)
             ->subject('Your PetCare+ verification code')
-            ->greeting("Hi {$notifiable->name}!")
+            ->greeting(($notifiable->name ?? null) ? "Hi {$notifiable->name}!" : 'Hi!')
             ->line('Enter this code in the app to verify your email address:')
             ->line("**{$this->code}**")
             ->line('This code expires in '.config('petcare.email_verification.code_ttl_minutes').' minutes. If you did not create a PetCare+ account, you can ignore this email.');

@@ -200,9 +200,10 @@ class HouseholdController extends Controller
         }
         $user->update(['current_household_id' => $household->id]);
 
-        if (isset($invite['email'])) {
-            Cache::forget("hh_invite:{$code}");
-        }
+        // Every invite is single-use — a saved QR screenshot must not open the door again.
+        Cache::forget("hh_invite:{$code}");
+        $setKey = "hh_invites:{$household->id}";
+        Cache::put($setKey, array_values(array_diff(Cache::get($setKey, []), [$code])), now()->addHours(24));
         $user->appNotifications()->where('key', "household-invite:{$household->id}")->delete();
 
         $roleLabel = $role === 'helper' ? 'Pet helper' : 'Caregiver';

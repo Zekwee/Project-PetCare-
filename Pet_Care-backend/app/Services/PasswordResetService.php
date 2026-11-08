@@ -12,6 +12,9 @@ class PasswordResetService
 {
     private const DAILY_MAIL_LIMIT = 5;
 
+    /** Max failed reset attempts per account per 24h — survives code re-issues. */
+    private const FAIL_BUDGET = 10;
+
     public function send(User $user): void
     {
         $cooldownKey = "pw_reset_cooldown:{$user->id}";
@@ -37,20 +40,30 @@ class PasswordResetService
     {
         $key = "pw_reset:{$user->id}";
         $attemptsKey = "pw_reset_attempts:{$user->id}";
+
+        // Per-account failure budget: atomic increment BEFORE the hash check, and it is
+        // NOT cleared when a new code is issued — fresh codes cannot reset it.
+        $budgetKey = "pw_reset_fails:{$user->id}";
+        Cache::add($budgetKey, 0, now()->addHours(24));
+        if (Cache::increment($budgetKey) > self::FAIL_BUDGET) {
+            Cache::forget($key);
+            Cache::forget($attemptsKey);
+            throw ValidationException::withMessages(['code' => ['Too many attempts. Try again tomorrow.']]);
+        }
+
         $hash = Cache::get($key);
         if (! $hash || ! Hash::check($code, $hash)) {
-            $attempts = (int) Cache::get($attemptsKey, 0) + 1;
-            if ($attempts >= 5) {
+            Cache::add($attemptsKey, 0, now()->addMinutes(config('petcare.email_verification.code_ttl_minutes')));
+            if (Cache::increment($attemptsKey) >= 5) {
                 Cache::forget($key);
                 Cache::forget($attemptsKey);
-            } else {
-                Cache::put($attemptsKey, $attempts, now()->addMinutes(config('petcare.email_verification.code_ttl_minutes')));
             }
             throw ValidationException::withMessages(['code' => ['That code is wrong or expired. Request a new one and try again.']]);
         }
 
         Cache::forget($key);
         Cache::forget($attemptsKey);
+        Cache::forget($budgetKey);
         Cache::forget("mail_daily:{$user->id}:".now()->toDateString());
     }
 }

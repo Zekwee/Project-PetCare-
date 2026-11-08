@@ -178,7 +178,7 @@ it('still allows QR invites without an email to be accepted by anyone', function
         ->assertOk()->assertJsonPath('household.id', $household->id);
 });
 
-it('consumes an email invite on accept but keeps QR invites reusable', function () {
+it('consumes every invite on accept — email and QR codes are single-use', function () {
     Notification::fake();
     [$owner, $household] = authMember();
     [$invitee] = authMember('caregiver');
@@ -204,7 +204,8 @@ it('consumes an email invite on accept but keeps QR invites reusable', function 
     Sanctum::actingAs($joiner1);
     $this->postJson('/api/households/invite/accept', ['code' => $qrCode])->assertOk();
     Sanctum::actingAs($joiner2);
-    $this->postJson('/api/households/invite/accept', ['code' => $qrCode])->assertOk();
+    $this->postJson('/api/households/invite/accept', ['code' => $qrCode])
+        ->assertUnprocessable()->assertJsonValidationErrors('code');
 });
 
 it('pushes an invite notification to registered members only', function () {

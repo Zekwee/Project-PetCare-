@@ -42,18 +42,23 @@ it('rejects an email change when current_password is wrong', function () {
     expect($user->refresh()->email)->not->toBe('attacker@example.com');
 });
 
-it('accepts an email change with the correct current_password and re-sends verification', function () {
+it('parks a new email as pending with the correct current_password and sends the code there', function () {
     Notification::fake();
     [$user] = stepUpMember();
+    $oldEmail = $user->email;
     Sanctum::actingAs($user);
 
     $this->putJson('/api/auth/me', [
         'email' => 'new-addr@example.com',
         'current_password' => 'password',
-    ])->assertOk()->assertJsonPath('user.email', 'new-addr@example.com');
+    ])->assertOk()->assertJsonPath('user.email', $oldEmail)
+        ->assertJsonPath('user.pending_email', 'new-addr@example.com')
+        ->assertJsonPath('user.email_verified', true);
 
-    expect($user->refresh()->email_verified_at)->toBeNull();
-    Notification::assertSentTo($user->refresh(), VerifyEmailCode::class);
+    // The old email stays verified; the code goes to the NEW address on demand.
+    expect($user->refresh()->email_verified_at)->not->toBeNull();
+    Notification::assertSentOnDemand(VerifyEmailCode::class, fn ($notification, $channels, $notifiable) =>
+        ($notifiable->routes['mail'] ?? null) === 'new-addr@example.com');
 });
 
 it('still allows profile-only updates without current_password', function () {

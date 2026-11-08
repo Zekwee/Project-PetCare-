@@ -11,7 +11,7 @@ class UpdateProfileRequest extends FormRequest
     {
         return [
             'name' => ['sometimes', 'string', 'max:255'],
-            'email' => ['sometimes', 'email', 'max:255', Rule::unique('users')->ignore($this->user()->id)],
+            'email' => ['sometimes', 'email', 'max:255', Rule::unique('users')->ignore($this->user()?->id)],
             'avatar' => ['sometimes', 'string', 'max:8'],
             'photo' => ['nullable', 'image', 'max:5120'],
             'remove_photo' => ['nullable', 'boolean'],

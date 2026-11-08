@@ -18,6 +18,7 @@ use App\Services\GoogleTokenVerifier;
 use App\Services\PasswordResetService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
@@ -129,7 +130,7 @@ class AuthController extends Controller
     public function resendVerification(Request $request, EmailVerificationService $verification): JsonResponse
     {
         $user = $request->user();
-        if ($user->email_verified_at) {
+        if ($user->email_verified_at && ! Cache::has("pending_email:{$user->id}")) {
             return response()->json(['message' => 'Email already verified.']);
         }
 
@@ -160,13 +161,15 @@ class AuthController extends Controller
         if ($stepUp && ! Hash::check($data['current_password'] ?? '', (string) $user->password)) {
             throw ValidationException::withMessages(['current_password' => ['The current password you entered is incorrect.']]);
         }
-        $user->update(collect($data)->only(['name', 'email', 'avatar', 'password'])->filter()->all());
+        $user->update(collect($data)->only(['name', 'avatar', 'password'])->filter()->all());
         if (! empty($data['password'])) {
             // Rotating the password must evict every other session.
             $user->tokens()->whereKeyNot($user->currentAccessToken()->id)->delete();
         }
-        if ($user->wasChanged('email')) {
-            $user->forceFill(['email_verified_at' => null])->save();
+        // A new email is NOT applied yet — it stays pending until the code sent to that
+        // address is verified, so an unproven address can never sit on the account.
+        if (isset($data['email']) && $data['email'] !== $user->email) {
+            Cache::put("pending_email:{$user->id}", $data['email'], now()->addDay());
             try {
                 $verification->send($user->refresh());
             } catch (Throwable $e) {
@@ -193,7 +196,13 @@ class AuthController extends Controller
 
     public function logout(Request $request): JsonResponse
     {
-        $request->user()->currentAccessToken()->delete();
+        $user = $request->user();
+        // Drop push bindings so a shared device cannot keep receiving this account's
+        // reminders after sign-out. Optionally scoped to one token via device_token.
+        $user->deviceTokens()
+            ->when($request->filled('device_token'), fn ($q) => $q->where('token', $request->input('device_token')))
+            ->delete();
+        $user->currentAccessToken()->delete();
 
         return response()->json(['message' => 'Logged out.']);
     }
@@ -228,6 +237,7 @@ class AuthController extends Controller
             if ($user->cover_photo) {
                 Storage::disk('public')->delete($user->cover_photo);
             }
+            $user->deviceTokens()->delete();
             $user->tokens()->delete();
             $user->delete();
         });

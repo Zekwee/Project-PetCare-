@@ -16,9 +16,9 @@ class StoreTaskRequest extends FormRequest
         return self::rulesFor($this->user());
     }
 
-    public static function rulesFor(User $user): array
+    public static function rulesFor(?User $user): array
     {
-        $household = $user->activeHousehold();
+        $household = $user?->activeHousehold();
 
         return [
             'pet_id' => ['required', 'integer', Rule::exists('pets', 'id')->where('household_id', $household?->id)],

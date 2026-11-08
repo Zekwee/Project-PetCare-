@@ -3,12 +3,13 @@
 namespace App\Http\Controllers;
 
 use App\Models\Household;
+use App\Traits\ApiResponses;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Http\Request;
 
 abstract class Controller
 {
-    use AuthorizesRequests;
+    use ApiResponses, AuthorizesRequests;
 
     protected function household(Request $request): Household
     {

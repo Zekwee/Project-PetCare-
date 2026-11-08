@@ -40,7 +40,7 @@ Route::middleware(['auth:sanctum', SyncUserTimezone::class])->group(function () 
     Route::post('/auth/email/resend', [AuthController::class, 'resendVerification'])->middleware('throttle:6,1');
     Route::post('/auth/email/verify', [AuthController::class, 'verifyEmail'])->middleware('throttle:10,1');
     Route::put('/auth/me', [AuthController::class, 'update'])->middleware('throttle:30,1');
-    Route::delete('/auth/me', [AuthController::class, 'destroy']);
+    Route::delete('/auth/me', [AuthController::class, 'destroy'])->middleware('throttle:10,1');
     Route::post('/auth/logout', [AuthController::class, 'logout']);
 
     Route::get('/households', [HouseholdController::class, 'index']);
@@ -58,7 +58,7 @@ Route::middleware(['auth:sanctum', SyncUserTimezone::class])->group(function () 
     Route::post('/pets/{pet}/photos', [PetPhotoController::class, 'store'])->middleware('throttle:30,1');
     Route::delete('/photos/{photo}', [PetPhotoController::class, 'destroy']);
     Route::get('/pets/{pet}/feedings', [FeedingController::class, 'index']);
-    Route::post('/pets/{pet}/feedings', [FeedingController::class, 'store']);
+    Route::post('/pets/{pet}/feedings', [FeedingController::class, 'store'])->middleware('throttle:30,1');
     Route::get('/pets/{pet}/records', [MedicalRecordController::class, 'index']);
     Route::post('/pets/{pet}/records', [MedicalRecordController::class, 'store'])->middleware('throttle:30,1');
     Route::post('/pets/{pet}/records/ocr', [MedicalRecordController::class, 'ocr'])->middleware(['throttle:30,1', 'verified']);

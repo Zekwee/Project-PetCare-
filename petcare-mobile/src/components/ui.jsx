@@ -1,7 +1,7 @@
 import { useNetInfo } from '@react-native-community/netinfo';
 import * as Device from 'expo-device';
 import * as Haptics from 'expo-haptics';
-import { Eye, EyeOff } from 'lucide-react-native';
+import { CloudOff, Eye, EyeOff } from 'lucide-react-native';
 import { createContext, useContext, useEffect, useState } from 'react';
 import { AccessibilityInfo, ActivityIndicator, Animated as RNAnimated, Platform, Pressable, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
 import Animated, {
@@ -17,6 +17,7 @@ import Animated, {
 } from 'react-native-reanimated';
 
 import { colors, fonts, radius, shadow } from '../theme';
+import { PawGlyph } from './PetGlyphs';
 
 export const EASE_OUT = Easing.bezier(0.23, 1, 0.32, 1);
 export const CSS_EASE_OUT = cubicBezier(0.23, 1, 0.32, 1);
@@ -352,9 +353,11 @@ export function Skeleton({ height = 20, width = '100%', radius: r = 12, style })
   return <RNAnimated.View style={[{ height, width, borderRadius: r, backgroundColor: colors.track, opacity: reduced ? 0.7 : opacity }, style]} />;
 }
 
-export const EmptyState = ({ emoji = '🐾', title, message, action }) => (
+export const EmptyState = ({ emoji, icon, title, message, action }) => (
   <View style={{ alignItems: 'center', padding: 24, gap: 6 }}>
-    <T size={44}>{emoji}</T>
+    <View style={{ width: 76, height: 76, borderRadius: 38, backgroundColor: colors.peach, alignItems: 'center', justifyContent: 'center', marginBottom: 4 }}>
+      {icon ?? (emoji ? <T size={34}>{emoji}</T> : <PawGlyph size={44} />)}
+    </View>
     <T w="extra" size={17}>
       {title}
     </T>
@@ -369,7 +372,9 @@ export const EmptyState = ({ emoji = '🐾', title, message, action }) => (
 
 export const ErrorState = ({ message, onRetry }) => (
   <View style={{ alignItems: 'center', padding: 24, gap: 8 }}>
-    <T size={40}>😿</T>
+    <View style={{ width: 68, height: 68, borderRadius: 34, backgroundColor: colors.track, alignItems: 'center', justifyContent: 'center' }}>
+      <CloudOff size={30} color={colors.mute} strokeWidth={1.8} />
+    </View>
     <T w="extra" size={17}>
       Something went wrong
     </T>

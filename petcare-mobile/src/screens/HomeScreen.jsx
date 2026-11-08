@@ -1,7 +1,8 @@
-import { ArrowRight, ChevronRight, Heart, PawPrint, Syringe, Utensils } from 'lucide-react-native';
+import { Cat, ChevronRight, Dog, PawPrint, Rabbit, Syringe } from 'lucide-react-native';
 import { useEffect, useRef, useState } from 'react';
 import { Pressable, RefreshControl, ScrollView, View } from 'react-native';
-import Animated, { useAnimatedStyle, useSharedValue, withDelay, withSpring, withTiming } from 'react-native-reanimated';
+import Animated, { FadeInDown, useAnimatedStyle, useSharedValue, withDelay, withSpring, withTiming } from 'react-native-reanimated';
+import { LinearGradient } from 'expo-linear-gradient';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import AddPetSheet from '../components/AddPetSheet';
@@ -11,9 +12,10 @@ import CelebrationOverlay, { useMilestoneCelebration } from '../components/Celeb
 import HouseholdSheet from '../components/HouseholdSheet';
 import NotificationBell from '../components/NotificationBell';
 import PetCarousel from '../components/PetCarousel';
+import PetLoveScene from '../components/PetLoveScene';
 import { onSplashComplete } from '../components/SplashIntro';
 import StreakCard from '../components/StreakCard';
-import SummaryCard from '../components/SummaryCard';
+
 import {
   AmbientContext,
   Card,
@@ -34,15 +36,15 @@ import {
 import { useAuth } from '../context/AuthContext';
 import { useDashboard } from '../hooks/useApi';
 import { errorMessage } from '../services/api';
-import { colors, shadow, speciesLabel, taskTypes, themedStyles } from '../theme';
+import { colors, shadow, speciesLabel, terracotta, themedStyles } from '../theme';
 import { upcomingSummary } from '../utils/care';
 import { formatDate } from '../utils/format';
 
 const CATEGORIES = [
-  { key: 'All Pets', label: 'All', emoji: '🐾' },
-  { key: 'Dogs', label: 'Dogs', emoji: '🐶' },
-  { key: 'Cats', label: 'Cats', emoji: '🐱' },
-  { key: 'Others', label: 'Others', emoji: '🐰' },
+  { key: 'All Pets', label: 'All', Icon: PawPrint },
+  { key: 'Dogs', label: 'Dogs', Icon: Dog },
+  { key: 'Cats', label: 'Cats', Icon: Cat },
+  { key: 'Others', label: 'Others', Icon: Rabbit },
 ];
 
 const SeeAll = ({ label, onPress }) => (
@@ -52,21 +54,6 @@ const SeeAll = ({ label, onPress }) => (
     </T>
   </Pressable>
 );
-
-function FloatingBadge({ children, style, delay }) {
-  const float = useSharedValue(0);
-  useAmbientLoop(float, 920, delay);
-
-  const animStyle = useAnimatedStyle(() => ({
-    transform: [
-      { translateY: -float.get() * 7 },
-      { rotate: `${(float.get() - 0.5) * 12}deg` },
-      { scale: 0.94 + float.get() * 0.1 },
-    ],
-  }));
-
-  return <Animated.View style={[styles.floatingBadge, style, animStyle]}>{children}</Animated.View>;
-}
 
 /**
  * TikTok Foodie-style vertical category capsule with a floating icon that pops out of the top
@@ -94,17 +81,16 @@ function CategoryCapsule({ item, index, active, onPress, catsIn, bob, reduced })
     };
   });
 
-  // One shared bob loop drives the whole row; a continuous sine phase-offset makes the icons
-  // ripple like a wave (no modulo wrap — that caused a visible pop when the value wrapped).
-  // The active capsule still bobs bigger and lifts.
+  // One shared bob loop drives the whole row; a continuous sine phase-offset keeps the icons
+  // drifting out of sync so they float instead of bobbing in unison (no modulo wrap — that
+  // caused a visible pop when the value wrapped). The active capsule still lifts and scales.
   const iconStyle = useAnimatedStyle(() => {
     const a = activeSV.get();
-    const b = 0.5 + 0.5 * Math.sin(bob.get() * Math.PI * 2 + index * 1.9);
+    const b = 0.5 + 0.5 * Math.sin(bob.get() * Math.PI * 2 + index * 1.4);
     return {
       transform: [
-        { translateY: -a * 6 - b * (active ? 5 : 3) },
+        { translateY: -a * 6 - b * (active ? 3 : 4) },
         { scale: 1 + a * 0.18 },
-        { rotate: `${(b - 0.5) * (active ? 8 : 6)}deg` },
       ],
     };
   });
@@ -122,12 +108,17 @@ function CategoryCapsule({ item, index, active, onPress, catsIn, bob, reduced })
         }}
         style={({ pressed }) => [styles.catPress, pressed && { opacity: 0.7 }]}>
         {active ? (
-          <View style={[styles.catPill, { backgroundColor: colors.ember }]} />
+          <LinearGradient
+            colors={terracotta}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 0.9, y: 1 }}
+            style={styles.catPill}
+          />
         ) : (
           <View style={[styles.catPill, styles.catPillIdle]} />
         )}
         <Animated.View style={[styles.catEmojiWrap, iconStyle]}>
-          <T size={34}>{item.emoji}</T>
+          <item.Icon size={30} color={active ? colors.onAccent : colors.ink} strokeWidth={2} />
         </Animated.View>
         <T w="extra" size={13} color={active ? colors.onAccent : colors.ink} style={styles.catLabel}>
           {item.label}
@@ -137,34 +128,18 @@ function CategoryCapsule({ item, index, active, onPress, catsIn, bob, reduced })
   );
 }
 
-function LivingHeroBanner({ onShowAllPets }) {
-  const dogBob = useSharedValue(0);
-  const catBob = useSharedValue(0);
-  useAmbientLoop(dogBob, 980);
-  useAmbientLoop(catBob, 880, 220);
-
-  const dogStyle = useAnimatedStyle(() => ({
-    transform: [
-      { translateY: -dogBob.get() * 8 },
-      { rotate: `${(dogBob.get() - 0.5) * 4}deg` },
-    ],
-  }));
-
-  const catStyle = useAnimatedStyle(() => ({
-    transform: [
-      { translateY: -catBob.get() * 6 },
-      { rotate: `${(0.5 - catBob.get()) * 5}deg` },
-    ],
-  }));
+function LivingHeroBanner() {
 
   return (
-    <View
+    <LinearGradient
+      colors={[colors.tan, colors.tanDeep]}
+      start={{ x: 0, y: 0 }}
+      end={{ x: 1, y: 1 }}
       style={[
         {
           borderRadius: 20,
           padding: 20,
-          minHeight: 186,
-          backgroundColor: colors.track,
+          minHeight: 140,
           overflow: 'hidden',
         },
         shadow(),
@@ -183,43 +158,15 @@ function LivingHeroBanner({ onShowAllPets }) {
         }}
       />
 
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-        <PawPrint size={16} color={colors.orangeDark} fill={colors.orangeDark} />
-        <T w="extra" size={14} color={colors.orangeDark}>
-          PetCare+
-        </T>
-      </View>
-      <T w="black" size={26} style={{ width: '58%', marginTop: 8, lineHeight: 29 }}>
+      <T w="black" size={26} style={{ width: '58%', lineHeight: 29 }}>
         Care together, every day
       </T>
-      <View style={{ marginTop: 16, alignSelf: 'flex-start' }}>
-        <PrimaryButton
-          title="All Pets"
-          small
-          icon={<ArrowRight size={16} color={colors.onAccent} />}
-          onPress={onShowAllPets}
-          style={{ flexDirection: 'row-reverse' }}
-        />
+
+      {/* Our own layered scene — owner petting the dog, pets licking, hearts bursting */}
+      <View pointerEvents="none" style={{ position: 'absolute', right: -4, bottom: -10 }}>
+        <PetLoveScene size={136} />
       </View>
-
-      {/* Orbiting floating care badges around the pets */}
-      <FloatingBadge style={{ right: 118, top: 18 }} delay={0}>
-        <Utensils size={13} color={colors.orangeDark} />
-      </FloatingBadge>
-      <FloatingBadge style={{ right: 18, top: 14 }} delay={280}>
-        <Heart size={13} color={colors.red} fill={colors.red} />
-      </FloatingBadge>
-      <FloatingBadge style={{ right: 132, bottom: 58 }} delay={540}>
-        <Syringe size={13} color={colors.sageDark} />
-      </FloatingBadge>
-
-      <Animated.View pointerEvents="none" style={[{ position: 'absolute', right: 86, bottom: 4 }, catStyle]}>
-        <T size={52}>🐱</T>
-      </Animated.View>
-      <Animated.View pointerEvents="none" style={[{ position: 'absolute', right: 2, bottom: -6 }, dogStyle]}>
-        <T size={96}>🐶</T>
-      </Animated.View>
-    </View>
+    </LinearGradient>
   );
 }
 
@@ -231,8 +178,7 @@ export default function HomeScreen({ navigation }) {
   const [filter, setFilter] = useState('All Pets');
   const [addOpen, setAddOpen] = useState(false);
   const [houseOpen, setHouseOpen] = useState(false);
-  const scroll = useRef(null);
-  const offsets = useRef({ body: 0, pets: 0 });
+
   const playedRevealRef = useRef(false);
 
   const data = dash.data;
@@ -251,7 +197,7 @@ export default function HomeScreen({ navigation }) {
   const ambient = useSharedValue(0);
   const ambientAllowed = !reduced && !LITE_MOTION;
   const capsuleBob = useSharedValue(0);
-  useAmbientLoop(capsuleBob, 1050, 0, ambient);
+  useAmbientLoop(capsuleBob, 2800, 0, ambient);
 
   useEffect(() => {
     if (reduced) {
@@ -340,23 +286,21 @@ export default function HomeScreen({ navigation }) {
   const pets = (data?.pets ?? []).filter((p) => filter === 'All Pets' || speciesLabel[p.species] === filter);
   const goTab = (name, params) => navigation.navigate(name, params);
   const openCare = (tab) => navigation.navigate('Care', { tab });
-  const showAllPets = () => {
-    setFilter('All Pets');
-    scroll.current?.scrollTo({ y: offsets.current.body + offsets.current.pets, animated: true });
-  };
 
   return (
     <AmbientContext.Provider value={ambient}>
     <View style={{ flex: 1, backgroundColor: colors.cream }}>
       <ScrollView
-        ref={scroll}
         contentContainerStyle={{ paddingBottom: 190 }}
         refreshControl={<RefreshControl refreshing={dash.isRefetching} onRefresh={dash.refetch} tintColor={colors.orange} colors={[colors.orange]} />}>
         {/* Single continuous curved terracotta-amber header backdrop:
             At 0–220ms it shows the "PetCare+." brand watermark (like "Foodie." at 13s in the reference),
             then cross-fades & pops into the Profile Row (Avatar + Household + Name + XP + Bell)! */}
-        <View
-          style={[styles.heroHeaderBackdrop, { paddingTop: insets.top + 12, backgroundColor: colors.ember }]}>
+        <LinearGradient
+          colors={terracotta}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 1, y: 1 }}
+          style={[styles.heroHeaderBackdrop, { paddingTop: insets.top + 12 }]}>
           <View style={styles.headerGlow} pointerEvents="none" />
 
           {/* Pre-profile brand watermark ("PetCare+.") that holds first then fades upward */}
@@ -386,19 +330,86 @@ export default function HomeScreen({ navigation }) {
               onOpenPet={(petId) => navigation.navigate('PetDetail', { petId })}
             />
           </Animated.View>
-        </View>
+        </LinearGradient>
 
         <View style={{ marginTop: -76 }}>
-          <View style={{ padding: 20, paddingTop: 0, gap: 20 }} onLayout={(e) => (offsets.current.body = e.nativeEvent.layout.y)}>
+          <View style={{ padding: 20, paddingTop: 0, gap: 20 }}>
             {/* Hero banner is always mounted so it never causes a post-splash mount hitch */}
             <Animated.View style={bannerPopStyle}>
-              <LivingHeroBanner onShowAllPets={showAllPets} />
+              <LivingHeroBanner />
             </Animated.View>
 
-            <View onLayout={(e) => (offsets.current.pets = e.nativeEvent.layout.y)}>
+            {data ? (
+              <Animated.View style={[{ gap: 20 }, bodyRiseStyle]}>
+                <View>
+                  <SectionTitle right={<SeeAll label="See all upcoming care" onPress={() => openCare('upcoming')} />}>Upcoming Care</SectionTitle>
+                  <T w="regular" size={13} color={colors.mute} style={{ marginTop: -6, marginBottom: 10 }}>
+                    {data.counts.tasks_today} due today · {data.counts.upcoming_care} coming up
+                  </T>
+                  {data.care.upcoming.length || data.upcoming_care.length ? (
+                    <View style={{ gap: 8 }}>
+                      {data.care.upcoming.map((t, i) => (
+                        <Animated.View key={t.id} entering={reduced ? undefined : FadeInDown.delay(i * 75).springify()}>
+                          <UpcomingRow item={t} onPress={() => openCare('upcoming')} />
+                        </Animated.View>
+                      ))}
+                      {data.care.upcoming.length < 3
+                        ? data.upcoming_care.slice(0, 3 - data.care.upcoming.length).map((r, i) => (
+                            <Animated.View key={`r${r.id}`} entering={reduced ? undefined : FadeInDown.delay((data.care.upcoming.length + i) * 75).springify()}>
+                            <PressableScale accessibilityRole="button" onPress={() => navigation.navigate('PetDetail', { petId: r.pet_id })}>
+                              <Card style={{ padding: 12, flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+                                <IconBox bg={colors.track} size={44}>
+                                  <Syringe size={20} color={colors.orange} />
+                                </IconBox>
+                                <View style={{ flex: 1 }}>
+                                  <T w="extra" size={15}>
+                                    {r.title} · {r.pet_name}
+                                  </T>
+                                  <T w="regular" size={13} color={colors.mute}>
+                                    Recorded care · due {formatDate(r.next_due_date)}
+                                  </T>
+                                </View>
+                                <ChevronRight size={20} color={colors.mute} />
+                              </Card>
+                            </PressableScale>
+                            </Animated.View>
+                          ))
+                        : null}
+                    </View>
+                  ) : (
+                    <Card style={{ padding: 14 }}>
+                      <T w="regular" size={14} color={colors.mute}>
+                        {upcomingSummary(data.care.counts)}. New tasks you add in Schedule show up here.
+                      </T>
+                    </Card>
+                  )}
+                </View>
+
+                <View>
+                  <SectionTitle right={<SeeAll label="See all recent care" onPress={() => openCare('recent')} />}>Recent Care</SectionTitle>
+                  {data.care.recent.length ? (
+                    <View style={{ gap: 8 }}>
+                      {data.care.recent.map((item, i) => (
+                        <Animated.View key={item.key} entering={reduced ? undefined : FadeInDown.delay(i * 75).springify()}>
+                          <RecentRow item={item} onPress={() => navigation.navigate('PetDetail', { petId: item.pet_id })} />
+                        </Animated.View>
+                      ))}
+                    </View>
+                  ) : (
+                    <Card style={{ padding: 14 }}>
+                      <T w="regular" size={14} color={colors.mute}>
+                        Completed tasks and feedings will show up here.
+                      </T>
+                    </Card>
+                  )}
+                </View>
+              </Animated.View>
+            ) : null}
+
+            <View>
               {/* Categories pop in FIRST (while "PetCare+." is still in the curved header, matching 13-14s of the video) */}
               <Animated.View style={catsStageStyle}>
-                <SectionTitle right={<SeeAll label="See all pets" onPress={showAllPets} />}>My Pets</SectionTitle>
+                <SectionTitle>My Pets</SectionTitle>
                 <View style={styles.catRow}>
                   {CATEGORIES.map((c, idx) => (
                     <CategoryCapsule
@@ -439,68 +450,8 @@ export default function HomeScreen({ navigation }) {
             </View>
 
             {data ? (
-              <Animated.View style={[{ gap: 20 }, bodyRiseStyle]}>
+              <Animated.View style={bodyRiseStyle}>
                 <StreakCard streak={data.streak} onPress={() => navigation.navigate('Rewards')} />
-
-                <View style={{ flexDirection: 'row', gap: 12 }}>
-                  <SummaryCard label="Total Pets" value={data.counts.pets} emoji="🐾" bg={colors.track} onPress={showAllPets} />
-                  <SummaryCard label="Care Tasks Today" value={data.counts.tasks_today} emoji="✅" bg={colors.mint} ink={taskTypes.grooming.ink} onPress={() => goTab('Schedule')} />
-                  <SummaryCard label="Upcoming Care" value={data.counts.upcoming_care} emoji="🔔" bg={colors.yellow} ink={taskTypes.records.ink} onPress={() => openCare('upcoming')} />
-                </View>
-
-                <View>
-                  <SectionTitle right={<SeeAll label="See all upcoming care" onPress={() => openCare('upcoming')} />}>Upcoming Care</SectionTitle>
-                  {data.care.upcoming.length || data.upcoming_care.length ? (
-                    <View style={{ gap: 8 }}>
-                      {data.care.upcoming.map((t) => (
-                        <UpcomingRow key={t.id} item={t} onPress={() => openCare('upcoming')} />
-                      ))}
-                      {data.care.upcoming.length < 3
-                        ? data.upcoming_care.slice(0, 3 - data.care.upcoming.length).map((r) => (
-                            <PressableScale key={`r${r.id}`} accessibilityRole="button" onPress={() => navigation.navigate('PetDetail', { petId: r.pet_id })}>
-                              <Card style={{ padding: 12, flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-                                <IconBox bg={colors.track} size={44}>
-                                  <Syringe size={20} color={colors.orange} />
-                                </IconBox>
-                                <View style={{ flex: 1 }}>
-                                  <T w="extra" size={15}>
-                                    {r.title} · {r.pet_name}
-                                  </T>
-                                  <T w="regular" size={13} color={colors.mute}>
-                                    Recorded care · due {formatDate(r.next_due_date)}
-                                  </T>
-                                </View>
-                                <ChevronRight size={20} color={colors.mute} />
-                              </Card>
-                            </PressableScale>
-                          ))
-                        : null}
-                    </View>
-                  ) : (
-                    <Card style={{ padding: 14 }}>
-                      <T w="regular" size={14} color={colors.mute}>
-                        {upcomingSummary(data.care.counts)}. New tasks you add in Schedule show up here.
-                      </T>
-                    </Card>
-                  )}
-                </View>
-
-                <View>
-                  <SectionTitle right={<SeeAll label="See all recent care" onPress={() => openCare('recent')} />}>Recent Care</SectionTitle>
-                  {data.care.recent.length ? (
-                    <View style={{ gap: 8 }}>
-                      {data.care.recent.map((item) => (
-                        <RecentRow key={item.key} item={item} onPress={() => navigation.navigate('PetDetail', { petId: item.pet_id })} />
-                      ))}
-                    </View>
-                  ) : (
-                    <Card style={{ padding: 14 }}>
-                      <T w="regular" size={14} color={colors.mute}>
-                        Completed tasks and feedings will show up here.
-                      </T>
-                    </Card>
-                  )}
-                </View>
               </Animated.View>
             ) : null}
           </View>
@@ -543,17 +494,7 @@ const styles = themedStyles(() => ({
     borderRadius: 90,
     backgroundColor: 'rgba(253,230,138,0.14)',
   },
-  floatingBadge: {
-    position: 'absolute',
-    width: 28,
-    height: 28,
-    borderRadius: 14,
-    backgroundColor: colors.white,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderWidth: 1,
-    borderColor: colors.track,
-  },
+
   catRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',

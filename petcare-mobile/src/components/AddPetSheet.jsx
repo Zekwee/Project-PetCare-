@@ -5,7 +5,8 @@ import { Image, Pressable, ScrollView, View } from 'react-native';
 
 import { refreshData } from '../hooks/useApi';
 import { errorMessage, fieldErrors, filePart, petApi } from '../services/api';
-import { colors, speciesEmoji } from '../theme';
+import { colors, speciesIcon } from '../theme';
+import { speciesGlyph } from './PetGlyphs';
 import { confirmDialog } from '../utils/dialog';
 import { suggestBreeds } from '../utils/breeds';
 import { chooseImageSource, pickImage } from '../utils/pickImage';
@@ -13,9 +14,9 @@ import BottomSheet from './BottomSheet';
 import { Chip, Field, PrimaryButton, T } from './ui';
 
 const SPECIES = [
-  ['dog', '🐶 Dog'],
-  ['cat', '🐱 Cat'],
-  ['other', '🐰 Other'],
+  ['dog', 'Dog'],
+  ['cat', 'Cat'],
+  ['other', 'Other'],
 ];
 
 const empty = { name: '', species: 'dog', breed: '', birthdate: '', weight: '' };
@@ -91,23 +92,27 @@ function PetForm({ onClose, pet, onDeleted }) {
 
   const breedOptions = suggestBreeds(form.species, form.breed);
   const preview = photo?.uri ?? pet?.photo_url;
+  const PreviewGlyph = speciesGlyph[form.species] ?? speciesGlyph.other;
 
   return (
     <>
       <Pressable accessibilityRole="button" accessibilityLabel="Choose pet photo" onPress={choosePhoto} style={({ pressed }) => ({ alignSelf: 'center', marginBottom: 16, opacity: pressed ? 0.7 : 1 })}>
         <View style={{ width: 96, height: 96, borderRadius: 48, backgroundColor: colors.peach, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>
-          {preview ? <Image source={{ uri: preview }} style={{ width: 96, height: 96 }} /> : <T size={44}>{speciesEmoji[form.species]}</T>}
+          {preview ? <Image source={{ uri: preview }} style={{ width: 96, height: 96 }} /> : <PreviewGlyph size={62} />}
         </View>
         <View style={{ position: 'absolute', right: -2, bottom: -2, width: 32, height: 32, borderRadius: 16, backgroundColor: colors.orange, alignItems: 'center', justifyContent: 'center' }}>
           <Camera size={16} color={colors.onAccent} />
         </View>
       </Pressable>
       <View style={{ flexDirection: 'row', gap: 8, marginBottom: 12 }}>
-        {SPECIES.map(([key, label]) => (
-          <View key={key} style={{ flex: 1 }}>
-            <Chip label={label} on={form.species === key} onPress={() => set('species')(key)} />
-          </View>
-        ))}
+        {SPECIES.map(([key, label]) => {
+          const Icon = speciesIcon[key];
+          return (
+            <View key={key} style={{ flex: 1 }}>
+              <Chip icon={<Icon size={15} color={form.species === key ? colors.onAccent : colors.mute} />} label={label} on={form.species === key} onPress={() => set('species')(key)} />
+            </View>
+          );
+        })}
       </View>
       <Field label="Pet name" value={form.name} onChangeText={set('name')} placeholder="Pet name" maxLength={100} error={errors.name?.[0]} />
       <Field label="Breed" value={form.breed} onChangeText={set('breed')} placeholder="Type or pick a breed" maxLength={100} error={errors.breed?.[0]}>

@@ -1,4 +1,4 @@
-import { Bell, X } from 'lucide-react-native';
+import { Bell, Clock, FileText, Home, PawPrint, Syringe, Trophy, Utensils, X } from 'lucide-react-native';
 import { useEffect, useState } from 'react';
 import { Animated, Modal, Pressable, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -11,13 +11,32 @@ import { colors } from '../theme';
 import { dayRange, formatDate, formatTime, timeAgo } from '../utils/format';
 import { Card, EmptyState, PressableScale, T, useReducedMotion } from './ui';
 
-const EMOJI = { pet: '🐾', schedule: '⏰', rewards: '🏆', household: '🏡' };
+const KIND_STYLE = {
+  pet: { Icon: PawPrint, tint: colors.orangeDark },
+  schedule: { Icon: Clock, tint: colors.sageDark },
+  rewards: { Icon: Trophy, tint: colors.orangeDark },
+  household: { Icon: Home, tint: colors.sageDark },
+  task: { Icon: FileText, tint: colors.mute },
+  late: { Icon: Clock, tint: colors.red },
+  feeding: { Icon: Utensils, tint: colors.orangeDark },
+  record: { Icon: Syringe, tint: colors.sageDark },
+  bell: { Icon: Bell, tint: colors.mute },
+};
+
+function NotifIcon({ kind }) {
+  const { Icon, tint } = KIND_STYLE[kind] ?? KIND_STYLE.bell;
+  return (
+    <View style={{ width: 42, height: 42, borderRadius: 21, backgroundColor: colors.track, alignItems: 'center', justifyContent: 'center' }}>
+      <Icon size={20} color={tint} strokeWidth={2} />
+    </View>
+  );
+}
 
 function buildItems(taskList, data, dbNotifs) {
     const now = Date.now();
     const out = (dbNotifs ?? []).map((n) => ({
       key: `n-${n.id}`,
-      emoji: EMOJI[n.data?.screen] ?? (n.data?.kind === 'household' ? '🏡' : '🔔'),
+      kind: KIND_STYLE[n.data?.screen] ? n.data.screen : n.data?.kind === 'household' ? 'household' : 'bell',
       title: n.title,
       body: n.body,
       petId: n.data?.pet_id,
@@ -33,14 +52,14 @@ function buildItems(taskList, data, dbNotifs) {
     const feedPetIds = new Set(out.map((o) => o.feedPetId).filter(Boolean));
     (taskList ?? []).filter((t) => !t.completed_at && !taskIds.has(t.id)).forEach((t) => {
       const late = new Date(t.due_at).getTime() < now;
-      out.push({ key: `task-${t.id}`, emoji: late ? '⏰' : '📝', title: late ? 'Task overdue' : 'Task today', body: `${t.title}${t.pet_name ? ` · ${t.pet_name}` : ''} at ${formatTime(t.due_at)}`, schedule: true, time: t.due_at });
+      out.push({ key: `task-${t.id}`, kind: late ? 'late' : 'task', title: late ? 'Task overdue' : 'Task today', body: `${t.title}${t.pet_name ? ` · ${t.pet_name}` : ''} at ${formatTime(t.due_at)}`, schedule: true, time: t.due_at });
     });
     (data?.pets ?? []).filter((p) => p.status?.key === 'needs_feeding' && !feedPetIds.has(p.id)).forEach((p) =>
-      out.push({ key: `feed-${p.id}`, emoji: '🍽️', title: 'Mealtime check-in', body: `${p.name} could use a meal.`, petId: p.id }),
+      out.push({ key: `feed-${p.id}`, kind: 'feeding', title: 'Mealtime check-in', body: `${p.name} could use a meal.`, petId: p.id }),
     );
     const soon = Date.now() + 3 * 86400000;
     (data?.upcoming_care ?? []).filter((r) => new Date(`${r.next_due_date}T00:00:00`).getTime() <= soon).forEach((r) =>
-      out.push({ key: `rec-${r.id}`, emoji: '💉', title: 'Care coming up', body: `${r.title}${r.pet_name ? ` for ${r.pet_name}` : ''} is due ${formatDate(r.next_due_date)}.`, petId: r.pet_id }),
+      out.push({ key: `rec-${r.id}`, kind: 'record', title: 'Care coming up', body: `${r.title}${r.pet_name ? ` for ${r.pet_name}` : ''} is due ${formatDate(r.next_due_date)}.`, petId: r.pet_id }),
     );
   return out;
 }
@@ -117,7 +136,7 @@ export default function NotificationBell({ onOpenSchedule, onOpenPet, light = fa
                 </PressableScale>
               </View>
               <ScrollView>
-          {items.length === 0 ? <EmptyState emoji="🔔" title="All caught up" message="No reminders right now." /> : null}
+          {items.length === 0 ? <EmptyState icon={<Bell size={34} color={colors.orangeDark} strokeWidth={1.8} />} title="All caught up" message="No reminders right now." /> : null}
           {items.map((n) => (
             <FadeRow key={n.key} itemKey={n.key} leaving={n.leaving} onGone={onGone}>
               <PressableScale
@@ -131,7 +150,7 @@ export default function NotificationBell({ onOpenSchedule, onOpenPet, light = fa
                 }}
                 style={{ marginBottom: 8 }}>
                 <Card style={{ padding: 14, flexDirection: 'row', gap: 12, alignItems: 'center', elevation: 0, shadowOpacity: 0, borderWidth: 1, borderColor: colors.ink }}>
-                  <T size={26}>{n.emoji}</T>
+                  <NotifIcon kind={n.kind} />
                   <View style={{ flex: 1 }}>
                     <T w="extra" size={15} numberOfLines={2}>
                       {n.title}

@@ -1,11 +1,11 @@
-import { ArrowLeft, Syringe } from 'lucide-react-native';
+import { ArrowLeft, FileText, Sprout, Syringe } from 'lucide-react-native';
 import { useState } from 'react';
 import { ActivityIndicator, FlatList, RefreshControl, SectionList, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { RecentRow, UpcomingRow } from '../components/CareRow';
 import MorphingPills from '../components/MorphingPills';
-import { Card, Chip, EmptyState, ErrorState, IconBox, PressableScale, PrimaryButton, Skeleton, T } from '../components/ui';
+import { Card, Chip, EmptyState, ErrorState, FadeIn, IconBox, PressableScale, PrimaryButton, Skeleton, T } from '../components/ui';
 import { useCompleteTask, usePets, useRecentCare, useUpcomingCare } from '../hooks/useApi';
 import { errorMessage } from '../services/api';
 import { colors, taskTypes } from '../theme';
@@ -49,10 +49,10 @@ function Footer({ query }) {
   return null;
 }
 
-function Empty({ query, emoji, title, message }) {
+function Empty({ query, icon, title, message }) {
   if (query.isLoading) return <ListSkeleton />;
   if (query.isError) return <ErrorState message={errorMessage(query.error)} onRetry={query.refetch} />;
-  return <EmptyState emoji={emoji} title={title} message={message} />;
+  return <EmptyState icon={icon} title={title} message={message} />;
 }
 
 export default function CareScreen({ route, navigation }) {
@@ -142,6 +142,7 @@ export default function CareScreen({ route, navigation }) {
       </View>
 
       {tab === 'upcoming' ? (
+        <FadeIn key="upcoming" style={{ flex: 1 }}>
         <SectionList
           sections={groupUpcoming(upcoming.items)}
           keyExtractor={(item) => String(item.id)}
@@ -160,10 +161,12 @@ export default function CareScreen({ route, navigation }) {
           renderItem={({ item }) => (
             <UpcomingRow item={item} onPress={() => openDay(item)} onComplete={(t) => complete.mutate(t.id)} busy={complete.isPending && complete.variables === item.id} />
           )}
-          ListEmptyComponent={upcoming.records.length ? null : <Empty query={upcoming} emoji="🌿" title="Nothing coming up" message="Care tasks you add in Schedule will show up here. Older missed tasks are kept in Recent, under Missed." />}
+          ListEmptyComponent={upcoming.records.length ? null : <Empty query={upcoming} icon={<Sprout size={34} color={colors.orangeDark} strokeWidth={1.8} />} title="Nothing coming up" message="Care tasks you add in Schedule will show up here. Older missed tasks are kept in Recent, under Missed." />}
           ListFooterComponent={<Footer query={upcoming} />}
         />
+        </FadeIn>
       ) : (
+        <FadeIn key={`recent-${recentFilter}-${days}`} style={{ flex: 1 }}>
         <FlatList
           data={recent.items}
           keyExtractor={(item) => item.key}
@@ -176,13 +179,14 @@ export default function CareScreen({ route, navigation }) {
           ListEmptyComponent={
             <Empty
               query={recent}
-              emoji="📖"
+              icon={<FileText size={34} color={colors.orangeDark} strokeWidth={1.8} />}
               title={recentFilter === 'missed' ? 'Nothing was missed' : 'No care logged yet'}
               message={recentFilter === 'missed' ? 'Tasks that stayed open for more than two days show up here.' : 'Completed tasks and feedings appear here. Try a longer range to see older history.'}
             />
           }
           ListFooterComponent={<Footer query={recent} />}
         />
+        </FadeIn>
       )}
     </SafeAreaView>
   );

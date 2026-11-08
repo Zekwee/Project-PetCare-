@@ -1,11 +1,11 @@
 import { useQueryClient } from '@tanstack/react-query';
-import { Plus } from 'lucide-react-native';
+import { PawPrint, Plus } from 'lucide-react-native';
 import { useState } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
 
 import { refreshData, useMembers, usePets } from '../hooks/useApi';
 import { errorMessage, fieldErrors, taskApi } from '../services/api';
-import { colors, memberTint, speciesEmoji, taskTypes, themedStyles } from '../theme';
+import { colors, memberTint, speciesIcon, taskTypes, themedStyles } from '../theme';
 import { splitScheduleWarnings } from '../utils/care';
 import { confirmDialog, notify } from '../utils/dialog';
 import { parseTime12, shortDay } from '../utils/format';
@@ -206,10 +206,11 @@ const ALL = 'all';
         <>
           <Label>Pet</Label>
           <Row>
-            {!editing && (pets.data?.length ?? 0) > 1 ? <Chip label="🐾 All pets" on={selectedPet === ALL} onPress={() => setPetId(ALL)} /> : null}
-            {pets.data?.map((p) => (
-              <Chip key={p.id} label={`${speciesEmoji[p.species] ?? '🐾'} ${p.name}`} on={selectedPet === p.id} onPress={() => setPetId(p.id)} />
-            ))}
+            {!editing && (pets.data?.length ?? 0) > 1 ? <Chip icon={<PawPrint size={15} color={selectedPet === ALL ? colors.onAccent : colors.mute} />} label="All pets" on={selectedPet === ALL} onPress={() => setPetId(ALL)} /> : null}
+            {pets.data?.map((p) => {
+              const Icon = speciesIcon[p.species] ?? PawPrint;
+              return <Chip key={p.id} icon={<Icon size={15} color={selectedPet === p.id ? colors.onAccent : colors.mute} />} label={p.name} on={selectedPet === p.id} onPress={() => setPetId(p.id)} />;
+            })}
           </Row>
           <Label>Type · earn +{taskTypes[type]?.xp ?? 10} XP</Label>
           <View style={styles.typeGrid}>

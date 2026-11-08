@@ -1,5 +1,5 @@
 import { ChevronDown, Home as HomeIcon } from 'lucide-react-native';
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { Image, useWindowDimensions, View } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 
@@ -23,10 +23,19 @@ export default function AvatarXP({ user, household, xp, onPressAvatar, onPressHo
   const pct = useSharedValue(reduced ? targetPct : 0);
   const { width } = useWindowDimensions();
   const barMax = Math.max(150, Math.min(width, 640) - 40 - AVATAR - 44 - 28);
+  // Snap to the first real value — starting from 0 makes the bar sweep to full then
+  // visibly shrink back whenever the first payload differs from the settled one.
+  const seen = useRef(false);
 
   useEffect(() => {
-    pct.set(reduced ? targetPct : withTiming(targetPct, { duration: 400, easing: EASE_OUT }));
-  }, [pct, reduced, targetPct]);
+    if (!xp) return;
+    if (reduced || !seen.current) {
+      pct.set(targetPct);
+      seen.current = true;
+      return;
+    }
+    pct.set(withTiming(targetPct, { duration: 400, easing: EASE_OUT }));
+  }, [pct, reduced, targetPct, xp]);
 
   const fillStyle = useAnimatedStyle(() => ({
     width: `${pct.get()}%`,

@@ -8,7 +8,7 @@ import { useKeyboardOpen, useTabBarSpace } from '../components/FloatingTabBar';
 import { Skeleton, T, useDeferredRender } from '../components/ui';
 import { colors } from '../theme';
 
-export default function VetScreen({ route, navigation }) {
+export default function PawAiScreen({ route, navigation }) {
   const tabBarSpace = useTabBarSpace();
   const keyboardOpen = useKeyboardOpen();
   const chatReady = useDeferredRender();
@@ -19,7 +19,6 @@ export default function VetScreen({ route, navigation }) {
   const [prefill, setPrefill] = useState(route.params?.prefill ?? null);
   const param = route.params?.prefill;
   if (param && param !== prefill) setPrefill(param);
-  if (!param && prefill !== null) setPrefill(null);
 
   useEffect(() => {
     if (param) navigation.setParams({ prefill: undefined });
@@ -34,15 +33,12 @@ export default function VetScreen({ route, navigation }) {
           <T w="black" size={22}>
             Paw AI
           </T>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-            <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: colors.sage }} />
-            <T w="bold" size={13} color={colors.sageDark}>
-              Ready to help
-            </T>
-          </View>
+          <T w="regular" size={13} color={colors.mute}>
+            Your pet care assistant
+          </T>
         </View>
       </View>
-      {chatReady ? <AssistantChat prefill={route.params?.prefill} style={{ marginTop: 4 }} /> : <Skeleton height={280} radius={24} style={{ marginHorizontal: 20, marginTop: 8 }} />}
+      {chatReady ? <AssistantChat prefill={prefill} style={{ marginTop: 4 }} /> : <Skeleton height={280} radius={24} style={{ marginHorizontal: 20, marginTop: 8 }} />}
     </SafeAreaView>
   );
 }

@@ -88,7 +88,7 @@ export default function DigitalHealthCard({ pet, ownerName, records = [], onScan
                 No scanned records yet
               </T>
               <T w="regular" size={13} color={colors.mute} style={{ textAlign: 'center' }}>
-                Scan a vaccination card or medical paper and it will automatically populate {pet.name}&apos;s digital health card.
+                Scan a vaccination card or medical paper and it will automatically populate {pet.name}&apos;s health card.
               </T>
               {onScan ? (
                 <PrimaryButton

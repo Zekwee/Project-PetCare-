@@ -293,7 +293,7 @@ export default function ScheduleScreen({ route }) {
         {bodyReady && tasks.isLoading ? (
           <Skeleton height={84} radius={22} />
         ) : bodyReady ? (
-          <FadeIn>
+          <FadeIn key={selectedKey}>
             <PressableScale
               accessibilityRole="button"
               onPress={() => setDayModalOpen(true)}
@@ -340,7 +340,7 @@ export default function ScheduleScreen({ route }) {
         <ScrollView nestedScrollEnabled showsVerticalScrollIndicator={false} style={{ maxHeight: 420 }}>
           {dayList.length === 0 ? (
             <EmptyState
-              emoji="🗓️"
+              icon={<CalendarIcon size={34} color={colors.orangeDark} strokeWidth={1.8} />}
               title="A quiet day"
               message="No tasks scheduled for this date."
               action={<PrimaryButton title="Add a task" small onPress={() => setAddOpen(true)} />}
@@ -453,6 +453,29 @@ export default function ScheduleScreen({ route }) {
                 await taskApi.remove(manage.id);
                 await refreshData(qc);
                 setManage(null);
+              } catch (e) {
+                notify('Could not delete task', errorMessage(e), 'error');
+              }
+            }}
+          />
+          <PrimaryButton
+            title="Delete task + repeats"
+            small
+            color={colors.red}
+            style={{ marginTop: 8 }}
+            onPress={async () => {
+              const ok = await confirmDialog({
+                title: `Delete "${manage.title}" and its repeats?`,
+                message: 'All uncompleted repeats of this task will be removed. This cannot be undone.',
+                confirmText: 'Delete all',
+                destructive: true,
+              });
+              if (!ok) return;
+              try {
+                const res = await taskApi.removeSeries(manage.id);
+                await refreshData(qc);
+                setManage(null);
+                notify('Deleted', res?.deleted > 1 ? `${res.deleted} tasks removed.` : 'Task removed.', 'success');
               } catch (e) {
                 notify('Could not delete task', errorMessage(e), 'error');
               }

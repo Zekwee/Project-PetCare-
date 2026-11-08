@@ -12,6 +12,7 @@ import {
   LogOut,
   MonitorSmartphone,
   Moon,
+  PawPrint,
   Pencil,
   Settings,
   Sun,
@@ -187,9 +188,9 @@ export default function ProfileScreen({ navigation }) {
           )}
           {/* Decorative paw watermark when there's no cover photo */}
           {!user?.cover_photo_url ? (
-            <T size={110} style={styles.coverPaw} pointerEvents="none">
-              🐾
-            </T>
+            <View style={styles.coverPaw} pointerEvents="none">
+              <PawPrint size={120} color={colors.onAccent} strokeWidth={1.4} />
+            </View>
           ) : null}
           {/* Scrims keep the title & buttons readable over any photo */}
           <LinearGradient
@@ -281,7 +282,7 @@ export default function ProfileScreen({ navigation }) {
               </View>
               <View style={styles.statTile}>
                 <View style={[styles.statIconWrap, { backgroundColor: colors.mint }]}>
-                  <T size={14}>🐾</T>
+                  <PawPrint size={15} color={colors.sageDark} strokeWidth={2} />
                 </View>
                 <T w="black" size={16}>
                   {petCount} {petCount === 1 ? 'Pet' : 'Pets'}
@@ -690,9 +691,9 @@ export default function ProfileScreen({ navigation }) {
             <PressableScale
               accessibilityRole="button"
               accessibilityLabel="Log out"
-              onPress={() => {
+              onPress={async () => {
                 setMenuOpen(false);
-                logout();
+                if (await confirmDialog({ title: 'Log out?', message: 'You can sign back in anytime.', confirmText: 'Log out' })) logout();
               }}
               style={styles.menuRow}>
               <View style={[styles.menuIconWrap, { backgroundColor: colors.neutral }]}>

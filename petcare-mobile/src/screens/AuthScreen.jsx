@@ -1,6 +1,7 @@
 import * as Google from 'expo-auth-session/providers/google';
 import * as WebBrowser from 'expo-web-browser';
 import { Heart, Syringe, Utensils } from 'lucide-react-native';
+
 import { useEffect, useState } from 'react';
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, View } from 'react-native';
 import Animated, {
@@ -15,6 +16,7 @@ import Animated, {
 } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { CatGlyph, DogGlyph } from '../components/PetGlyphs';
 import { EASE_OUT, Field, PrimaryButton, T, useReducedMotion } from '../components/ui';
 import { useAuth } from '../context/AuthContext';
 import { authApi, errorMessage, fieldErrors } from '../services/api';
@@ -271,10 +273,12 @@ export default function AuthScreen() {
                   <Syringe size={13} color={colors.sageDark} />
                 </OrbitBadge>
                 <View style={{ flexDirection: 'row', alignItems: 'flex-end' }}>
-                  <T size={44} style={{ marginRight: -10, marginBottom: 2 }}>
-                    🐱
-                  </T>
-                  <T size={68}>🐶</T>
+                  <View style={{ width: 54, height: 54, borderRadius: 27, backgroundColor: 'rgba(255,255,255,0.92)', alignItems: 'center', justifyContent: 'center', marginRight: -12, marginBottom: 4 }}>
+                    <CatGlyph size={42} />
+                  </View>
+                  <View style={{ width: 88, height: 88, borderRadius: 44, backgroundColor: 'rgba(255,255,255,0.94)', alignItems: 'center', justifyContent: 'center' }}>
+                    <DogGlyph size={68} />
+                  </View>
                 </View>
               </Animated.View>
             </View>

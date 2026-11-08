@@ -18,7 +18,7 @@ import Svg, { Circle, Ellipse, G, Path } from 'react-native-svg';
 import { scheduleOnRN } from 'react-native-worklets';
 
 import { useAuth } from '../context/AuthContext';
-import { colors, themedStyles } from '../theme';
+import { lightPalette as colors, themedStyles } from '../theme';
 import { EASE_OUT, LITE_MOTION, T, useReducedMotion } from './ui';
 
 const ENTER_MS = 380;

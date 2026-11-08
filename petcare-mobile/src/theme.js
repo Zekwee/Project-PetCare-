@@ -1,3 +1,4 @@
+import { Cat, Dog, Rabbit } from 'lucide-react-native';
 import { Platform, StyleSheet } from 'react-native';
 
 const lightColors = {
@@ -40,6 +41,10 @@ const lightColors = {
   onAccent: '#FFFFFF',
   onTint: '#FFFFFF',
   glass: 'rgba(255,255,255,0.78)',
+  // Mockup warm surfaces — the original palette's signature gradient tones
+  warmTop: '#FBF1E7',
+  tan: '#EBD6BC',
+  tanDeep: '#E8CDB0',
 };
 
 const darkColors = {
@@ -82,6 +87,9 @@ const darkColors = {
   onAccent: '#FFFFFF',
   onTint: '#14362B',
   glass: 'rgba(42,34,28,0.85)',
+  warmTop: '#241D18',
+  tan: '#3A3129',
+  tanDeep: '#2E2620',
 };
 
 const lightPastel = ['#FDE7C8', '#E4ECFB', '#F6E1EA', '#DDF1E8', '#EDE4FA', '#FEF3C7'];
@@ -154,6 +162,11 @@ const getterObj = (light, dark) => {
 };
 
 export const colors = getterObj(lightColors, darkColors);
+// Brand surfaces that must look identical in both themes (splash, auth hero)
+// read from this frozen light palette instead of the live `colors` binding.
+export const lightPalette = Object.freeze({ ...lightColors });
+// Signature terracotta ramp — header, active pills, brand accents.
+export const terracotta = ['#9A3412', '#C2410C', '#EA580C'];
 export const taskTypes = getterObj(lightTaskTypes, darkTaskTypes);
 
 // Function, not an object: shadow sits inside style arrays that RN dev-mode
@@ -218,5 +231,5 @@ export const fonts = {
 
 export const radius = { card: 20, pill: 999, input: 10 };
 
-export const speciesEmoji = { dog: '🐶', cat: '🐱', other: '🐰' };
+export const speciesIcon = { dog: Dog, cat: Cat, other: Rabbit };
 export const speciesLabel = { dog: 'Dogs', cat: 'Cats', other: 'Others' };

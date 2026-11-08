@@ -1,0 +1,83 @@
+{
+  "generated": "2026-11-04",
+  "note": "Two runs against the same Laravel app + MySQL. status 0 = client-side abort at 30s timeout or connection error. 401s = intermittent 'Unauthenticated.' (Apache+mod_php header artifact; zero occurrences on php -S).",
+  "env": {
+    "php": "8.3.30 (Laragon) — NO Zend OPcache loaded (verified via php -m): every request reparses the framework, ~0.5–1.5 s floor per request",
+    "db": "MySQL 127.0.0.1:3306 (Laragon, stayed healthy throughout)",
+    "cache": "database", "session": "database", "queue": "database",
+    "testMachine": "same Windows laptop for client and server (loopback)"
+  },
+  "runs": [
+    {
+      "name": "artisan-serve (php -S 0.0.0.0:8000) — what .env.local points to",
+      "base": "http://127.0.0.1:8000/api",
+      "server": "PHP built-in server via artisan serve — single-threaded, serialises every request; WEDGED during c=100 (process alive, accepts TCP, never responds; required manual kill)",
+      "user": "loadtest-1793805305440@example.com (id 6)",
+      "breakingPoint": { "concurrency": 10, "endpoint": "GET /dashboard", "rule": "p99 > 5000ms", "p99": 8474.4, "errPctExcl429": 0 },
+      "wedge": { "concurrency": 100, "endpoint": "GET /tasks", "detail": "after ~200 aborted/queued requests the single worker stopped responding; health probe timed out; all subsequent requests refused/timeout" },
+      "rows": [
+        { "stage": "read", "endpoint": "GET /dashboard", "concurrency": 1, "requests": 13, "rps": 1.5, "avg": 656.6, "p50": 574.7, "p95": 1140.1, "p99": 1140.1, "errors": 0, "rl": 0, "statuses": {"200": 13} },
+        { "stage": "read", "endpoint": "GET /tasks", "concurrency": 1, "requests": 13, "rps": 1.6, "avg": 640.3, "p50": 604.2, "p95": 1017.1, "p99": 1017.1, "errors": 0, "rl": 0, "statuses": {"200": 13} },
+        { "stage": "read", "endpoint": "GET /pets", "concurrency": 1, "requests": 16, "rps": 1.9, "avg": 520.9, "p50": 464, "p95": 836.5, "p99": 836.5, "errors": 0, "rl": 0, "statuses": {"200": 16} },
+        { "stage": "read", "endpoint": "GET /notifications", "concurrency": 1, "requests": 17, "rps": 2.1, "avg": 473.9, "p50": 456.3, "p95": 689.5, "p99": 689.5, "errors": 0, "rl": 0, "statuses": {"200": 17} },
+        { "stage": "read", "endpoint": "GET /dashboard", "concurrency": 5, "requests": 20, "rps": 1.9, "avg": 2326.3, "p50": 2494.4, "p95": 2930.5, "p99": 2939, "errors": 0, "rl": 0, "statuses": {"200": 20} },
+        { "stage": "read", "endpoint": "GET /tasks", "concurrency": 5, "requests": 21, "rps": 2.0, "avg": 2238.6, "p50": 2465.8, "p95": 2564.6, "p99": 2608.7, "errors": 0, "rl": 0, "statuses": {"200": 21} },
+        { "stage": "read", "endpoint": "GET /pets", "concurrency": 5, "requests": 20, "rps": 1.8, "avg": 2414.4, "p50": 2553.7, "p95": 2870.8, "p99": 3412.6, "errors": 0, "rl": 0, "statuses": {"200": 20} },
+        { "stage": "read", "endpoint": "GET /notifications", "concurrency": 5, "requests": 16, "rps": 1.4, "avg": 3104.7, "p50": 3206.7, "p95": 4597.3, "p99": 4597.3, "errors": 0, "rl": 0, "statuses": {"200": 16} },
+        { "stage": "read", "endpoint": "GET /dashboard", "concurrency": 10, "requests": 20, "rps": 1.3, "avg": 5891.3, "p50": 7409.4, "p95": 8356.5, "p99": 8474.4, "errors": 0, "rl": 0, "statuses": {"200": 20} },
+        { "stage": "read", "endpoint": "GET /tasks", "concurrency": 10, "requests": 17, "rps": 0.8, "avg": 8945.6, "p50": 10843.1, "p95": 13465.2, "p99": 13465.2, "errors": 0, "rl": 0, "statuses": {"200": 17} },
+        { "stage": "read", "endpoint": "GET /pets", "concurrency": 10, "requests": 25, "rps": 1.9, "avg": 4345.4, "p50": 5113.5, "p95": 5428.9, "p99": 5461.7, "errors": 0, "rl": 0, "statuses": {"200": 25} },
+        { "stage": "read", "endpoint": "GET /notifications", "concurrency": 10, "requests": 26, "rps": 1.5, "avg": 4808.8, "p50": 4958.7, "p95": 8519, "p99": 9313.5, "errors": 0, "rl": 0, "statuses": {"200": 26} },
+        { "stage": "read", "endpoint": "GET /dashboard", "concurrency": 25, "requests": 32, "rps": 1.0, "avg": 15579.1, "p50": 15943.8, "p95": 24608.3, "p99": 24805.3, "errors": 0, "rl": 0, "statuses": {"200": 32} },
+        { "stage": "read", "endpoint": "GET /tasks", "concurrency": 25, "requests": 33, "rps": 1.5, "avg": 12001.7, "p50": 14007.3, "p95": 17570.7, "p99": 18043.2, "errors": 0, "rl": 0, "statuses": {"200": 33} },
+        { "stage": "read", "endpoint": "GET /pets", "concurrency": 25, "requests": 38, "rps": 1.7, "avg": 10212.2, "p50": 11983.8, "p95": 14922.2, "p99": 15052.8, "errors": 0, "rl": 0, "statuses": {"200": 38} },
+        { "stage": "read", "endpoint": "GET /notifications", "concurrency": 25, "requests": 39, "rps": 1.6, "avg": 10077.9, "p50": 10647.8, "p95": 17169, "p99": 17170.1, "errors": 0, "rl": 0, "statuses": {"200": 39} },
+        { "stage": "read", "endpoint": "GET /dashboard", "concurrency": 50, "requests": 62, "rps": 1.7, "avg": 19179.4, "p50": 20966.8, "p95": 30060.4, "p99": 30060.7, "errors": 17, "rl": 0, "statuses": {"0": 17, "200": 45} },
+        { "stage": "read", "endpoint": "GET /tasks", "concurrency": 50, "requests": 52, "rps": 3.4, "avg": 14038.2, "p50": 15400.8, "p95": 15405.7, "p99": 15410.1, "errors": 40, "rl": 0, "statuses": {"0": 40, "200": 12} },
+        { "stage": "read", "endpoint": "GET /pets", "concurrency": 50, "requests": 60, "rps": 1.6, "avg": 20620.6, "p50": 23432.5, "p95": 30036.6, "p99": 30395, "errors": 22, "rl": 0, "statuses": {"0": 22, "200": 38} },
+        { "stage": "read", "endpoint": "GET /notifications", "concurrency": 50, "requests": 50, "rps": 1.7, "avg": 26018.4, "p50": 30038.5, "p95": 30081.8, "p99": 30088.1, "errors": 27, "rl": 0, "statuses": {"0": 27, "200": 23} },
+        { "stage": "read", "endpoint": "GET /dashboard", "concurrency": 100, "requests": 100, "rps": 3.3, "avg": 29226.6, "p50": 30008.1, "p95": 30090.1, "p99": 30090.6, "errors": 86, "rl": 0, "statuses": {"0": 86, "200": 14} },
+        { "stage": "read", "endpoint": "GET /tasks", "concurrency": 100, "requests": 100, "rps": 3.3, "avg": 30032.8, "p50": 30029.6, "p95": 30040.3, "p99": 30042.1, "errors": 100, "rl": 0, "statuses": {"0": 100} },
+        { "stage": "write", "endpoint": "POST /tasks", "concurrency": 5, "requests": 5, "rps": 0.6, "avg": 3222.1, "p50": 3253.5, "p95": 4848.1, "p99": 4848.1, "errors": 0, "rl": 0, "statuses": {"201": 5}, "note": "separate write-only pass; server wedged before this phase in the main run" },
+        { "stage": "write", "endpoint": "DELETE /tasks/{id}", "concurrency": 5, "requests": 5, "rps": 0.6, "avg": 3984.5, "p50": 3958.4, "p95": 4211, "p99": 4211, "errors": 0, "rl": 0, "statuses": {"204": 5} }
+      ]
+    },
+    {
+      "name": "Laragon Apache + mod_php — comparison (http://localhost/Project_Pet_Care/Pet_Care-backend/public/api)",
+      "base": "http://localhost/Project_Pet_Care/Pet_Care-backend/public/api",
+      "server": "Apache 2.4 mpm_winnt (threaded) + php8apache2_4.dll — parallel workers; survived all stages incl. c=125, no wedge",
+      "user": "loadtest-1793805984177@example.com (id 11)",
+      "breakingPoint": { "concurrency": 10, "endpoint": "GET /tasks", "rule": "p99 > 5000ms (also c=5 breached via 401 anomaly, 21.7%)", "p99": 6793.2, "hard": "c=125: 66.4% of requests exceeded the 30s client timeout" },
+      "anomaly": "intermittent 401 'Unauthenticated.' ~1–7% of requests at all concurrencies — token valid; consistent with Authorization header loss across Apache mod_rewrite internal redirect; ZERO occurrences in the php -S run",
+      "rows": [
+        { "stage": "read", "endpoint": "GET /dashboard", "concurrency": 1, "requests": 13, "rps": 1.6, "avg": 636.4, "p50": 506.7, "p95": 1791.7, "p99": 1791.7, "errors": 0, "rl": 0, "statuses": {"200": 13} },
+        { "stage": "read", "endpoint": "GET /tasks", "concurrency": 1, "requests": 7, "rps": 0.8, "avg": 1297.2, "p50": 1234.5, "p95": 1570, "p99": 1570, "errors": 0, "rl": 0, "statuses": {"200": 7} },
+        { "stage": "read", "endpoint": "GET /pets", "concurrency": 1, "requests": 8, "rps": 0.9, "avg": 1099.1, "p50": 1137.4, "p95": 1315.2, "p99": 1315.2, "errors": 0, "rl": 0, "statuses": {"200": 8} },
+        { "stage": "read", "endpoint": "GET /notifications", "concurrency": 1, "requests": 8, "rps": 1.0, "avg": 1025.4, "p50": 929.3, "p95": 1505.4, "p99": 1505.4, "errors": 0, "rl": 0, "statuses": {"200": 8} },
+        { "stage": "read", "endpoint": "GET /dashboard", "concurrency": 5, "requests": 20, "rps": 2.2, "avg": 2170, "p50": 2106.3, "p95": 3102.6, "p99": 3612.5, "errors": 1, "rl": 0, "statuses": {"200": 19, "401": 1} },
+        { "stage": "read", "endpoint": "GET /tasks", "concurrency": 5, "requests": 21, "rps": 2.2, "avg": 2151.9, "p50": 2142, "p95": 3032.7, "p99": 3371.8, "errors": 1, "rl": 0, "statuses": {"200": 20, "401": 1} },
+        { "stage": "read", "endpoint": "GET /pets", "concurrency": 5, "requests": 23, "rps": 2.5, "avg": 1884.7, "p50": 1803.5, "p95": 2727.1, "p99": 3270.8, "errors": 5, "rl": 0, "statuses": {"200": 18, "401": 5} },
+        { "stage": "read", "endpoint": "GET /notifications", "concurrency": 5, "requests": 20, "rps": 2.1, "avg": 2194.7, "p50": 2015.7, "p95": 3032, "p99": 3132.9, "errors": 3, "rl": 0, "statuses": {"200": 17, "401": 3} },
+        { "stage": "read", "endpoint": "GET /dashboard", "concurrency": 10, "requests": 26, "rps": 2.8, "avg": 3288.5, "p50": 3340, "p95": 4525.7, "p99": 4689.4, "errors": 0, "rl": 0, "statuses": {"200": 26} },
+        { "stage": "read", "endpoint": "GET /tasks", "concurrency": 10, "requests": 27, "rps": 2.5, "avg": 3656.4, "p50": 3470.7, "p95": 6213.8, "p99": 6793.2, "errors": 3, "rl": 0, "statuses": {"200": 24, "401": 3} },
+        { "stage": "read", "endpoint": "GET /pets", "concurrency": 10, "requests": 28, "rps": 2.6, "avg": 3540.5, "p50": 3477, "p95": 4499.6, "p99": 4682.4, "errors": 3, "rl": 0, "statuses": {"200": 25, "401": 3} },
+        { "stage": "read", "endpoint": "GET /notifications", "concurrency": 10, "requests": 29, "rps": 3.2, "avg": 2980.8, "p50": 2914.4, "p95": 4139.3, "p99": 4462.3, "errors": 2, "rl": 0, "statuses": {"200": 27, "401": 2} },
+        { "stage": "read", "endpoint": "GET /dashboard", "concurrency": 25, "requests": 38, "rps": 2.9, "avg": 7269.3, "p50": 6166.6, "p95": 12336.2, "p99": 12618, "errors": 2, "rl": 0, "statuses": {"200": 36, "401": 2} },
+        { "stage": "read", "endpoint": "GET /tasks", "concurrency": 25, "requests": 36, "rps": 2.6, "avg": 7550, "p50": 6944, "p95": 12795.5, "p99": 12936.7, "errors": 4, "rl": 0, "statuses": {"200": 32, "401": 4} },
+        { "stage": "read", "endpoint": "GET /pets", "concurrency": 25, "requests": 37, "rps": 3.1, "avg": 6484, "p50": 7377.1, "p95": 9190.9, "p99": 9343, "errors": 0, "rl": 0, "statuses": {"200": 37} },
+        { "stage": "read", "endpoint": "GET /notifications", "concurrency": 25, "requests": 41, "rps": 3.3, "avg": 6482.1, "p50": 5467.4, "p95": 11921.5, "p99": 12090.8, "errors": 0, "rl": 0, "statuses": {"200": 41} },
+        { "stage": "read", "endpoint": "GET /dashboard", "concurrency": 50, "requests": 62, "rps": 3.1, "avg": 10986.6, "p50": 8702.7, "p95": 18934.9, "p99": 19778.4, "errors": 0, "rl": 0, "statuses": {"200": 62} },
+        { "stage": "read", "endpoint": "GET /tasks", "concurrency": 50, "requests": 53, "rps": 2.9, "avg": 12813.4, "p50": 13038.1, "p95": 17363.5, "p99": 18109.5, "errors": 2, "rl": 0, "statuses": {"200": 51, "401": 2} },
+        { "stage": "read", "endpoint": "GET /pets", "concurrency": 50, "requests": 55, "rps": 3.0, "avg": 14372.2, "p50": 15814.3, "p95": 17891.7, "p99": 18062.4, "errors": 0, "rl": 0, "statuses": {"200": 55} },
+        { "stage": "read", "endpoint": "GET /notifications", "concurrency": 50, "requests": 53, "rps": 3.3, "avg": 12926, "p50": 13745.2, "p95": 14450.6, "p99": 14755.7, "errors": 0, "rl": 0, "statuses": {"200": 53} },
+        { "stage": "read", "endpoint": "GET /dashboard", "concurrency": 100, "requests": 101, "rps": 2.9, "avg": 20887.8, "p50": 21614.9, "p95": 30261.8, "p99": 30262.3, "errors": 18, "rl": 0, "statuses": {"0": 16, "200": 83, "401": 2} },
+        { "stage": "read", "endpoint": "GET /tasks", "concurrency": 100, "requests": 100, "rps": 3.3, "avg": 21172.6, "p50": 19262, "p95": 30012.3, "p99": 30012.5, "errors": 10, "rl": 0, "statuses": {"0": 9, "200": 90, "401": 1} },
+        { "stage": "read", "endpoint": "GET /pets", "concurrency": 100, "requests": 103, "rps": 2.7, "avg": 19924.9, "p50": 19835.9, "p95": 30038.7, "p99": 30055.9, "errors": 36, "rl": 0, "statuses": {"0": 32, "200": 67, "401": 4} },
+        { "stage": "read", "endpoint": "GET /notifications", "concurrency": 100, "requests": 107, "rps": 3.1, "avg": 22677.7, "p50": 30000.7, "p95": 30008.5, "p99": 30009.2, "errors": 57, "rl": 0, "statuses": {"0": 54, "200": 50, "401": 3} },
+        { "stage": "write", "endpoint": "POST /tasks", "concurrency": 5, "requests": 7, "rps": 0.8, "avg": 3857.6, "p50": 3702.9, "p95": 5559.4, "p99": 5559.4, "errors": 2, "rl": 0, "statuses": {"201": 5, "401": 2} },
+        { "stage": "write", "endpoint": "DELETE /tasks/{id}", "concurrency": 5, "requests": 5, "rps": 0.6, "avg": 2104.5, "p50": 2146.9, "p95": 3211.2, "p99": 3211.2, "errors": 0, "rl": 0, "statuses": {"204": 5} },
+        { "stage": "stress", "endpoint": "GET /dashboard", "concurrency": 125, "requests": 131, "rps": 3.6, "avg": 23702.5, "p50": 30014.6, "p95": 30039.7, "p99": 30040.4, "errors": 87, "rl": 0, "statuses": {"0": 85, "200": 44, "401": 2} }
+      ]
+    }
+  ]
+}

@@ -13,6 +13,12 @@ class SendPushNotification implements ShouldQueue
 {
     use Queueable;
 
+    /** Retry transient Expo/provider failures instead of dropping the push silently. */
+    public int $tries = 3;
+
+    /** @var array<int, int> */
+    public array $backoff = [10, 60, 300];
+
     public function __construct(public int $userId, public string $title, public string $body, public array $data = []) {}
 
     public function handle(): void

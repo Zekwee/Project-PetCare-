@@ -3,17 +3,18 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Http\Filters\V1\TaskFilter;
 use App\Http\Requests\StoreTaskRequest;
 use App\Http\Requests\UpdateTaskRequest;
 use App\Http\Resources\CareTaskResource;
 use App\Models\CareTask;
-use App\Models\FeedingLog;
 use App\Models\Pet;
 use App\Services\CareScheduleValidator;
-use App\Services\GamificationService;
+use App\Services\TaskCompletionService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Collection;
 
 class TaskController extends Controller
@@ -22,19 +23,17 @@ class TaskController extends Controller
 
     private const DB_FORMAT = 'Y-m-d H:i:s';
 
-    public function index(Request $request)
+    public function index(Request $request, TaskFilter $filters)
     {
         $query = CareTask::whereIn('pet_id', $this->household($request)->pets()->select('id'))
-            ->with(self::WITH)->orderBy('due_at')->orderBy('id');
-        if ($request->filled('from') && $request->filled('to')) {
-            $query->whereBetween('due_at', [Carbon::parse($request->query('from')), Carbon::parse($request->query('to'))]);
-        } elseif ($date = $request->query('date')) {
-            $day = Carbon::parse($date);
-            $query->whereBetween('due_at', [$day->copy()->startOfDay(), $day->copy()->endOfDay()]);
+            ->with(self::WITH)
+            ->filter($filters);
+
+        // Default ordering; ?sort=... (whitelisted in TaskFilter) takes over when sent
+        if (! $request->filled('sort')) {
+            $query->orderBy('due_at');
         }
-        if ($request->filled('pet_id')) {
-            $query->where('pet_id', $request->query('pet_id'));
-        }
+        $query->orderBy('id');
 
         return CareTaskResource::collection($query->paginate(min((int) $request->query('per_page', 50), 250)));
     }
@@ -50,15 +49,19 @@ class TaskController extends Controller
         }
 
         $data = collect($request->validated())->except(['repeat', 'repeat_days', 'acknowledge_warnings', 'task_id'])->all();
-        $first = CareTask::create(array_merge($data, ['due_at' => $plan['dates']->first()->toIso8601String()]));
-        if ($plan['dates']->count() > 1) {
-            $now = now();
-            CareTask::insert($plan['dates']->slice(1)->map(fn ($dueAt) => array_merge($data, [
-                'due_at' => $dueAt->format(self::DB_FORMAT),
-                'created_at' => $now,
-                'updated_at' => $now,
-            ]))->values()->all());
-        }
+        $first = DB::transaction(function () use ($data, $plan) {
+            $first = CareTask::create(array_merge($data, ['due_at' => $plan['dates']->first()->toIso8601String()]));
+            if ($plan['dates']->count() > 1) {
+                $now = now();
+                CareTask::insert($plan['dates']->slice(1)->map(fn ($dueAt) => array_merge($data, [
+                    'due_at' => $dueAt->format(self::DB_FORMAT),
+                    'created_at' => $now,
+                    'updated_at' => $now,
+                ]))->values()->all());
+            }
+
+            return $first;
+        });
 
         return (new CareTaskResource($first->load(self::WITH)))
             ->additional(['created_count' => $plan['dates']->count(), 'skipped_duplicates' => $plan['duplicates'], 'warnings' => $plan['warnings']])
@@ -159,39 +162,42 @@ class TaskController extends Controller
         return new CareTaskResource($task->load(self::WITH));
     }
 
-    public function destroy(CareTask $task): JsonResponse
+    public function destroy(Request $request, CareTask $task): JsonResponse
     {
         $this->authorize('delete', $task);
+
+        // scope=series removes this task plus every still-open repeat sharing its
+        // pet + type + title + time-of-day signature from this due date forward
+        // ("this and future"). The time match keeps a same-title series at a
+        // different hour (e.g. 8am vs 8pm meds) from being deleted with it.
+        if ($request->query('scope') === 'series') {
+            $deleted = CareTask::where('pet_id', $task->pet_id)
+                ->where('type', $task->type)
+                ->where('title', $task->title)
+                ->whereRaw('TIME(due_at) = TIME(?)', [$task->due_at])
+                ->whereNull('completed_at')
+                ->where('due_at', '>=', $task->due_at)
+                ->delete();
+
+            return response()->json(['deleted' => $deleted]);
+        }
+
         $task->delete();
 
         return response()->json(null, 204);
     }
 
-    public function complete(Request $request, CareTask $task, GamificationService $gamification): JsonResponse
+    public function complete(Request $request, CareTask $task, TaskCompletionService $completer): JsonResponse
     {
         $this->authorize('update', $task);
-        $tz = $request->user()->effectiveTimezone();
-        if ($task->completed_at === null && $task->due_at->gt(now()->setTimezone($tz)->endOfDay()->utc())) {
-            return response()->json(['message' => 'Task is not due until '.$task->due_at->copy()->setTimezone($tz)->toDateString()], 422);
-        }
-        $xp = null;
-        $claimed = CareTask::whereKey($task->id)->whereNull('completed_at')
-            ->update(['completed_at' => now(), 'completed_by' => $request->user()->id]);
-        if ($claimed) {
-            $task->refresh();
-            if ($task->type === 'feeding') {
-                FeedingLog::create([
-                    'pet_id' => $task->pet_id,
-                    'user_id' => $request->user()->id,
-                    'fed_at' => $task->completed_at,
-                ]);
-            }
-            $xp = $gamification->awardTaskCompletion($task, $request->user(), $task->pet->household);
+        $result = $completer->complete($task, $request->user(), $request->user()->effectiveTimezone());
+        if (! $result['ok']) {
+            return response()->json(['message' => 'Task is not due until '.$result['not_due_until']], 422);
         }
 
         return response()->json([
             'task' => new CareTaskResource($task->load(self::WITH)),
-            'xp_awarded' => $xp?->points ?? 0,
+            'xp_awarded' => $result['xp']?->points ?? 0,
         ]);
     }
 }

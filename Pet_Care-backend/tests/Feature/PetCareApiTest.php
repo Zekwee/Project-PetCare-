@@ -312,3 +312,58 @@ it('switches a newly registered member to the shared household and supports QR i
     $this->getJson('/api/pets')->assertOk()->assertJsonPath('data.0.name', 'Coca');
     $this->getJson('/api/notifications')->assertOk()->assertJsonPath('unread', 1);
 });
+
+it('deletes a recurring task series while keeping completed and unrelated tasks', function () {
+    [$user, $household] = memberWithHousehold();
+    $pet = Pet::factory()->create(['household_id' => $household->id]);
+    Sanctum::actingAs($user);
+
+    $first = CareTask::factory()->create(['pet_id' => $pet->id, 'title' => 'Feed Buddy', 'type' => 'feeding', 'due_at' => now()->addDay()]);
+    CareTask::factory()->create(['pet_id' => $pet->id, 'title' => 'Feed Buddy', 'type' => 'feeding', 'due_at' => now()->addDays(2)]);
+    $completed = CareTask::factory()->create(['pet_id' => $pet->id, 'title' => 'Feed Buddy', 'type' => 'feeding', 'due_at' => now()->addDays(3), 'completed_at' => now()]);
+    $unrelated = CareTask::factory()->create(['pet_id' => $pet->id, 'title' => 'Groom Buddy', 'type' => 'grooming', 'due_at' => now()->addDay()]);
+
+    $this->deleteJson("/api/tasks/{$first->id}?scope=series")
+        ->assertOk()->assertJsonPath('deleted', 2);
+
+    expect(CareTask::where('title', 'Feed Buddy')->count())->toBe(1)
+        ->and(CareTask::find($unrelated->id))->not->toBeNull();
+
+    $this->deleteJson("/api/tasks/{$completed->id}")->assertNoContent();
+    expect(CareTask::where('pet_id', $pet->id)->count())->toBe(1);
+});
+
+it('keeps a same-title series at a different hour when deleting with scope=series', function () {
+    [$user, $household] = memberWithHousehold();
+    $pet = Pet::factory()->create(['household_id' => $household->id]);
+    Sanctum::actingAs($user);
+
+    $morning = CareTask::factory()->create(['pet_id' => $pet->id, 'title' => 'Evening meds', 'type' => 'medication', 'due_at' => now()->addDay()->setTime(8, 0)]);
+    CareTask::factory()->create(['pet_id' => $pet->id, 'title' => 'Evening meds', 'type' => 'medication', 'due_at' => now()->addDays(2)->setTime(8, 0)]);
+    $eveningSeries = CareTask::factory()->create(['pet_id' => $pet->id, 'title' => 'Evening meds', 'type' => 'medication', 'due_at' => now()->addDay()->setTime(20, 0)]);
+
+    $this->deleteJson("/api/tasks/{$morning->id}?scope=series")
+        ->assertOk()->assertJsonPath('deleted', 2);
+
+    expect(CareTask::find($eveningSeries->id))->not->toBeNull()
+        ->and(CareTask::where('title', 'Evening meds')->count())->toBe(1);
+});
+
+it('completes tasks through the assistant with the same gates and feeding log as REST', function () {
+    [$user, $household] = memberWithHousehold();
+    $pet = Pet::factory()->create(['household_id' => $household->id]);
+    Sanctum::actingAs($user);
+
+    $feeding = CareTask::factory()->create(['pet_id' => $pet->id, 'type' => 'feeding', 'title' => 'Dinner', 'due_at' => now()->subHour()]);
+    $future = CareTask::factory()->create(['pet_id' => $pet->id, 'type' => 'grooming', 'title' => 'Bath', 'due_at' => now()->addDays(3)]);
+
+    $tools = app(App\Services\Assistant\AssistantTools::class);
+
+    $refused = $tools->execute('complete_task', ['task_id' => $future->id], $user);
+    expect($refused['ok'])->toBeFalse()->and($future->refresh()->completed_at)->toBeNull();
+
+    $done = $tools->execute('complete_task', ['task_id' => $feeding->id], $user);
+    expect($done['ok'])->toBeTrue()
+        ->and($feeding->refresh()->completed_at)->not->toBeNull()
+        ->and(FeedingLog::where('pet_id', $pet->id)->count())->toBe(1);
+});

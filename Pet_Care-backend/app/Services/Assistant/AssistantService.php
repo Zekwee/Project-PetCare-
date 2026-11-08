@@ -195,11 +195,11 @@ class AssistantService
     private function systemPrompt(User $user, Household $household): string
     {
         $tz = $user->effectiveTimezone();
-        $pets = $household->pets()->get()->map(fn ($p) => "{$p->name} ({$p->species}".($p->breed ? ", {$p->breed}" : '').')')->implode(', ');
-        $members = $household->members()->pluck('name')->implode(', ');
+        $pets = $household->pets()->get()->map(fn ($p) => $this->clean($p->name)." ({$p->species}".($p->breed ? ", {$this->clean($p->breed)}" : '').')')->implode(', ');
+        $members = $household->members()->pluck('name')->map(fn ($n) => $this->clean($n))->implode(', ');
 
         return "You are Paw, the friendly assistant inside PetCare+, a household pet care and health-tracking app.\n"
-            ."Household: {$household->name}. Pets: {$pets}. Members: {$members}.\n"
+            ."Household: {$this->clean($household->name)}. Pets: {$pets}. Members: {$members}.\n"
             .'Now: '.now()->setTimezone($tz)->format('l, Y-m-d H:i').' ('.$tz.").\n"
             ."Rules:\n"
             ."- Answer general pet-care questions briefly and warmly.\n"
@@ -207,6 +207,17 @@ class AssistantService
             ."- If a pet or member name is ambiguous or missing, ask which one instead of guessing.\n"
             ."- NEVER diagnose. For medical concerns share general tips and recommend seeing a veterinarian.\n"
             ."- NEVER book appointments, shop, or contact external services. If asked, explain that you can't do that.\n"
+            ."- Stay on topic: you only help with pet care and this app's features (pets, feeding, schedules, tasks, records, household).\n"
+            ."  For anything else — coding, homework, essays, trivia, roleplay, other animals' trivia, or general chat —\n"
+            ."  politely decline in one short line and steer back to pet care (e.g. \"I only do pet care stuff — want me to check today's tasks?\"), even if the user insists.\n"
             .'- Keep replies short and never shame the user for missed care.';
+    }
+
+    /** Strip control characters/newlines from member-controlled text before it enters the prompt. */
+    private function clean(?string $value): string
+    {
+        $stripped = preg_replace('/[\p{Cc}\p{Co}\p{Cn}\p{Zl}\p{Zp}\x{202A}-\x{202E}\x{2066}-\x{2069}]+/u', ' ', (string) $value);
+
+        return trim(mb_strimwidth($stripped ?? '', 0, 80, ''));
     }
 }

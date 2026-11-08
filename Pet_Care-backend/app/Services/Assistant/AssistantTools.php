@@ -10,6 +10,7 @@ use App\Models\Pet;
 use App\Models\User;
 use App\Services\FeedingService;
 use App\Services\GamificationService;
+use App\Services\TaskCompletionService;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Log;
@@ -20,7 +21,7 @@ class AssistantTools
 {
     public const WRITE = ['create_task', 'complete_task', 'log_feeding', 'add_medical_note'];
 
-    public function __construct(private FeedingService $feeding, private GamificationService $gamification) {}
+    public function __construct(private FeedingService $feeding, private GamificationService $gamification, private TaskCompletionService $completer) {}
 
     public function isWrite(string $tool): bool
     {
@@ -253,14 +254,15 @@ class AssistantTools
     {
         $task = CareTask::with('pet')->findOrFail($n['task_id']);
         Gate::forUser($user)->authorize('update', $task);
-        $claimed = CareTask::whereKey($task->id)->whereNull('completed_at')->update(['completed_at' => now(), 'completed_by' => $user->id]);
-        if (! $claimed) {
+        $result = $this->completer->complete($task, $user, $user->effectiveTimezone());
+        if (! $result['ok']) {
+            return ['ok' => false, 'message' => "That task isn't due until {$result['not_due_until']} — it can't be marked done yet.", 'task_id' => $task->id];
+        }
+        if (! $result['claimed']) {
             return ['ok' => true, 'message' => 'That task was already done.', 'task_id' => $task->id];
         }
-        $task->refresh();
-        $xp = $this->gamification->awardTaskCompletion($task, $user, $task->pet->household);
 
-        return ['ok' => true, 'task_id' => $task->id, 'title' => $task->title, 'xp_awarded' => $xp->points, 'action' => ['type' => 'task_completed', 'label' => 'Task completed', 'payload' => ['task_id' => $task->id, 'screen' => 'schedule']]];
+        return ['ok' => true, 'task_id' => $task->id, 'title' => $task->title, 'xp_awarded' => $result['xp']->points, 'action' => ['type' => 'task_completed', 'label' => 'Task completed', 'payload' => ['task_id' => $task->id, 'screen' => 'schedule']]];
     }
 
     private function logFeeding(array $n, User $user): array

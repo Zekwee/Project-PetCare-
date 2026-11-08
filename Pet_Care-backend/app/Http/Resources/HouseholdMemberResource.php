@@ -18,7 +18,7 @@ class HouseholdMemberResource extends JsonResource
             'id' => $this->id,
             'name' => $this->name,
             'avatar' => $this->avatar,
-            'avatar_photo_url' => $this->avatar_photo ? url('storage/'.$this->avatar_photo) : null,
+            'avatar_photo_url' => \App\Support\PublicUrl::for($this->avatar_photo),
             'role' => $this->whenPivotLoaded('household_user', fn () => $this->pivot->role),
         ];
     }

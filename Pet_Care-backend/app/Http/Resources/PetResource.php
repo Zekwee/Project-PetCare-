@@ -29,7 +29,7 @@ class PetResource extends JsonResource
             'allergies' => $this->allergies,
             'medications' => $this->medications,
             'conditions' => $this->conditions,
-            'photo_url' => $this->photo ? url('storage/'.$this->photo) : null,
+            'photo_url' => \App\Support\PublicUrl::for($this->photo),
             'status' => $status,
             'last_fed' => $last ? ['at' => $last->fed_at->toIso8601String(), 'by' => $last->user?->name] : null,
             'recommendations' => $this->when(array_key_exists('recommendations', $this->getAttributes()), fn () => $this->getAttribute('recommendations')),

@@ -41,7 +41,10 @@ return [
         'public' => [
             'driver' => 'local',
             'root' => storage_path('app/public'),
-            'url' => rtrim(env('APP_URL', 'http://localhost'), '/').'/storage',
+            // null falls back to url('storage/…') which is request-host-relative — required for
+            // LAN dev where the phone hits the PC's LAN IP instead of APP_URL's localhost.
+            // Set PUBLIC_DISK_URL in production if a fixed origin/CDN is needed.
+            'url' => env('PUBLIC_DISK_URL'),
             'visibility' => 'public',
             'throw' => false,
             'report' => false,

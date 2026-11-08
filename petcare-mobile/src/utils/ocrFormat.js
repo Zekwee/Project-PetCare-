@@ -236,7 +236,7 @@ export function parseScannedText(rawText) {
 
 /**
  * Expands a list of MedicalRecord items so that if a scanned record contains a multi-row
- * vaccination table in `raw_text`, each vaccine row is surfaced for the Digital eHealth Card.
+ * vaccination table in `raw_text`, each vaccine row is surfaced for the pet's Health Card.
  */
 export function expandRecordsForHealthCard(records = []) {
   const rows = [];

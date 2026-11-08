@@ -104,6 +104,11 @@ function ProfileForm({ onClose }) {
       </ScrollView>
       <Field label="Name" value={form.name} onChangeText={set('name')} placeholder="Your name" autoComplete="name" maxLength={255} error={errors.name?.[0]} />
       <Field label="Email" value={form.email} onChangeText={set('email')} placeholder="you@example.com" autoCapitalize="none" autoComplete="email" keyboardType="email-address" maxLength={255} error={errors.email?.[0]} />
+      {form.email.trim() && form.email.trim() !== user?.email ? (
+        <T w="regular" size={12} color={colors.mute} style={{ marginTop: -6, marginBottom: 10 }}>
+          Changing this sends a new verification code — verify it before signing back in.
+        </T>
+      ) : null}
       <Field label="New password (optional)" value={passwords.password} onChangeText={setPw('password')} placeholder="At least 8 characters" secureTextEntry autoComplete="new-password" error={errors.password?.[0]} />
       {passwords.password ? <Field label="Current password" value={passwords.current_password} onChangeText={setPw('current_password')} secureTextEntry autoComplete="current-password" error={errors.current_password?.[0]} /> : null}
       {error && !Object.keys(errors).length ? (

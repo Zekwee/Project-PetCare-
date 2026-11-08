@@ -6,7 +6,7 @@ import { useAssistant } from '../context/AssistantContext';
 import { navigate } from '../navigation/navigationRef';
 import { colors, elevation, fonts, radius, shadow } from '../theme';
 import ChatHistoryPanel from './ChatHistoryPanel';
-import { PressableScale, PrimaryButton, T } from './ui';
+import { FadeIn, PressableScale, PrimaryButton, T } from './ui';
 
 const SUGGESTIONS = [
   'How can I keep a regular feeding routine?',
@@ -59,7 +59,7 @@ function SuccessCard({ action }) {
 function Bubble({ message, onResolve, busy }) {
   const mine = message.role === 'user';
   return (
-    <View style={{ alignSelf: mine ? 'flex-end' : 'flex-start', maxWidth: '88%', marginBottom: 12 }}>
+    <FadeIn style={{ alignSelf: mine ? 'flex-end' : 'flex-start', maxWidth: '88%', marginBottom: 12 }}>
       <View
         style={[
           { padding: 14, borderRadius: 24, backgroundColor: mine ? colors.orangeDark : colors.white },
@@ -77,7 +77,7 @@ function Bubble({ message, onResolve, busy }) {
           <SuccessCard key={i} action={action} />
         ),
       )}
-    </View>
+    </FadeIn>
   );
 }
 

@@ -1,4 +1,4 @@
-import { Plus } from 'lucide-react-native';
+import { MessageCircle, Plus } from 'lucide-react-native';
 import { useState } from 'react';
 import { ActivityIndicator, FlatList, RefreshControl, View } from 'react-native';
 
@@ -85,7 +85,7 @@ export default function ChatHistoryPanel({ onDone }) {
         ) : history.isError ? (
           <ErrorState message={errorMessage(history.error)} onRetry={history.refetch} />
         ) : (
-          <EmptyState emoji="💬" title="No chats yet" message="Your past conversations with Paw will show up here." />
+          <EmptyState icon={<MessageCircle size={34} color={colors.orangeDark} strokeWidth={1.8} />} title="No chats yet" message="Your past conversations with Paw will show up here." />
         )
       }
     />

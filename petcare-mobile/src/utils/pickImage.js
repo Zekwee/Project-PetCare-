@@ -1,5 +1,5 @@
 import * as ImagePicker from 'expo-image-picker';
-import { Alert, Linking, Platform } from 'react-native';
+import { Alert, ImageEditor, Linking, Platform } from 'react-native';
 
 import { notify } from './dialog';
 
@@ -41,6 +41,30 @@ export async function pickImage(source, options = {}) {
   if (!valid.length) return null;
   return multi ? valid : valid[0];
 }
+
+const MAX_EDGE = 1600;
+
+/** Downscales a picked asset to <=1600px on its long edge so uploads stay small.
+ *  Falls back to the original asset on web or if resizing fails. */
+export const optimizePhoto = (asset) =>
+  new Promise((resolve) => {
+    const { width: w, height: h } = asset;
+    if (Platform.OS === 'web' || !ImageEditor?.cropImage || !w || !h || Math.max(w, h) <= MAX_EDGE) {
+      resolve(asset);
+      return;
+    }
+    const scale = MAX_EDGE / Math.max(w, h);
+    ImageEditor.cropImage(
+      asset.uri,
+      {
+        offset: { x: 0, y: 0 },
+        size: { width: w, height: h },
+        displaySize: { width: Math.round(w * scale), height: Math.round(h * scale) },
+      },
+      (uri) => resolve({ ...asset, uri }),
+      () => resolve(asset),
+    );
+  });
 
 export const chooseImageSource = (onChoose, title = 'Add a photo') => {
   if (Platform.OS === 'web') {

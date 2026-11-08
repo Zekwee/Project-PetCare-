@@ -24,8 +24,8 @@ function compactDashboard(d) {
       breed: p.breed,
       age_label: p.age_label,
       photo_url: p.photo_url,
-      care_status: p.care_status,
-      last_fed_at: p.last_fed_at,
+      status: p.status,
+      last_fed: p.last_fed,
     })),
     care: {
       counts: d.care?.counts ?? { overdue: 0, today: 0, upcoming: 0 },

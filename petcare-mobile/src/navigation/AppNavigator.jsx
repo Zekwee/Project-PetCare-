@@ -1,7 +1,7 @@
 import { NavigationContainer } from '@react-navigation/native';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
-import { CalendarDays, Home, ScanLine, Stethoscope, User } from 'lucide-react-native';
+import { CalendarDays, Home, PawPrint, ScanLine, User } from 'lucide-react-native';
 import { useEffect } from 'react';
 import { ActivityIndicator, Platform, View } from 'react-native';
 
@@ -20,7 +20,7 @@ import ProfileScreen from '../screens/ProfileScreen';
 import RewardsScreen from '../screens/RewardsScreen';
 import ScanScreen from '../screens/ScanScreen';
 import ScheduleScreen from '../screens/ScheduleScreen';
-import VetScreen from '../screens/VetScreen';
+import PawAiScreen from '../screens/PawAiScreen';
 import { errorMessage } from '../services/api';
 import { isExpoGoAndroid } from '../services/push';
 import { colors } from '../theme';
@@ -29,7 +29,7 @@ import { navigate, navigationRef } from './navigationRef';
 const Tab = createBottomTabNavigator();
 const Stack = createNativeStackNavigator();
 
-const ICONS = { Home, Schedule: CalendarDays, Scan: ScanLine, 'Paw AI': Stethoscope, Profile: User };
+const ICONS = { Home, Schedule: CalendarDays, Scan: ScanLine, 'Paw AI': PawPrint, Profile: User };
 
 // Theme consumers wrapped once at module scope — context updates reach them
 // even though React Navigation memoizes screen descriptors/tabBar internals.
@@ -39,7 +39,7 @@ const ThemedOfflineBanner = themed(OfflineBanner);
 const ThemedHome = themed(HomeScreen);
 const ThemedSchedule = themed(ScheduleScreen);
 const ThemedScan = themed(ScanScreen);
-const ThemedVet = themed(VetScreen);
+const ThemedPawAi = themed(PawAiScreen);
 const ThemedProfile = themed(ProfileScreen);
 const ThemedPetDetail = themed(PetDetailScreen);
 const ThemedCare = themed(CareScreen);
@@ -64,7 +64,7 @@ function Tabs() {
         <Tab.Screen name="Home" component={ThemedHome} />
         <Tab.Screen name="Schedule" component={ThemedSchedule} />
         <Tab.Screen name="Scan" component={ThemedScan} />
-        <Tab.Screen name="Paw AI" component={ThemedVet} />
+        <Tab.Screen name="Paw AI" component={ThemedPawAi} />
         <Tab.Screen name="Profile" component={ThemedProfile} />
       </Tab.Navigator>
       <ThemedPawFab />

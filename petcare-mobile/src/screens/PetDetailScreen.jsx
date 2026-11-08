@@ -3,6 +3,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import {
   ArrowLeft,
   Cake,
+  CalendarDays,
   Camera,
   Check,
   ChevronRight,
@@ -13,7 +14,9 @@ import {
   Pill,
   Scale,
   Sparkles,
+  Sprout,
   Syringe,
+  Trash2,
   Utensils,
 } from 'lucide-react-native';
 import { useEffect, useState } from 'react';
@@ -32,6 +35,7 @@ import {
   Card,
   EmptyState,
   ErrorState,
+  FadeIn,
   IconBox,
   PressableScale,
   PrimaryButton,
@@ -46,7 +50,7 @@ import { errorMessage, filePart, petApi, downloadPetRecordsPdf } from '../servic
 import { colors, radius, speciesLabel, taskTypes, themedStyles, themedObj } from '../theme';
 import { confirmDialog, notify } from '../utils/dialog';
 import { dayRange, formatDate, formatShortDate, formatTime, lastFedText } from '../utils/format';
-import { chooseImageSource, pickImage } from '../utils/pickImage';
+import { chooseImageSource, optimizePhoto, pickImage } from '../utils/pickImage';
 
 const TABS = ['Overview', 'Health', 'Records', 'Routine', 'Gallery'];
 
@@ -161,7 +165,7 @@ export default function PetDetailScreen({ route, navigation }) {
   const [viewer, setViewer] = useState(null);
 
   useEffect(() => {
-    petApi.photos(petId).then(setGallery).catch(() => {});
+    petApi.photos(petId).then(setGallery).catch((e) => notify('Could not load gallery', errorMessage(e), 'error'));
   }, [petId]);
 
   const refetchAll = () =>
@@ -210,12 +214,13 @@ export default function PetDetailScreen({ route, navigation }) {
       if (!assets.length) return;
       setGalleryBusy(true);
       try {
-        const added = [];
-        for (const asset of assets) {
-          const body = new FormData();
-          body.append('photo', await filePart(asset, 'pet.jpg'));
-          added.push(await petApi.uploadPhoto(petId, body));
-        }
+        const added = await Promise.all(
+          assets.map(async (asset) => {
+            const body = new FormData();
+            body.append('photo', await filePart(await optimizePhoto(asset), 'pet.jpg'));
+            return petApi.uploadPhoto(petId, body);
+          }),
+        );
         setGallery((g) => [...added.reverse(), ...g]);
       } catch (e) {
         notify('Could not add photo', errorMessage(e), 'error');
@@ -225,13 +230,15 @@ export default function PetDetailScreen({ route, navigation }) {
     }, 'Gallery photo');
 
   const removeGalleryPhoto = async (photo) => {
-    const ok = await confirmDialog({ title: 'Delete this photo?', message: 'This cannot be undone.', confirmText: 'Delete', cancelText: 'Keep' });
-    if (!ok) return;
+    const ok = await confirmDialog({ title: 'Delete this photo?', message: 'This cannot be undone.', confirmText: 'Delete', cancelText: 'Keep', destructive: true });
+    if (!ok) return false;
     try {
       await petApi.deletePhoto(photo.id);
       setGallery((g) => g.filter((x) => x.id !== photo.id));
+      return true;
     } catch (e) {
       notify('Could not delete photo', errorMessage(e), 'error');
+      return false;
     }
   };
 
@@ -264,7 +271,7 @@ export default function PetDetailScreen({ route, navigation }) {
       if (!asset) return;
       try {
         const body = new FormData();
-        body.append('photo', await filePart(asset, 'pet.jpg'));
+        body.append('photo', await filePart(await optimizePhoto(asset), 'pet.jpg'));
         await petApi.update(petId, body);
         await refreshData(qc);
       } catch (e) {
@@ -305,10 +312,8 @@ export default function PetDetailScreen({ route, navigation }) {
   const photos = (records.data ?? []).filter((r) => r.file_url && !/\.pdf/i.test(r.file_url));
   const recordCount = records.data?.length ?? 0;
   const speciesGroup = speciesLabel[p.species] ? speciesLabel[p.species].replace(/s$/, '') : 'Pet';
-  const subtitle = [p.breed || speciesGroup, p.gender ? p.gender.charAt(0).toUpperCase() + p.gender.slice(1) : null]
-    .filter(Boolean)
-    .join(' · ');
-  const fedLabel = p.last_fed_at ? formatTime(p.last_fed_at) : 'Not yet';
+  const subtitle = [p.breed || speciesGroup].filter(Boolean).join(' · ');
+  const fedLabel = p.last_fed?.at ? formatTime(p.last_fed.at) : 'Not yet';
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.cream }}>
@@ -427,6 +432,7 @@ export default function PetDetailScreen({ route, navigation }) {
           </View>
 
           {tab === 'Overview' ? (
+            <FadeIn>
             <View style={{ gap: 18 }}>
               {/* Primary Feeding Action Bar */}
               <View style={styles.feedBar}>
@@ -475,7 +481,7 @@ export default function PetDetailScreen({ route, navigation }) {
                 {upcomingCare.isLoading ? <Skeleton height={64} /> : null}
                 {upcomingCare.isError && !pending.length ? <ErrorState message={errorMessage(upcomingCare.error)} onRetry={upcomingCare.refetch} /> : null}
                 {upcomingCare.isSuccess && pending.length + upcomingRecords.length === 0 ? (
-                  <EmptyState emoji="🌿" title="Nothing coming up" message="Add a task in Schedule or a record with a next due date." />
+                  <EmptyState icon={<Sprout size={34} color={colors.orangeDark} strokeWidth={1.8} />} title="Nothing coming up" message="Add a task in Schedule or a record with a next due date." />
                 ) : null}
                 {pending.length + upcomingRecords.length > 0 ? (
                   <Card>
@@ -511,7 +517,7 @@ export default function PetDetailScreen({ route, navigation }) {
 
               <View>
                 <SectionTitle
-                  right={<PrimaryButton title="eHealth card" small color={colors.white} textColor={colors.ink} onPress={() => setTab('Records')} />}>
+                  right={<PrimaryButton title="Health card" small color={colors.white} textColor={colors.ink} onPress={() => setTab('Records')} />}>
                   Medical records
                 </SectionTitle>
                 <Card style={{ padding: 16, gap: 8 }}>
@@ -556,9 +562,11 @@ export default function PetDetailScreen({ route, navigation }) {
                 </View>
               </View>
             </View>
+            </FadeIn>
           ) : null}
 
           {tab === 'Health' ? (
+            <FadeIn>
             <View>
               {recommendations.length > 0 ? (
                 <View style={{ gap: 10, marginBottom: 20 }}>
@@ -589,7 +597,7 @@ export default function PetDetailScreen({ route, navigation }) {
                 Health records
               </SectionTitle>
               {records.isError ? <ErrorState message={errorMessage(records.error)} onRetry={records.refetch} /> : null}
-              {records.data?.length === 0 ? <EmptyState emoji="📋" title="No records yet" message="Scan a vaccination card or add a note." /> : null}
+              {records.data?.length === 0 ? <EmptyState icon={<FileText size={34} color={colors.orangeDark} strokeWidth={1.8} />} title="No records yet" message="Scan a vaccination card or add a note." /> : null}
               {records.data?.length ? (
                 <Card>
                   {records.data.map((r) => (
@@ -606,9 +614,11 @@ export default function PetDetailScreen({ route, navigation }) {
                 </Card>
               ) : null}
             </View>
+            </FadeIn>
           ) : null}
 
           {tab === 'Records' ? (
+            <FadeIn>
             <View style={{ gap: 16 }}>
               <SectionTitle
                 right={
@@ -625,7 +635,7 @@ export default function PetDetailScreen({ route, navigation }) {
                     <PrimaryButton title="Scan" small onPress={() => navigation.navigate('Tabs', { screen: 'Scan', params: { petId } })} />
                   </View>
                 }>
-                Digital eHealth Card
+                Health Card
               </SectionTitle>
               {records.isError ? <ErrorState message={errorMessage(records.error)} onRetry={records.refetch} /> : null}
               <DigitalHealthCard
@@ -654,28 +664,32 @@ export default function PetDetailScreen({ route, navigation }) {
                 </View>
               ) : null}
             </View>
+            </FadeIn>
           ) : null}
 
           {tab === 'Routine' ? (
+            <FadeIn>
             <View>
               <SectionTitle>Today&apos;s routine</SectionTitle>
               {tasks.isLoading ? <Skeleton height={64} /> : null}
               {tasks.data?.length === 0 ? (
-                <EmptyState emoji="🗓️" title="No tasks today" message="Add feeding, water or care tasks from the Schedule tab." />
+                <EmptyState icon={<CalendarDays size={34} color={colors.orangeDark} strokeWidth={1.8} />} title="No tasks today" message="Add feeding, water or care tasks from the Schedule tab." />
               ) : null}
               {tasks.data?.map((t, i) => (
                 <TaskItem
                   key={t.id}
                   task={t}
                   next={!t.completed_at && tasks.data.findIndex((x) => !x.completed_at) === i}
-                  busy={complete.isPending}
+                  busy={complete.isPending && complete.variables === t.id}
                   onComplete={(task) => complete.mutate(task.id)}
                 />
               ))}
             </View>
+            </FadeIn>
           ) : null}
 
           {tab === 'Gallery' ? (
+            <FadeIn>
             <View style={{ gap: 12 }}>
               <SectionTitle
                 right={
@@ -689,17 +703,27 @@ export default function PetDetailScreen({ route, navigation }) {
               <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
                 <PetPhoto pet={p} height={110} radius={16} emojiSize={36} style={{ width: '31.5%' }} />
                 {gallery.map((g) => (
-                  <Pressable key={g.id} onPress={() => setViewer(g.url)} onLongPress={() => removeGalleryPhoto(g)} accessibilityLabel="Gallery photo, long-press to delete" style={({ pressed }) => ({ width: '31.5%', opacity: pressed ? 0.7 : 1 })}>
-                    <Image source={{ uri: g.url }} style={{ width: '100%', height: 110, borderRadius: 16, backgroundColor: colors.track }} />
-                  </Pressable>
+                  <View key={g.id} style={{ width: '31.5%' }}>
+                    <Pressable onPress={() => setViewer(g)} accessibilityLabel="View gallery photo" style={({ pressed }) => ({ opacity: pressed ? 0.7 : 1 })}>
+                      <Image source={{ uri: g.thumb_url ?? g.url }} resizeMethod="resize" style={{ width: '100%', height: 110, borderRadius: 16, backgroundColor: colors.track }} />
+                    </Pressable>
+                    <Pressable
+                      accessibilityRole="button"
+                      accessibilityLabel="Delete photo"
+                      onPress={() => removeGalleryPhoto(g)}
+                      hitSlop={8}
+                      style={({ pressed }) => ({ position: 'absolute', top: 6, right: 6, width: 28, height: 28, borderRadius: 14, backgroundColor: 'rgba(0,0,0,0.5)', alignItems: 'center', justifyContent: 'center', opacity: pressed ? 0.7 : 1 })}>
+                      <Trash2 size={14} color={colors.white} />
+                    </Pressable>
+                  </View>
                 ))}
                 {photos.map((r) => (
-                  <Image
-                    key={r.id}
-                    source={{ uri: r.file_url }}
-                    accessibilityLabel={r.title}
-                    style={{ width: '31.5%', height: 110, borderRadius: 16, backgroundColor: colors.track }}
-                  />
+                  <Pressable key={r.id} onPress={() => setSelectedRecord(r)} accessibilityLabel={`View record: ${r.title}`} style={({ pressed }) => ({ width: '31.5%', opacity: pressed ? 0.7 : 1 })}>
+                    <Image
+                      source={{ uri: r.file_url }}
+                      style={{ width: '100%', height: 110, borderRadius: 16, backgroundColor: colors.track }}
+                    />
+                  </Pressable>
                 ))}
               </View>
               {!p.photo_url && !gallery.length && !photos.length ? (
@@ -708,6 +732,7 @@ export default function PetDetailScreen({ route, navigation }) {
                 </T>
               ) : null}
             </View>
+            </FadeIn>
           ) : null}
         </View>
       </ScrollView>
@@ -724,8 +749,28 @@ export default function PetDetailScreen({ route, navigation }) {
       />
       <Modal visible={!!viewer} transparent animationType="fade" onRequestClose={() => setViewer(null)}>
         <Pressable style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.92)', justifyContent: 'center' }} onPress={() => setViewer(null)} accessibilityLabel="Close photo viewer">
-          {viewer ? <Image source={{ uri: viewer }} style={{ width: '100%', height: '80%' }} resizeMode="contain" /> : null}
+          {viewer ? <Image source={{ uri: viewer.url }} style={{ width: '100%', height: '80%' }} resizeMode="contain" /> : null}
         </Pressable>
+        {viewer ? (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Delete photo"
+            onPress={async () => {
+              if (await removeGalleryPhoto(viewer)) setViewer(null);
+            }}
+            style={({ pressed }) => ({
+              position: 'absolute', bottom: 48, alignSelf: 'center',
+              flexDirection: 'row', alignItems: 'center', gap: 8,
+              backgroundColor: 'rgba(28, 22, 18, 0.72)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.22)',
+              paddingHorizontal: 18, paddingVertical: 11, borderRadius: 22,
+              opacity: pressed ? 0.75 : 1,
+            })}>
+            <Trash2 size={15} color={colors.red} />
+            <T w="bold" size={14} color={colors.white}>
+              Delete photo
+            </T>
+          </Pressable>
+        ) : null}
       </Modal>
     </View>
   );

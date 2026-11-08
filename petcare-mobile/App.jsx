@@ -47,7 +47,7 @@ export default function App() {
   }, []);
 
   // Same terracotta as the splash's first frame, so font loading never flashes a different screen.
-  if (!fontsLoaded) return <View style={{ flex: 1, backgroundColor: '#B23A0E' }} />;
+  if (!fontsLoaded) return <View style={{ flex: 1, backgroundColor: '#9A3412' }} />;
 
   return (
     <SafeAreaProvider>

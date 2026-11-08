@@ -1,3 +1,4 @@
+import { CloudOff } from 'lucide-react-native';
 import { Component } from 'react';
 import { View } from 'react-native';
 
@@ -15,7 +16,9 @@ export default class ErrorBoundary extends Component {
     if (!this.state.error) return this.props.children;
     return (
       <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24, gap: 10, backgroundColor: colors.cream }}>
-        <T size={40}>😿</T>
+        <View style={{ width: 68, height: 68, borderRadius: 34, backgroundColor: colors.track, alignItems: 'center', justifyContent: 'center' }}>
+          <CloudOff size={30} color={colors.mute} strokeWidth={1.8} />
+        </View>
         <T w="extra" size={18}>
           Something went wrong
         </T>

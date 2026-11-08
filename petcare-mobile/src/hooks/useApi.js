@@ -1,7 +1,8 @@
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
-import { assistantApi, careApi, dashboardApi, householdApi, notificationsApi, petApi, prefsApi, rewardsApi, taskApi } from '../services/api';
+import { assistantApi, careApi, dashboardApi, errorMessage, householdApi, notificationsApi, petApi, prefsApi, rewardsApi, taskApi } from '../services/api';
 import { mergePages } from '../utils/care';
+import { notify } from '../utils/dialog';
 
 const POLL_MS = 20000;
 
@@ -68,7 +69,10 @@ export const useCompleteTask = () => {
       });
       return { snapshots };
     },
-    onError: (_e, _id, ctx) => ctx?.snapshots?.forEach(([key, data]) => qc.setQueryData(key, data)),
+    onError: (e, _id, ctx) => {
+      ctx?.snapshots?.forEach(([key, data]) => qc.setQueryData(key, data));
+      notify('Could not complete task', errorMessage(e), 'error');
+    },
     onSettled: refresh,
   });
 };

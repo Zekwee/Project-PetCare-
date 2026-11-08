@@ -186,6 +186,7 @@ export const taskApi = {
   create: (body) => unwrap(api.post('/tasks', body)),
   update: (id, body) => unwrap(api.put(`/tasks/${id}`, body)),
   remove: (id) => unwrap(api.delete(`/tasks/${id}`)),
+  removeSeries: (id) => unwrap(api.delete(`/tasks/${id}`, { params: { scope: 'series' } })),
   complete: (id) => unwrap(api.post(`/tasks/${id}/complete`)),
   check: (body) => unwrap(api.post('/tasks/check', body)),
 };

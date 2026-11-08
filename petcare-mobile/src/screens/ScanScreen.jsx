@@ -119,7 +119,7 @@ export default function ScanScreen({ route }) {
   return (
     <SafeAreaView edges={['top']} style={{ flex: 1, backgroundColor: colors.cream }}>
       <ScrollView contentContainerStyle={{ paddingBottom: 190 }}>
-        <ScreenHeader title="Medical Scanner" subtitle="Keep every record in one place" />
+        <ScreenHeader title="Record Scanner" subtitle="Keep every record in one place" />
         <View style={{ paddingHorizontal: 20, gap: 16 }}>
           {pets.isError ? <ErrorState message={errorMessage(pets.error)} onRetry={pets.refetch} /> : null}
           {pets.data?.length === 0 ? <EmptyState title="Add a pet first" message="Records are filed under each pet." /> : null}
@@ -164,7 +164,7 @@ export default function ScanScreen({ route }) {
 
               <SectionTitle>{`${pet.name}'s records`}</SectionTitle>
               {records.isError ? <ErrorState message={errorMessage(records.error)} onRetry={records.refetch} /> : null}
-              {records.data?.length === 0 ? <EmptyState emoji="📋" title="No records yet" message="Your first scan will show up here." /> : null}
+              {records.data?.length === 0 ? <EmptyState icon={<FileText size={34} color={colors.orangeDark} strokeWidth={1.8} />} title="No records yet" message="Your first scan will show up here." /> : null}
               {records.data?.length ? (
                 <Card>
                   {records.data.map((r, i) => (

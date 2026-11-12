@@ -21,7 +21,7 @@ class PublicUrl
         }
 
         if (config('filesystems.disks.public.driver') === 'local' && ! config('filesystems.disks.public.url')) {
-            return url('storage/'.$path);
+            return url('api/storage/'.$path);
         }
 
         return Storage::disk('public')->url($path);

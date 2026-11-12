@@ -24,6 +24,17 @@ Route::get('/health', function () {
     ]);
 })->name('api.health');
 
+// Public route to serve uploaded pet & avatar photos reliably in cloud environments
+// without depending on Nginx static /storage symlinks.
+Route::get('/storage/{path}', function (string $path) {
+    $disk = \Illuminate\Support\Facades\Storage::disk('public');
+    abort_unless($disk->exists($path), 404);
+
+    return response()->file($disk->path($path), [
+        'Cache-Control' => 'public, max-age=86400',
+    ]);
+})->where('path', '.*')->name('api.storage');
+
 Route::post('/auth/register', [AuthController::class, 'register'])->middleware('throttle:register');
 Route::post('/auth/login', [AuthController::class, 'login'])->middleware('throttle:login');
 Route::post('/auth/google', [AuthController::class, 'google'])->middleware('throttle:google');

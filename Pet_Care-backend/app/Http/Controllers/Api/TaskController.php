@@ -171,10 +171,14 @@ class TaskController extends Controller
         // ("this and future"). The time match keeps a same-title series at a
         // different hour (e.g. 8am vs 8pm meds) from being deleted with it.
         if ($request->query('scope') === 'series') {
+            $timeClause = DB::getDriverName() === 'pgsql'
+                ? 'CAST(due_at AS TIME) = CAST(? AS TIME)'
+                : 'TIME(due_at) = TIME(?)';
+
             $deleted = CareTask::where('pet_id', $task->pet_id)
                 ->where('type', $task->type)
                 ->where('title', $task->title)
-                ->whereRaw('TIME(due_at) = TIME(?)', [$task->due_at])
+                ->whereRaw($timeClause, [$task->due_at])
                 ->whereNull('completed_at')
                 ->where('due_at', '>=', $task->due_at)
                 ->delete();

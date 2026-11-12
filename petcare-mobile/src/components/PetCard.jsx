@@ -4,7 +4,7 @@ import { Image, View } from 'react-native';
 
 import { colors, pastel } from '../theme';
 import { lastFedText } from '../utils/format';
-import { PawGlyph, speciesGlyph } from './PetGlyphs';
+import { PetGlyph } from './PetGlyphs';
 import { Card, PressableScale, StatusPill, T } from './ui';
 
 export const petBg = (pet) => pastel[pet.id % pastel.length];
@@ -12,7 +12,6 @@ export const petBg = (pet) => pastel[pet.id % pastel.length];
 export function PetPhoto({ pet, height = 112, radius = 16, emojiSize = 56, style }) {
   const [failed, setFailed] = useState(false);
   const showPhoto = pet.photo_url && !failed;
-  const FallbackGlyph = speciesGlyph[pet.species] ?? PawGlyph;
   return (
     <View style={[{ height, borderRadius: radius, backgroundColor: petBg(pet), alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }, style]}>
       {showPhoto ? (
@@ -24,7 +23,7 @@ export function PetPhoto({ pet, height = 112, radius = 16, emojiSize = 56, style
           resizeMode="cover"
         />
       ) : (
-        <FallbackGlyph size={emojiSize} />
+        <PetGlyph pet={pet} size={emojiSize} />
       )}
     </View>
   );

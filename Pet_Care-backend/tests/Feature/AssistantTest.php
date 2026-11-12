@@ -272,3 +272,28 @@ it('does not issue more queries when listing sessions as history grows', functio
 
     expect($count())->toBe($few);
 });
+
+it('converts markdown tables and headings into clean mobile bullet points', function () {
+    assistantSetup();
+    $tableReply = <<<'MD'
+Guinea pigs thrive on high fiber.
+
+### Daily Menu
+| Food type | How often | Tips |
+|------|------|---|
+| **Unlimited hay** (timothy, oat) | Every day | Keeps teeth healthy. |
+| **Fresh veggies** | 1-2 cups daily | Remove leftovers after 2 hours |
+MD;
+    fakeLlm([['content' => $tableReply]]);
+
+    $reply = $this->postJson('/api/assistant/messages', ['text' => 'What can guinea pigs eat?'])
+        ->assertOk()
+        ->json('reply');
+
+    expect($reply)
+        ->not->toContain('|------|')
+        ->not->toContain('### ')
+        ->toContain('**Daily Menu**')
+        ->toContain('- **Unlimited hay** (timothy, oat) — Every day. Keeps teeth healthy.')
+        ->toContain('- **Fresh veggies** — 1-2 cups daily. Remove leftovers after 2 hours');
+});

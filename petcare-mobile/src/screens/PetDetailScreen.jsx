@@ -1,4 +1,5 @@
 import { useQueryClient } from '@tanstack/react-query';
+import { setAudioModeAsync, useAudioPlayer } from 'expo-audio';
 import { LinearGradient } from 'expo-linear-gradient';
 import {
   ArrowLeft,
@@ -163,6 +164,11 @@ export default function PetDetailScreen({ route, navigation }) {
   const [gallery, setGallery] = useState([]);
   const [galleryBusy, setGalleryBusy] = useState(false);
   const [viewer, setViewer] = useState(null);
+  const chime = useAudioPlayer(require('../../assets/sounds/mark-done.wav'));
+
+  useEffect(() => {
+    setAudioModeAsync({ playsInSilentMode: true, interruptionMode: 'mixWithOthers' }).catch(() => {});
+  }, []);
 
   useEffect(() => {
     petApi.photos(petId).then(setGallery).catch((e) => notify('Could not load gallery', errorMessage(e), 'error'));
@@ -246,7 +252,15 @@ export default function PetDetailScreen({ route, navigation }) {
     setFeeding(true);
     try {
       await petApi.feed(petId, force);
+      try {
+        chime.pause();
+        chime.seekTo(0);
+        chime.play();
+      } catch {
+        // sound is best-effort
+      }
       await refreshData(qc);
+      notify(`${p.name} fed!`, 'Feeding logged successfully.', 'success');
     } catch (e) {
       if (e.response?.status === 409 && e.response.data?.code === 'already_fed') {
         const last = e.response.data.last_feeding;

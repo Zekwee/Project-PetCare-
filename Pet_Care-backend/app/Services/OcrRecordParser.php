@@ -27,6 +27,10 @@ class OcrRecordParser
             return $empty;
         }
 
+        if (str_starts_with(trim($rawText), '__PETCARE_CARD_V1__')) {
+            return $this->parseAiCard(trim($rawText)) ?? $empty;
+        }
+
         $rawLines = [];
         foreach (preg_split('/\r?\n/', $rawText) as $l) {
             $l = trim(preg_replace('/\t+/', "\t", $l));
@@ -258,6 +262,126 @@ class OcrRecordParser
     private function normalizeValue(string $val): string
     {
         return trim(preg_replace('/\b(\d+)\s*IbS\b/i', '$1 lbs', $val));
+    }
+
+    private function parseAiCard(string $rawText): ?array
+    {
+        $json = trim(substr($rawText, strlen('__PETCARE_CARD_V1__')));
+        $decoded = json_decode($json, true);
+        $tpl = is_array($decoded) ? ($decoded['template'] ?? null) : null;
+        if (! is_array($tpl)) {
+            return null;
+        }
+
+        $fieldMap = [
+            'clinic_name' => 'Clinic',
+            'clinic_contact' => 'Clinic Address',
+            'patient_name' => 'Pet Name',
+            'species' => 'Species',
+            'breed' => 'Breed',
+            'sex' => 'Sex',
+            'color' => 'Color',
+            'age_or_dob' => 'Age / DOB',
+            'weight' => 'Weight',
+            'microchip' => 'Microchip',
+            'owner_name' => 'Owner',
+            'owner_contact' => 'Owner Contact',
+            'record_id' => 'Record ID',
+            'vet_name' => 'Veterinarian',
+        ];
+
+        $fields = [];
+        foreach ($fieldMap as $key => $label) {
+            if (! empty($tpl[$key]) && is_string($tpl[$key])) {
+                $fields[] = ['label' => $label, 'value' => trim($tpl[$key])];
+            }
+        }
+        // Overflow key/values that did not fit a core slot.
+        foreach ((array) ($tpl['extra_fields'] ?? []) as $f) {
+            if (is_array($f) && filled($f['label'] ?? null) && filled($f['value'] ?? null)) {
+                $fields[] = ['label' => (string) $f['label'], 'value' => (string) $f['value']];
+            }
+        }
+
+        $vaccinations = [];
+        foreach ((array) ($tpl['vaccinations'] ?? []) as $v) {
+            if (! is_array($v) || empty($v['name'])) {
+                continue;
+            }
+            $vaccinations[] = [
+                'name' => (string) $v['name'],
+                'date' => $v['date_given'] ?? ($v['date'] ?? null),
+                'next_due_date' => $v['next_due_date'] ?? null,
+            ];
+        }
+
+        $history = [];
+        foreach ((array) ($tpl['medications_or_history'] ?? []) as $h) {
+            if (! is_array($h) || empty($h['item'])) {
+                continue;
+            }
+            $history[] = [
+                'date' => $h['date'] ?? now()->toDateString(),
+                'condition' => trim($h['item'].(! empty($h['notes']) ? ' — '.$h['notes'] : '')),
+                'vet' => $h['vet'] ?? null,
+            ];
+        }
+
+        $schedule = [];
+        foreach ((array) ($tpl['schedule'] ?? []) as $s) {
+            if (! is_array($s) || empty($s['age'])) {
+                continue;
+            }
+            $schedule[] = [
+                'age' => (string) $s['age'],
+                'recommended' => (string) ($s['recommended'] ?? ''),
+                'optional' => (string) ($s['optional'] ?? 'None'),
+            ];
+        }
+
+        $notes = [];
+        if (! empty($tpl['description']) && is_string($tpl['description'])) {
+            $notes[] = trim($tpl['description']);
+        }
+        if (! empty($tpl['notes']) && is_string($tpl['notes'])) {
+            $notes[] = trim($tpl['notes']);
+        }
+        // Overflow sections (tables / lists / paragraphs) flattened to readable lines for the PDF.
+        foreach ((array) ($tpl['custom_sections'] ?? []) as $sec) {
+            if (! is_array($sec)) {
+                continue;
+            }
+            $title = trim((string) ($sec['title'] ?? 'Other details'));
+            $lines = [];
+            if (filled($sec['text'] ?? null)) {
+                $lines[] = (string) $sec['text'];
+            }
+            foreach ((array) ($sec['items'] ?? []) as $item) {
+                if (is_scalar($item) && trim((string) $item) !== '') {
+                    $lines[] = '• '.$item;
+                }
+            }
+            $columns = array_values(array_filter((array) ($sec['columns'] ?? []), 'is_scalar'));
+            foreach ((array) ($sec['rows'] ?? []) as $row) {
+                if (! is_array($row)) {
+                    continue;
+                }
+                $cells = [];
+                foreach (array_values($row) as $i => $cell) {
+                    if (is_scalar($cell) && trim((string) $cell) !== '') {
+                        $cells[] = isset($columns[$i]) ? "{$columns[$i]}: {$cell}" : (string) $cell;
+                    }
+                }
+                if ($cells) {
+                    $lines[] = implode(' · ', $cells);
+                }
+            }
+            if ($lines) {
+                $notes[] = $title.' — '.implode('; ', $lines);
+            }
+        }
+
+        return compact('fields', 'vaccinations', 'history', 'schedule', 'notes');
     }
 
     private function extractIsoDates(string $str): array

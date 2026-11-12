@@ -1,7 +1,31 @@
 export const BREEDS = {
   dog: ['Aspin (Asong Pinoy)', 'Shih Tzu', 'Labrador Retriever', 'Golden Retriever', 'Poodle', 'Pomeranian', 'Pug', 'Chihuahua', 'Siberian Husky', 'German Shepherd', 'Beagle', 'Bulldog', 'French Bulldog', 'Dachshund', 'Maltese', 'Yorkshire Terrier', 'Rottweiler', 'Doberman', 'Corgi', 'Border Collie', 'Samoyed', 'Jack Russell Terrier', 'Cocker Spaniel', 'Great Dane', 'Mixed breed'],
   cat: ['Puspin (Pusang Pinoy)', 'Persian', 'Siamese', 'Maine Coon', 'British Shorthair', 'Ragdoll', 'Bengal', 'Scottish Fold', 'American Shorthair', 'Sphynx', 'Russian Blue', 'Birman', 'Burmese', 'Norwegian Forest', 'Exotic Shorthair', 'Mixed breed'],
-  other: ['Rabbit', 'Hamster', 'Guinea pig', 'Parrot', 'Lovebird', 'Cockatiel', 'Fish', 'Turtle', 'Ferret', 'Hedgehog', 'Chinchilla', 'Bearded dragon'],
+  other: [
+    'Rabbit',
+    'Hamster',
+    'Guinea pig',
+    'Lovebird',
+    'Parrot',
+    'Cockatiel',
+    'Budgie',
+    'Pigeon',
+    'Duck',
+    'Chicken',
+    'Fish',
+    'Turtle',
+    'Hedgehog',
+    'Chinchilla',
+    'Ferret',
+    'Mouse',
+    'Pet rat',
+    'Sugar glider',
+    'Leopard gecko',
+    'Bearded dragon',
+    'Corn snake',
+    'Frog',
+    'Axolotl',
+  ],
 };
 
 export const suggestBreeds = (species, text, limit = 6) => {

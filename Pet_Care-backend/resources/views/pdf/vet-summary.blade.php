@@ -111,7 +111,7 @@
 
     @php
         $today = now()->toDateString();
-        $detailed = $records->filter(fn ($r) => $r->scan && (count($r->scan['fields']) || count($r->scan['vaccinations']) || count($r->scan['history']) || count($r->scan['schedule'])));
+        $detailed = $records->filter(fn ($r) => $r->scan && (count($r->scan['fields']) || count($r->scan['vaccinations']) || count($r->scan['history']) || count($r->scan['schedule']) || count($r->scan['notes'] ?? [])));
     @endphp
     @if($detailed->isNotEmpty())
         <div class="section">Digital records from scan</div>
@@ -200,6 +200,15 @@
                         </tr>
                         @endforeach
                     </table>
+                </div>
+                @endif
+
+                @if(count($record->scan['notes'] ?? []))
+                <div class="scan-section" style="margin-bottom: 0">
+                    <div class="scan-label">ADDITIONAL INFORMATION</div>
+                    @foreach($record->scan['notes'] as $note)
+                        <div style="font-size: 10px; margin-bottom: 3px;">{{ $note }}</div>
+                    @endforeach
                 </div>
                 @endif
 

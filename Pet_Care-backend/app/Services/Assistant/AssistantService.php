@@ -157,10 +157,11 @@ class AssistantService
 
     private function finish(AssistantConversation $conversation, string $reply, array $actions): array
     {
-        $conversation->messages()->create(['role' => 'assistant', 'content' => $reply, 'payload' => $actions ?: null]);
+        $formatted = $this->formatForMobile($reply);
+        $conversation->messages()->create(['role' => 'assistant', 'content' => $formatted, 'payload' => $actions ?: null]);
         $conversation->touch();
 
-        return ['reply' => $reply, 'actions' => $actions];
+        return ['reply' => $formatted, 'actions' => $actions];
     }
 
     private function stripAction(array $result): array
@@ -210,7 +211,110 @@ class AssistantService
             ."- Stay on topic: you only help with pet care and this app's features (pets, feeding, schedules, tasks, records, household).\n"
             ."  For anything else — coding, homework, essays, trivia, roleplay, other animals' trivia, or general chat —\n"
             ."  politely decline in one short line and steer back to pet care (e.g. \"I only do pet care stuff — want me to check today's tasks?\"), even if the user insists.\n"
+            ."- Format for a narrow mobile chat screen: NEVER use Markdown tables (`| col |`), ASCII tables, code blocks, or `#` headings.\n"
+            ."- Use short conversational paragraphs or concise bullet points (`- **Item:** quick detail`) when listing items.\n"
             .'- Keep replies short and never shame the user for missed care.';
+    }
+
+    /** Convert Markdown tables/headings into clean mobile-friendly bullets before saving or returning replies. */
+    private function formatForMobile(string $reply): string
+    {
+        $lines = explode("\n", str_replace(["\r\n", "\r"], "\n", $reply));
+        $out = [];
+        $count = count($lines);
+        $i = 0;
+
+        while ($i < $count) {
+            $line = $lines[$i];
+
+            if ($i + 1 < $count && str_contains($line, '|') && $this->isTableDivider($lines[$i + 1])) {
+                $i += 2;
+                while ($i < $count && $this->isPipeRow($lines[$i])) {
+                    $formatted = $this->formatTableRow($lines[$i]);
+                    if ($formatted !== null) {
+                        $out[] = $formatted;
+                    }
+                    $i++;
+                }
+
+                continue;
+            }
+
+            if ($this->isWrappedPipeRow($line) && $i + 1 < $count && $this->isWrappedPipeRow($lines[$i + 1])) {
+                while ($i < $count && $this->isWrappedPipeRow($lines[$i])) {
+                    if (! $this->isTableDivider($lines[$i])) {
+                        $formatted = $this->formatTableRow($lines[$i]);
+                        if ($formatted !== null) {
+                            $out[] = $formatted;
+                        }
+                    }
+                    $i++;
+                }
+
+                continue;
+            }
+
+            if (preg_match('/^\s{0,3}#{1,6}\s+(.+?)\s*#*$/', $line, $m)) {
+                $out[] = '**'.trim($m[1]).'**';
+                $i++;
+
+                continue;
+            }
+
+            $out[] = $line;
+            $i++;
+        }
+
+        return implode("\n", $out);
+    }
+
+    private function isTableDivider(string $line): bool
+    {
+        return (bool) preg_match('/^\s*\|?\s*:?-{2,}:?(?:\s*\|\s*:?-{2,}:?)*\s*\|?\s*$/', $line);
+    }
+
+    private function isPipeRow(string $line): bool
+    {
+        return trim($line) !== '' && str_contains($line, '|');
+    }
+
+    private function isWrappedPipeRow(string $line): bool
+    {
+        $trimmed = trim($line);
+
+        return str_starts_with($trimmed, '|') && str_ends_with($trimmed, '|') && substr_count($trimmed, '|') >= 3;
+    }
+
+    private function formatTableRow(string $line): ?string
+    {
+        $trimmed = trim($line);
+        $trimmed = preg_replace('/^\||\|$/', '', $trimmed);
+        $cells = array_values(array_filter(
+            array_map(fn ($c) => trim(preg_replace('/\s+/', ' ', $c)), explode('|', $trimmed)),
+            fn ($c) => $c !== '',
+        ));
+
+        if ($cells === []) {
+            return null;
+        }
+
+        $lead = array_shift($cells);
+        if ($cells === []) {
+            return "- {$lead}";
+        }
+
+        $rest = '';
+        foreach ($cells as $part) {
+            if ($rest === '') {
+                $rest = $part;
+            } elseif (preg_match('/[.!?]$/', $rest)) {
+                $rest .= " {$part}";
+            } else {
+                $rest .= ". {$part}";
+            }
+        }
+
+        return "- {$lead} — {$rest}";
     }
 
     /** Strip control characters/newlines from member-controlled text before it enters the prompt. */

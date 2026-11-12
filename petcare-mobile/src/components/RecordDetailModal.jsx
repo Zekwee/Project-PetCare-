@@ -118,7 +118,18 @@ export default function RecordDetailModal({ record, petName, onClose }) {
           />
         </Card>
 
-        <ScannedDocumentView rawText={record.raw_text} />
+        <ScannedDocumentView
+          rawText={record.raw_text}
+          fallback={{
+            title: record.title,
+            type: record.type,
+            clinicName: record.clinic_name,
+            vetName: record.vet_name,
+            petName,
+            date: record.date,
+            nextDueDate: record.next_due_date,
+          }}
+        />
 
         {record.file_url ? (
           <View style={{ gap: 8 }}>

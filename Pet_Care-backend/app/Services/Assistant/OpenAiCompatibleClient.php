@@ -14,14 +14,19 @@ class OpenAiCompatibleClient implements LlmClient
             throw new LlmUnavailableException('Assistant API key is not configured.');
         }
 
+        $body = [
+            'model' => $config['model'],
+            'messages' => $messages,
+            'temperature' => 0.4,
+        ];
+        // OpenAI-compatible APIs reject an empty "tools" array — only send it when there are tools.
+        if ($tools) {
+            $body['tools'] = array_map(fn ($t) => ['type' => 'function', 'function' => $t], $tools);
+        }
+
         try {
             $response = Http::withToken($config['api_key'])->acceptJson()->timeout(30)
-                ->post(rtrim($config['base_url'], '/').'/chat/completions', [
-                    'model' => $config['model'],
-                    'messages' => $messages,
-                    'tools' => array_map(fn ($t) => ['type' => 'function', 'function' => $t], $tools),
-                    'temperature' => 0.4,
-                ]);
+                ->post(rtrim($config['base_url'], '/').'/chat/completions', $body);
         } catch (ConnectionException $e) {
             throw new LlmUnavailableException('Assistant provider unreachable.', 0, $e);
         }

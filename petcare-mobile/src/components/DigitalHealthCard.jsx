@@ -13,7 +13,7 @@ export default function DigitalHealthCard({ pet, ownerName, records = [], onScan
   const latestWithVet = records.find((r) => r.vet_name);
   const latestWithClinic = records.find((r) => r.clinic_name);
   const cardNumber = `${new Date().getFullYear()}${String(pet.id).padStart(8, '0')}`;
-  const petMeta = [pet.breed ?? speciesLabel[pet.species] ?? pet.species, pet.age_label, pet.weight != null ? `${pet.weight} kg` : null]
+  const petMeta = [pet.breed || speciesLabel[pet.species] || pet.species, pet.age_label, pet.weight != null ? `${pet.weight} kg` : null]
     .filter(Boolean)
     .join(' · ');
 

@@ -166,3 +166,56 @@ it('persists extracted vet, clinic, and raw OCR text when saving a medical recor
         ->assertJsonPath('data.clinic_name', 'Greenfield Animal Hospital')
         ->assertJsonPath('data.raw_text', "PET MEDICAL RECORD\nRabies (1yr) | 2026-03-15 | 2027-03-15\nDr. Maria Santos");
 });
+
+it('uses AI structuring when configured to format messy OCR text into a vet card template', function () {
+    [$user, $household] = ocrMember();
+    $pet = Pet::factory()->create(['household_id' => $household->id]);
+    Sanctum::actingAs($user);
+    config([
+        'petcare.ocr.api_key' => 'test-key',
+        'petcare.assistant.api_key' => 'groq-test-key',
+    ]);
+
+    $this->mock(\App\Services\Assistant\LlmClient::class, function ($mock) {
+        $mock->shouldReceive('chat')->once()->andReturn([
+            'content' => json_encode([
+                'suggestions' => [
+                    'title' => 'Animal Care Vaccination Card',
+                    'date' => '2026-01-06',
+                    'next_due_date' => '2027-01-06',
+                    'type' => 'vaccination',
+                    'vet_name' => 'Dr. Elena Cruz',
+                    'clinic_name' => 'PetPalace Animal Care',
+                ],
+                'template' => [
+                    'card_type' => 'vaccination_card',
+                    'clinic_name' => 'PetPalace Animal Care',
+                    'clinic_contact' => 'Marikina City',
+                    'title' => 'Animal Care Vaccination Card',
+                    'patient_name' => 'Pikachu',
+                    'vaccinations' => [
+                        ['name' => 'Anti-Rabies', 'date_given' => '2026-01-06', 'next_due_date' => '2027-01-06', 'lot_no' => 'RB-22', 'vet' => 'Dr. Elena Cruz'],
+                    ],
+                    'notes' => 'Official pet immunization record.',
+                ],
+            ]),
+            'tool_calls' => [],
+        ]);
+    });
+
+    fakeOcrText("PetPalace Animal Care\n55 177\nMarin00041y\nAnimal Care Vaccination Card");
+
+    $res = $this->postJson("/api/pets/{$pet->id}/records/ocr", [
+        'file' => UploadedFile::fake()->image('card.jpg'),
+    ])->assertOk()
+        ->assertJsonPath('suggestions.clinic_name', 'PetPalace Animal Care')
+        ->assertJsonPath('suggestions.vet_name', 'Dr. Elena Cruz')
+        ->assertJsonPath('suggestions.date', '2026-01-06');
+
+    expect($res->json('raw_text'))->toStartWith('__PETCARE_CARD_V1__');
+
+    $parsed = app(\App\Services\OcrRecordParser::class)->parse($res->json('raw_text'));
+    expect($parsed['fields'])->toHaveCount(3);
+    expect($parsed['vaccinations'])->toHaveCount(1);
+    expect($parsed['notes'])->toContain('Official pet immunization record.');
+});

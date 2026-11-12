@@ -5,6 +5,7 @@ import { ActivityIndicator, FlatList, KeyboardAvoidingView, Platform, Pressable,
 import { useAssistant } from '../context/AssistantContext';
 import { navigate } from '../navigation/navigationRef';
 import { colors, elevation, fonts, radius, shadow } from '../theme';
+import { parseAssistantBlocks } from '../utils/assistantFormat';
 import ChatHistoryPanel from './ChatHistoryPanel';
 import { FadeIn, PressableScale, PrimaryButton, T } from './ui';
 
@@ -56,6 +57,57 @@ function SuccessCard({ action }) {
   );
 }
 
+function FormattedMessage({ text, color }) {
+  const blocks = parseAssistantBlocks(text);
+  if (!blocks.length) {
+    return (
+      <T w="regular" size={15} color={color} selectable style={{ lineHeight: 22 }}>
+        {text}
+      </T>
+    );
+  }
+
+  return (
+    <View style={{ gap: 8 }}>
+      {blocks.map((block, bIdx) => {
+        const isHeading = block.type === 'heading';
+        const content = block.spans.map((span, sIdx) =>
+          span.bold || isHeading ? (
+            <T key={sIdx} w="extra" size={15} color={color}>
+              {span.text}
+            </T>
+          ) : span.italic ? (
+            <T key={sIdx} w="regular" size={15} color={color} style={{ fontStyle: 'italic' }}>
+              {span.text}
+            </T>
+          ) : (
+            span.text
+          ),
+        );
+
+        if (block.type === 'bullet') {
+          return (
+            <View key={bIdx} style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 8 }}>
+              <T w="extra" size={15} color={color} style={{ lineHeight: 22, minWidth: block.marker === '•' ? 10 : 18 }}>
+                {block.marker}
+              </T>
+              <T w="regular" size={15} color={color} selectable style={{ flex: 1, lineHeight: 22 }}>
+                {content}
+              </T>
+            </View>
+          );
+        }
+
+        return (
+          <T key={bIdx} w={isHeading ? 'extra' : 'regular'} size={15} color={color} selectable style={{ lineHeight: 22 }}>
+            {content}
+          </T>
+        );
+      })}
+    </View>
+  );
+}
+
 function Bubble({ message, onResolve, busy }) {
   const mine = message.role === 'user';
   return (
@@ -66,9 +118,13 @@ function Bubble({ message, onResolve, busy }) {
           mine ? { borderTopRightRadius: 6 } : { borderTopLeftRadius: 6 },
           mine ? null : shadow(),
         ]}>
-        <T w="regular" size={15} color={mine ? colors.onAccent : colors.ink} selectable>
-          {message.text}
-        </T>
+        {mine ? (
+          <T w="regular" size={15} color={colors.onAccent} selectable style={{ lineHeight: 22 }}>
+            {message.text}
+          </T>
+        ) : (
+          <FormattedMessage text={message.text} color={colors.ink} />
+        )}
       </View>
       {message.actions.map((action, i) =>
         action.type === 'confirm' ? (

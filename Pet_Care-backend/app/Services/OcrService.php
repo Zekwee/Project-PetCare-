@@ -24,6 +24,8 @@ class OcrService
     /** Reject decompression-bomb images (tiny file, huge declared pixels) before decoding. */
     private const MAX_OCR_PIXELS = 25_000_000;
 
+    public function __construct(private OcrStructuringService $structurer) {}
+
     /** @return array{raw_text: string, suggestions: array{title: string, date: ?string, next_due_date: ?string, type: string}} */
     public function scan(UploadedFile $file): array
     {
@@ -35,7 +37,21 @@ class OcrService
             default => throw ValidationException::withMessages(['file' => "Unsupported OCR provider [{$provider}]. Fill the fields in manually."]),
         };
 
-        return ['raw_text' => $text, 'suggestions' => $this->suggest($text)];
+        $suggestions = $this->suggest($text);
+        $structured = $this->structurer?->structure($text);
+
+        if ($structured) {
+            $aiSuggestions = $structured['suggestions'] ?? [];
+            foreach (['title', 'date', 'next_due_date', 'type', 'vet_name', 'clinic_name'] as $field) {
+                $val = $aiSuggestions[$field] ?? null;
+                if (is_string($val) && trim($val) !== '') {
+                    $suggestions[$field] = trim($val);
+                }
+            }
+            $text = $this->structurer->serializeStructuredRecord($structured['template'], $text);
+        }
+
+        return ['raw_text' => $text, 'suggestions' => $suggestions];
     }
 
     /**

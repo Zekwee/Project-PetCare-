@@ -9,6 +9,7 @@ use App\Models\User;
 use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
 
 function householdWithMember(array $prefs = []): array
 {
@@ -128,4 +129,34 @@ it('posts to Expo push and drops unregistered tokens', function () {
 
     Http::assertSentCount(1);
     expect(DeviceToken::count())->toBe(0);
+});
+
+it('logs and retries transient Expo request failures', function () {
+    Http::fake(['*' => Http::response([], 503)]);
+    [$user] = householdWithMember();
+    DeviceToken::create(['user_id' => $user->id, 'token' => 'ExponentPushToken[test]']);
+    Log::shouldReceive('warning')->once()->with('push.request_error', [
+        'user_id' => $user->id,
+        'http_status' => 503,
+        'retrying' => true,
+    ]);
+
+    expect(fn () => SendPushNotification::dispatchSync($user->id, 'Hi', 'Hello'))
+        ->toThrow(RuntimeException::class, 'HTTP 503');
+});
+
+it('logs permanent Expo request failures without retrying', function () {
+    Http::fake(['*' => Http::response([], 400)]);
+    [$user] = householdWithMember();
+    DeviceToken::create(['user_id' => $user->id, 'token' => 'ExponentPushToken[test]']);
+    Log::shouldReceive('warning')->once()->with('push.request_error', [
+        'user_id' => $user->id,
+        'http_status' => 400,
+        'retrying' => false,
+    ]);
+
+    SendPushNotification::dispatchSync($user->id, 'Hi', 'Hello');
+
+    Http::assertSentCount(1);
+    expect(DeviceToken::count())->toBe(1);
 });

@@ -27,7 +27,7 @@ it('throttles login per email even when X-Forwarded-For rotates', function () {
         ->postJson('/api/auth/login', ['email' => $user->email, 'password' => 'wrong-pass'])
         ->assertTooManyRequests();
 
-    // A different email from an already-used "IP" still gets through — the
+    // A different email from an already-used "IP" still gets through â€” the
     // bucket is keyed on the email, not the spoofable client IP.
     $this->withHeaders(['X-Forwarded-For' => '203.0.113.1'])
         ->postJson('/api/auth/login', ['email' => 'someone-else@example.com', 'password' => 'x'])
@@ -66,4 +66,13 @@ it('throttles device token registration at 10 per minute', function () {
     $this->postJson('/api/device-tokens', [
         'token' => 'ExponentPushToken[t11]', 'platform' => 'android',
     ])->assertTooManyRequests();
+});
+
+
+it('throttles Google sign-in even when a caller changes an unused email field', function () {
+    config(['petcare.google.client_ids' => []]);
+    foreach (range(1, 10) as $i) {
+        $this->postJson('/api/auth/google', ['id_token' => 'invalid', 'email' => "user{$i}@example.com"])->assertUnprocessable();
+    }
+    $this->postJson('/api/auth/google', ['id_token' => 'invalid', 'email' => 'another@example.com'])->assertTooManyRequests()->assertHeader('Retry-After');
 });

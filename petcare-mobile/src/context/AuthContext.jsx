@@ -89,10 +89,11 @@ export function AuthProvider({ children }) {
       const verified = user?.email_verified !== false;
       bootCache.set({ user, household });
       if (verified) {
-        await Promise.all([
-          qc.prefetchQuery({ queryKey: ['dashboard'], queryFn: () => dashboardApi.get().then((r) => r ?? null) }),
+        const [dashData] = await Promise.all([
+          qc.fetchQuery({ queryKey: ['dashboard'], queryFn: () => dashboardApi.get().then((r) => r ?? null) }),
           qc.prefetchQuery({ queryKey: ['notifications'], queryFn: () => notificationsApi.list().then((r) => r ?? { data: [], unread: 0 }) }),
         ]);
+        bootCache.set({ user, household, dash: compactDashboard(dashData) });
       }
       setState({ status: verified ? 'in' : 'verify', user, household, bootError: null });
       if (verified) registerForPush();

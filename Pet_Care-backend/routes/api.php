@@ -15,6 +15,7 @@ use App\Http\Controllers\Api\RewardsController;
 use App\Http\Controllers\Api\TaskController;
 use App\Http\Middleware\SyncUserTimezone;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\Storage;
 
 Route::get('/health', function () {
     return response()->json([
@@ -27,10 +28,15 @@ Route::get('/health', function () {
 // Public route to serve uploaded pet & avatar photos reliably in cloud environments
 // without depending on Nginx static /storage symlinks.
 Route::get('/storage/{path}', function (string $path) {
-    $disk = \Illuminate\Support\Facades\Storage::disk('public');
+    abort_if(str_starts_with($path, 'records/'), 404);
+
+    $disk = Storage::disk('public');
+    if (! $disk->exists($path)) {
+        $disk = Storage::disk('legacy_public');
+    }
     abort_unless($disk->exists($path), 404);
 
-    return response()->file($disk->path($path), [
+    return $disk->response($path, null, [
         'Cache-Control' => 'public, max-age=86400',
     ]);
 })->where('path', '.*')->name('api.storage');

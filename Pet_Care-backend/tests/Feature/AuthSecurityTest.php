@@ -52,6 +52,19 @@ it('registers unverified and emails a 6-digit code', function () {
     Notification::assertSentTo($user, VerifyEmailCode::class);
 });
 
+it('shows a clear error when registering with an existing email', function () {
+    User::factory()->create(['email' => 'existing@gmail.com']);
+
+    $this->postJson('/api/auth/register', [
+        'name' => 'Another User',
+        'email' => 'existing@gmail.com',
+        'password' => 'secret-pass',
+    ])->assertUnprocessable()
+        ->assertJsonPath('errors.email.0', 'Unable to create an account with these details. Try signing in or resetting your password.');
+
+    expect(User::where('email', 'existing@gmail.com')->count())->toBe(1);
+});
+
 it('verifies the email with the correct code and rejects wrong ones', function () {
     [$user] = authMember();
     Sanctum::actingAs($user);

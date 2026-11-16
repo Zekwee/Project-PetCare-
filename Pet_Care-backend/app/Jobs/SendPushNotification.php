@@ -8,6 +8,7 @@ use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
+use RuntimeException;
 
 class SendPushNotification implements ShouldQueue
 {
@@ -57,7 +58,41 @@ class SendPushNotification implements ShouldQueue
         }
 
         $response = Http::acceptJson()->timeout(10)->post(config('petcare.expo_push_url'), $messages);
-        foreach ($response->json('data', []) as $i => $ticket) {
+        $status = $response->status();
+        if ($status === 429 || $response->serverError()) {
+            Log::warning('push.request_error', [
+                'user_id' => $this->userId,
+                'http_status' => $status,
+                'retrying' => true,
+            ]);
+            throw new RuntimeException("Expo push request failed with HTTP {$status}.");
+        }
+        if ($response->failed()) {
+            Log::warning('push.request_error', [
+                'user_id' => $this->userId,
+                'http_status' => $status,
+                'retrying' => false,
+            ]);
+
+            return;
+        }
+
+        $tickets = $response->json('data');
+        if (! is_array($tickets)) {
+            Log::warning('push.invalid_response', [
+                'user_id' => $this->userId,
+                'http_status' => $status,
+            ]);
+
+            return;
+        }
+
+        foreach ($tickets as $i => $ticket) {
+            if (! is_array($ticket) || ! isset($messages[$i])) {
+                Log::warning('push.invalid_ticket', ['user_id' => $this->userId, 'ticket_index' => $i]);
+
+                continue;
+            }
             if (($ticket['details']['error'] ?? null) === 'DeviceNotRegistered') {
                 DeviceToken::where('token', $messages[$i]['to'])->delete();
             } elseif (($ticket['status'] ?? 'ok') !== 'ok') {

@@ -5,13 +5,14 @@ import { mergePages } from '../utils/care';
 import { notify } from '../utils/dialog';
 
 const POLL_MS = 20000;
+const STALE_MS = 10000;
 
 /** Inactive tabs are frozen by `freezeOnBlur` on the Tab Navigator, so polling can stay static without per-switch focus listener churn. */
 const usePolling = (ms = POLL_MS) => ms;
 
-export const useDashboard = () => useQuery({ queryKey: ['dashboard'], refetchInterval: usePolling(), queryFn: () => dashboardApi.get().then((r) => r ?? null) });
+export const useDashboard = () => useQuery({ queryKey: ['dashboard'], staleTime: STALE_MS, refetchInterval: usePolling(), queryFn: () => dashboardApi.get().then((r) => r ?? null) });
 export const useRewards = () => useQuery({ queryKey: ['rewards'], queryFn: () => rewardsApi.get().then((r) => r ?? null) });
-export const usePets = () => useQuery({ queryKey: ['pets'], refetchInterval: usePolling(), queryFn: () => petApi.list().then((r) => r?.data ?? []) });
+export const usePets = () => useQuery({ queryKey: ['pets'], staleTime: STALE_MS, refetchInterval: usePolling(), queryFn: () => petApi.list().then((r) => r?.data ?? []) });
 export const usePet = (id) => useQuery({ queryKey: ['pet', id], queryFn: () => petApi.get(id).then((r) => r?.data ?? null), enabled: !!id });
 export const useRecords = (petId) =>
   useQuery({ queryKey: ['records', petId], queryFn: () => petApi.records(petId).then((r) => r?.data ?? []), enabled: !!petId });

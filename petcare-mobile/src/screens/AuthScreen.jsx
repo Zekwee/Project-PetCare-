@@ -19,7 +19,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { CatGlyph, DogGlyph } from '../components/PetGlyphs';
 import { EASE_OUT, Field, PrimaryButton, T, useReducedMotion } from '../components/ui';
 import { useAuth } from '../context/AuthContext';
-import { authApi, errorMessage, fieldErrors } from '../services/api';
+import { authApi, errorMessage, fieldErrors, retryAfterSeconds } from '../services/api';
 import { colors, themedStyles } from '../theme';
 
 WebBrowser.maybeCompleteAuthSession();
@@ -74,6 +74,30 @@ export default function AuthScreen() {
   const [error, setError] = useState(null);
   const [errors, setErrors] = useState({});
   const [notice, setNotice] = useState(null);
+  const [cooldownUntil, setCooldownUntil] = useState(0);
+  const [clock, setClock] = useState(0);
+  const cooldown = Math.max(0, Math.ceil((cooldownUntil - clock) / 1000));
+  useEffect(() => {
+    if (!cooldownUntil) return;
+    const timer = setInterval(() => {
+      const now = Date.now();
+      setClock(now);
+      if (now >= cooldownUntil) setCooldownUntil(0);
+    }, 1000);
+    return () => clearInterval(timer);
+  }, [cooldownUntil]);
+
+  const handleError = (e, fallback) => {
+    const seconds = retryAfterSeconds(e);
+    if (seconds) {
+      const now = Date.now();
+      setClock(now);
+      setCooldownUntil(now + seconds * 1000);
+    }
+    setErrors(fieldErrors(e));
+    setError(errorMessage(e, fallback));
+  };
+
 
   const headerDrop = useSharedValue(reduced ? 1 : 0);
   const mascotEnter = useSharedValue(reduced ? 1 : 0);
@@ -138,8 +162,7 @@ export default function AuthScreen() {
       await authApi.forgotPassword(form.email.trim());
       setMode('reset');
     } catch (e) {
-      setErrors(fieldErrors(e));
-      setError(errorMessage(e));
+      handleError(e);
     } finally {
       setBusy(false);
     }
@@ -160,14 +183,14 @@ export default function AuthScreen() {
       setMode('login');
       setNotice(res?.message ?? 'Password updated. You can log in with your new password.');
     } catch (e) {
-      setErrors(fieldErrors(e));
-      setError(errorMessage(e));
+      handleError(e);
     } finally {
       setBusy(false);
     }
   };
 
   const googleSignIn = async () => {
+    if (busy || googleBusy || cooldownUntil > Date.now()) return;
     setGoogleBusy(true);
     setError(null);
     try {
@@ -188,7 +211,7 @@ export default function AuthScreen() {
         if (res.data.idToken) {
           await loginWithGoogle(res.data.idToken);
         } else {
-          setError('Google sign-in failed — no ID token returned.');
+          setError('Google sign-in failed â€” no ID token returned.');
         }
       }
     } catch (e) {
@@ -196,9 +219,9 @@ export default function AuthScreen() {
       if (code === 'PLAY_SERVICES_NOT_AVAILABLE') {
         setError('Google Play Services is required for Google sign-in.');
       } else if (code === 'DEVELOPER_ERROR') {
-        setError('Google sign-in is misconfigured (SHA-1/package mismatch).');
+        setError('Google sign-in is unavailable. Please try again later.');
       } else if (code !== 'SIGN_IN_CANCELLED' && code !== 'IN_PROGRESS' && code !== 'ASYNC_OP_IN_PROGRESS') {
-        setError(errorMessage(e));
+        handleError(e, 'Google sign-in failed. Please try again.');
       }
     } finally {
       setGoogleBusy(false);
@@ -206,6 +229,7 @@ export default function AuthScreen() {
   };
 
   const submit = async () => {
+    if (busy || googleBusy || cooldownUntil > Date.now()) return;
     if (mode === 'forgot') return sendReset();
     if (mode === 'reset') return doReset();
     setBusy(true);
@@ -224,8 +248,7 @@ export default function AuthScreen() {
         await login({ email: form.email.trim(), password: form.password });
       }
     } catch (e) {
-      setErrors(fieldErrors(e));
-      setError(errorMessage(e));
+      handleError(e);
       setBusy(false);
     }
   };
@@ -263,21 +286,19 @@ export default function AuthScreen() {
 
               <Animated.View style={[styles.heroRight, mascotStyle]} pointerEvents="none">
                 <View style={styles.mascotAura} />
-                <OrbitBadge style={{ top: 2, left: 4 }} delay={0} reduced={reduced}>
-                  <Utensils size={13} color={colors.orangeDark} />
+                <OrbitBadge style={{ top: 4, left: 6 }} delay={0} reduced={reduced}>
+                  <Utensils size={13} color={colors.goldSoft} />
                 </OrbitBadge>
-                <OrbitBadge style={{ top: 8, right: 6 }} delay={280} reduced={reduced}>
-                  <Heart size={13} color={colors.red} fill={colors.red} />
+                <OrbitBadge style={{ top: 10, right: 4 }} delay={280} reduced={reduced}>
+                  <Heart size={13} color={colors.onAccent} />
                 </OrbitBadge>
-                <OrbitBadge style={{ bottom: 14, left: -4 }} delay={520} reduced={reduced}>
-                  <Syringe size={13} color={colors.sageDark} />
+                <OrbitBadge style={{ bottom: 10, left: 2 }} delay={520} reduced={reduced}>
+                  <Syringe size={13} color={colors.goldSoft} />
                 </OrbitBadge>
-                <View style={{ flexDirection: 'row', alignItems: 'flex-end' }}>
-                  <View style={{ width: 54, height: 54, borderRadius: 27, backgroundColor: 'rgba(255,255,255,0.92)', alignItems: 'center', justifyContent: 'center', marginRight: -12, marginBottom: 4 }}>
-                    <CatGlyph size={42} />
-                  </View>
-                  <View style={{ width: 88, height: 88, borderRadius: 44, backgroundColor: 'rgba(255,255,255,0.94)', alignItems: 'center', justifyContent: 'center' }}>
-                    <DogGlyph size={68} />
+                <View style={{ flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'center' }}>
+                  <CatGlyph size={38} color={colors.onAccent} strokeWidth={1.85} />
+                  <View style={{ marginLeft: -4 }}>
+                    <DogGlyph size={56} color={colors.onAccent} strokeWidth={1.85} />
                   </View>
                 </View>
               </Animated.View>
@@ -295,7 +316,7 @@ export default function AuthScreen() {
                   ? 'Enter the code from your email and pick a new password.'
                   : isRegister
                     ? 'Start tracking feedings, schedules, and health records.'
-                    : 'Sign in to check on your pets and today’s care.'}
+                    : 'Sign in to check on your pets and todayâ€™s care.'}
             </T>
 
             {notice ? (
@@ -378,10 +399,16 @@ export default function AuthScreen() {
               </T>
             ) : null}
 
+            {cooldown > 0 ? (
+              <T w="bold" size={13} color={colors.mute} style={{ marginBottom: 10 }}>
+                Try again in {cooldown}s.
+              </T>
+            ) : null}
+
             <PrimaryButton
               title={mode === 'forgot' ? 'Send reset code' : mode === 'reset' ? 'Reset password' : isRegister ? 'Create account' : 'Log In'}
               loading={busy}
-              disabled={!canSubmit || googleBusy}
+              disabled={!canSubmit || busy || googleBusy || cooldown > 0}
               onPress={submit}
             />
 
@@ -397,14 +424,14 @@ export default function AuthScreen() {
                 <PrimaryButton
                   title="Continue with Google"
                   loading={googleBusy}
-                  disabled={busy}
+                  disabled={busy || googleBusy || cooldown > 0}
                   color={colors.white}
                   textColor={colors.ink}
                   style={{ borderWidth: 1, borderColor: colors.border }}
                   onPress={googleSignIn}
                 />
                 <T w="regular" size={11} color={colors.mute} style={{ textAlign: 'center', marginTop: 6 }}>
-                  Google accounts are verified automatically — no code needed.
+                  Google accounts are verified automatically â€” no code needed.
                 </T>
               </>
             ) : null}
@@ -468,14 +495,18 @@ const styles = themedStyles(() => ({
     width: 112,
     height: 112,
     borderRadius: 56,
-    backgroundColor: 'rgba(255,255,255,0.16)',
+    backgroundColor: 'rgba(255,255,255,0.12)',
+    borderWidth: 1.5,
+    borderColor: 'rgba(255,255,255,0.22)',
   },
   orbitBadge: {
     position: 'absolute',
     width: 28,
     height: 28,
     borderRadius: 14,
-    backgroundColor: colors.white,
+    backgroundColor: 'rgba(255,255,255,0.16)',
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.24)',
     alignItems: 'center',
     justifyContent: 'center',
     zIndex: 2,

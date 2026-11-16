@@ -1,5 +1,5 @@
 import { ChevronDown, Home as HomeIcon } from 'lucide-react-native';
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Image, useWindowDimensions, View } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 
@@ -20,6 +20,7 @@ export default function AvatarXP({ user, household, xp, onPressAvatar, onPressHo
   const targetPct = progress * 100;
   const xpText = maxed ? `${xp?.xp ?? 0} XP · MAX` : `${inLevel} / ${span} XP`;
   const reduced = useReducedMotion();
+  const [failedAvatarUrl, setFailedAvatarUrl] = useState(null);
   const pct = useSharedValue(reduced ? targetPct : 0);
   const { width } = useWindowDimensions();
   const barMax = Math.max(150, Math.min(width, 640) - 40 - AVATAR - 44 - 28);
@@ -59,8 +60,8 @@ export default function AvatarXP({ user, household, xp, onPressAvatar, onPressHo
             },
             !light && shadow(),
           ]}>
-          {user?.avatar_photo_url ? (
-            <Image source={{ uri: user.avatar_photo_url }} style={{ width: AVATAR, height: AVATAR }} />
+          {user?.avatar_photo_url && failedAvatarUrl !== user.avatar_photo_url ? (
+            <Image source={{ uri: user.avatar_photo_url }} onError={() => setFailedAvatarUrl(user.avatar_photo_url)} style={{ width: AVATAR, height: AVATAR }} />
           ) : (
             <T size={28}>{user?.avatar ?? '🙂'}</T>
           )}

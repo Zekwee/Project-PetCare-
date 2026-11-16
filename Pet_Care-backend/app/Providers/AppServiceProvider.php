@@ -39,7 +39,8 @@ class AppServiceProvider extends ServiceProvider
 
         RateLimiter::for('login', fn (Request $request) => Limit::perMinute(5)->by($emailOrIp($request)));
         RateLimiter::for('register', fn (Request $request) => Limit::perMinute(10)->by($request->ip()));
-        RateLimiter::for('google', fn (Request $request) => Limit::perMinute(10)->by($emailOrIp($request)));
+        // Google submits an ID token, not an email; ignore unverified client email fields.
+        RateLimiter::for('google', fn (Request $request) => Limit::perMinute(10)->by($request->ip()));
         RateLimiter::for('password-forgot', fn (Request $request) => Limit::perMinute(6)->by($emailOrIp($request)));
         RateLimiter::for('password-reset', fn (Request $request) => Limit::perMinute(10)->by($emailOrIp($request)));
     }

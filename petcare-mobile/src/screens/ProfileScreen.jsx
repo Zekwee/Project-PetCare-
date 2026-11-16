@@ -41,7 +41,7 @@ import { errorMessage, filePart, householdApi } from '../services/api';
 import { pushPermissionStatus, registerForPush } from '../services/push';
 import { colors, memberTint, themedStyles, themedObj } from '../theme';
 import { confirmDialog, notify } from '../utils/dialog';
-import { chooseImageSource, pickImage } from '../utils/pickImage';
+import { chooseImageSource, optimizePhoto, pickImage } from '../utils/pickImage';
 
 const ROLE_META = themedObj(() => ({
   owner: { label: 'Owner', bg: colors.yellow, text: colors.goldDeep, border: colors.goldSoft, Icon: Crown },
@@ -98,9 +98,10 @@ export default function ProfileScreen({ navigation }) {
   const [editOpen, setEditOpen] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [coverBusy, setCoverBusy] = useState(false);
-  const [coverFailed, setCoverFailed] = useState(false);
-  const [avatarFailed, setAvatarFailed] = useState(false);
-  const [memberAvatarFailed, setMemberAvatarFailed] = useState(() => new Set());
+  const [removingMemberId, setRemovingMemberId] = useState(null);
+  const [coverFailedUrl, setCoverFailedUrl] = useState(null);
+  const [avatarFailedUrl, setAvatarFailedUrl] = useState(null);
+  const [memberAvatarFailed, setMemberAvatarFailed] = useState(() => new Map());
   const [push, setPush] = useState('unknown');
   const [menuOpen, setMenuOpen] = useState(false);
   const [settingsView, setSettingsView] = useState('menu');
@@ -118,7 +119,7 @@ export default function ProfileScreen({ navigation }) {
   }, [checkPush]);
 
   const enablePush = async () => {
-    if (push === 'denied') return Linking.openSettings();
+    if (push === 'denied') return Linking.openSettings().catch(() => {});
     setPush(await registerForPush());
   };
 
@@ -131,7 +132,7 @@ export default function ProfileScreen({ navigation }) {
       setCoverBusy(true);
       try {
         const body = new FormData();
-        body.append('cover', await filePart(asset, 'cover.jpg'));
+        body.append('cover', await filePart(await optimizePhoto(asset), 'cover.jpg'));
         await updateProfile(body);
       } catch (e) {
         notify('Could not update cover', errorMessage(e), 'error');
@@ -141,6 +142,7 @@ export default function ProfileScreen({ navigation }) {
     }, 'Cover photo');
 
   const removeMember = async (m) => {
+    if (removingMemberId) return;
     const ok = await confirmDialog({
       title: `Remove ${m.name}?`,
       message: `They will lose access to ${activeHouse?.name ?? 'the household'}, its pets, and schedules. Their pending tasks become unassigned.`,
@@ -148,11 +150,14 @@ export default function ProfileScreen({ navigation }) {
       destructive: true,
     });
     if (!ok) return;
+    setRemovingMemberId(m.id);
     try {
       await householdApi.removeMember(m.id);
       await members.refetch();
     } catch (e) {
       notify('Could not remove member', errorMessage(e), 'error');
+    } finally {
+      setRemovingMemberId(null);
     }
   };
 
@@ -177,10 +182,11 @@ export default function ProfileScreen({ navigation }) {
         <Pressable
           accessibilityRole="button"
           accessibilityLabel="Change cover photo"
+          disabled={coverBusy}
           onPress={changeCover}
           style={({ pressed }) => [styles.coverHero, { paddingTop: insets.top + 14, minHeight: insets.top + 196 }, pressed && { opacity: 0.92 }]}>
-          {user?.cover_photo_url && !coverFailed ? (
-            <Image source={{ uri: user.cover_photo_url }} onError={() => setCoverFailed(true)} style={StyleSheet.absoluteFill} resizeMode="cover" />
+          {user?.cover_photo_url && coverFailedUrl !== user.cover_photo_url ? (
+            <Image source={{ uri: user.cover_photo_url }} onError={() => setCoverFailedUrl(user.cover_photo_url)} style={StyleSheet.absoluteFill} resizeMode="cover" />
           ) : (
             <View
               style={[StyleSheet.absoluteFill, { backgroundColor: colors.ember }]}
@@ -235,8 +241,8 @@ export default function ProfileScreen({ navigation }) {
             onPress={() => setEditOpen(true)}
             style={styles.avatarRingWrap}>
             <View style={styles.avatarCircle}>
-              {user?.avatar_photo_url && !avatarFailed ? (
-                <Image source={{ uri: user.avatar_photo_url }} onError={() => setAvatarFailed(true)} style={{ width: 92, height: 92 }} />
+              {user?.avatar_photo_url && avatarFailedUrl !== user.avatar_photo_url ? (
+                <Image source={{ uri: user.avatar_photo_url }} onError={() => setAvatarFailedUrl(user.avatar_photo_url)} style={{ width: 92, height: 92 }} />
               ) : (
                 <T size={44}>{user?.avatar ?? '🙂'}</T>
               )}
@@ -393,10 +399,10 @@ export default function ProfileScreen({ navigation }) {
                           styles.memberAvatar,
                           { backgroundColor: hue.tint, borderColor: hue.ink },
                         ]}>
-                        {m.avatar_photo_url && !memberAvatarFailed.has(m.id) ? (
+                        {m.avatar_photo_url && memberAvatarFailed.get(m.id) !== m.avatar_photo_url ? (
                           <Image
                             source={{ uri: m.avatar_photo_url }}
-                            onError={() => setMemberAvatarFailed((s) => new Set(s).add(m.id))}
+                            onError={() => setMemberAvatarFailed((s) => new Map(s).set(m.id, m.avatar_photo_url))}
                             style={{ width: 44, height: 44 }}
                           />
                         ) : (
@@ -434,8 +440,9 @@ export default function ProfileScreen({ navigation }) {
                         <PressableScale
                           accessibilityRole="button"
                           accessibilityLabel={`Remove ${m.name} from household`}
+                          disabled={removingMemberId === m.id}
                           onPress={() => removeMember(m)}
-                          style={styles.removeBtn}>
+                          style={[styles.removeBtn, removingMemberId === m.id && { opacity: 0.45 }]}>
                           <Trash2 size={14} color={colors.red} />
                         </PressableScale>
                       ) : null}
@@ -650,7 +657,7 @@ export default function ProfileScreen({ navigation }) {
               accessibilityRole="button"
               onPress={() => {
                 setMenuOpen(false);
-                Linking.openURL(PRIVACY_URL);
+                Linking.openURL(PRIVACY_URL).catch(() => {});
               }}
               style={styles.menuRow}>
               <View style={[styles.menuIconWrap, { backgroundColor: colors.mint }]}>
@@ -671,7 +678,7 @@ export default function ProfileScreen({ navigation }) {
               accessibilityRole="button"
               onPress={() => {
                 setMenuOpen(false);
-                Linking.openURL(TERMS_URL);
+                Linking.openURL(TERMS_URL).catch(() => {});
               }}
               style={styles.menuRow}>
               <View style={[styles.menuIconWrap, { backgroundColor: colors.powder }]}>

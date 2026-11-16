@@ -176,6 +176,7 @@ export default function AssistantChat({ header, style, prefill }) {
   }, [messages.length, loading, error]);
 
   const submit = (value) => {
+    if (loading || !value.trim()) return;
     send(value);
     setText('');
   };

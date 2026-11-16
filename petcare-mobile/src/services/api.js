@@ -11,7 +11,7 @@ export const apiBaseUrl = process.env.EXPO_PUBLIC_API_URL ?? localApiUrl;
 
 export const api = create({
   baseURL: apiBaseUrl,
-  timeout: 15000,
+  timeout: 25000,
   headers: { Accept: 'application/json' },
 });
 
@@ -100,14 +100,7 @@ api.interceptors.response.use(
 
 export const isOffline = (error) => !error?.response && (error?.code === 'ERR_NETWORK' || error?.code === 'ECONNABORTED');
 
-export const errorMessage = (error, fallback = 'Something went wrong. Please try again.') => {
-  if (isOffline(error)) return `Can't reach PetCare+ right now. Check your connection and try again.${__DEV__ ? ` (${apiBaseUrl})` : ''}`;
-  const data = error?.response?.data;
-  const firstError = data?.errors && Object.values(data.errors).flat()[0];
-  return firstError ?? data?.message ?? fallback;
-};
-
-export const fieldErrors = (error) => error?.response?.data?.errors ?? {};
+export { errorMessage, fieldErrors, retryAfterSeconds } from '../utils/apiErrors';
 
 export const filePart = async (asset, fallbackName = 'upload.jpg') => {
   const name = asset.fileName ?? asset.name ?? fallbackName;

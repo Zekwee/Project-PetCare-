@@ -9,6 +9,7 @@ use App\Models\CareTask;
 use App\Models\MedicalRecord;
 use App\Services\CareFeed;
 use App\Services\GamificationService;
+use App\Support\DashboardCache;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
@@ -24,7 +25,7 @@ class DashboardController extends Controller
         // Cache the computed dashboard for 15 seconds per household + user + timezone.
         // Prevents re-scanning 400 days of task logs on rapid app opens / pull-to-refresh,
         // making Home Screen load instantly (under ~200ms).
-        $cacheKey = "dash:h{$household->id}:u{$user->id}:{$tz}";
+        $cacheKey = DashboardCache::key($household, $user, $tz);
 
         $payload = Cache::remember($cacheKey, 15, function () use ($household, $user, $tz, $gamification, $care) {
             $petIds = $household->pets()->select('id');

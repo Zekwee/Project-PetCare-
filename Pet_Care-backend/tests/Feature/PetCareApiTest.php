@@ -7,7 +7,9 @@ use App\Models\Household;
 use App\Models\MedicalRecord;
 use App\Models\Pet;
 use App\Models\User;
+use App\Services\Assistant\AssistantTools;
 use App\Services\GamificationService;
+use App\Support\PublicUrl;
 use Database\Seeders\AchievementSeeder;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Carbon;
@@ -53,6 +55,59 @@ it('creates pets in the active household and switches households', function () {
     $this->postJson("/api/households/{$household->id}/switch")->assertOk();
     $this->getJson('/api/pets')->assertOk()->assertJsonCount(1, 'data');
     expect($second)->not->toBe($household->id);
+});
+
+it('serves uploaded pet photos through the API storage route', function () {
+    Storage::fake('public');
+    [$user] = memberWithHousehold();
+    Sanctum::actingAs($user);
+
+    $response = $this->postJson('/api/pets', [
+        'name' => 'Browny',
+        'species' => 'dog',
+        'photo' => UploadedFile::fake()->image('browny.jpg'),
+    ])->assertCreated();
+
+    $photoUrl = $response->json('data.photo_url');
+    expect($photoUrl)->toContain('/api/storage/pets/');
+
+    $this->get(parse_url($photoUrl, PHP_URL_PATH))
+        ->assertOk()
+        ->assertHeader('content-type', 'image/jpeg');
+});
+
+it('does not expose medical record files through the public photo route', function () {
+    Storage::fake('public');
+    Storage::disk('public')->put('records/1/scan.jpg', 'private-bytes');
+
+    $this->get('/api/storage/records/1/scan.jpg')->assertNotFound();
+});
+
+it('serves old local photos after the public disk switches to a bucket', function () {
+    Storage::fake('public');
+    Storage::fake('legacy_public');
+    Storage::disk('legacy_public')->put('pets/1/old-photo.jpg', 'legacy-photo');
+    config(['filesystems.disks.public.driver' => 's3']);
+
+    $url = PublicUrl::for('pets/1/old-photo.jpg');
+
+    expect($url)->toContain('/api/storage/pets/1/old-photo.jpg');
+    $this->get(parse_url($url, PHP_URL_PATH))->assertOk()->assertStreamedContent('legacy-photo');
+});
+
+it('creates gallery thumbnails without requiring a local disk path', function () {
+    Storage::fake('public');
+    [$user, $household] = memberWithHousehold();
+    $pet = Pet::factory()->create(['household_id' => $household->id]);
+    Sanctum::actingAs($user);
+
+    $this->postJson("/api/pets/{$pet->id}/photos", [
+        'photo' => UploadedFile::fake()->image('gallery.jpg', 800, 600),
+    ])->assertCreated();
+
+    $photo = $pet->photos()->firstOrFail();
+    expect($photo->thumb_path)->not->toBeNull();
+    Storage::disk('public')->assertExists($photo->thumb_path);
 });
 
 it('cannot access another household\'s data', function () {
@@ -158,6 +213,7 @@ it('maps XP to levels', function () {
 
 it('stores medical record files privately and serves them via signed URLs', function () {
     Storage::fake('local');
+    Storage::fake('public');
     [$user, $household] = memberWithHousehold();
     $pet = Pet::factory()->create(['household_id' => $household->id]);
     Sanctum::actingAs($user);
@@ -166,6 +222,9 @@ it('stores medical record files privately and serves them via signed URLs', func
         'title' => 'Vaccination Card', 'date' => '2026-03-12', 'file' => UploadedFile::fake()->image('card.jpg'),
     ])->assertCreated()->json('data.file_url');
 
+    $record = MedicalRecord::latest('id')->firstOrFail();
+    Storage::disk('local')->assertExists($record->file_path);
+    Storage::disk('public')->assertMissing($record->file_path);
     expect($url)->toContain('signature=');
     $this->get($url)->assertOk();
     $this->get(preg_replace('/signature=[^&]+/', 'signature=bad', $url))->assertForbidden();
@@ -357,7 +416,7 @@ it('completes tasks through the assistant with the same gates and feeding log as
     $feeding = CareTask::factory()->create(['pet_id' => $pet->id, 'type' => 'feeding', 'title' => 'Dinner', 'due_at' => now()->subHour()]);
     $future = CareTask::factory()->create(['pet_id' => $pet->id, 'type' => 'grooming', 'title' => 'Bath', 'due_at' => now()->addDays(3)]);
 
-    $tools = app(App\Services\Assistant\AssistantTools::class);
+    $tools = app(AssistantTools::class);
 
     $refused = $tools->execute('complete_task', ['task_id' => $future->id], $user);
     expect($refused['ok'])->toBeFalse()->and($future->refresh()->completed_at)->toBeNull();

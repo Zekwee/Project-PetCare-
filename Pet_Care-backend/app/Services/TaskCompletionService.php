@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\CareTask;
 use App\Models\FeedingLog;
 use App\Models\User;
+use App\Support\DashboardCache;
 
 /**
  * Single completion path shared by the REST endpoint and the Paw AI assistant
@@ -40,6 +41,10 @@ class TaskCompletionService
             ]);
         }
 
-        return ['ok' => true, 'not_due_until' => null, 'claimed' => true, 'xp' => $this->gamification->awardTaskCompletion($task, $user, $task->pet->household)];
+        $household = $task->pet->household;
+        $xp = $this->gamification->awardTaskCompletion($task, $user, $household);
+        DashboardCache::invalidate($household);
+
+        return ['ok' => true, 'not_due_until' => null, 'claimed' => true, 'xp' => $xp];
     }
 }

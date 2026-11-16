@@ -17,6 +17,8 @@ class PetController extends Controller
 {
     public function index(Request $request)
     {
+        $request->validate(['page' => ['sometimes', 'integer', 'min:1'], 'per_page' => ['sometimes', 'integer', 'between:1,100']]);
+
         $query = $this->household($request)->pets()->withCardData()->orderBy('name');
         if ($species = $request->query('species')) {
             $query->where('species', $species);

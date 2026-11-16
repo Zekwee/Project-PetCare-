@@ -37,6 +37,7 @@ export default function ScheduleScreen({ route }) {
 
   const [addOpen, setAddOpen] = useState(false);
   const [manage, setManage] = useState(null);
+  const [deletingTask, setDeletingTask] = useState(false);
   const [editTask, setEditTask] = useState(null);
   const qc = useQueryClient();
   const [toast, setToast] = useState(null);
@@ -75,7 +76,7 @@ export default function ScheduleScreen({ route }) {
   const onComplete = (task) => {
     try {
       chime.pause();
-      chime.seekTo(0);
+      chime.seekTo(0)?.catch(() => {});
       chime.play();
     } catch {
       // sound is best-effort
@@ -445,16 +446,22 @@ export default function ScheduleScreen({ route }) {
             title="Delete task"
             small
             color={colors.red}
+            loading={deletingTask}
+            disabled={deletingTask}
             style={{ marginTop: 10 }}
             onPress={async () => {
+              if (deletingTask) return;
               const ok = await confirmDialog({ title: `Delete "${manage.title}"?`, message: 'This cannot be undone.', confirmText: 'Delete', destructive: true });
               if (!ok) return;
+              setDeletingTask(true);
               try {
                 await taskApi.remove(manage.id);
                 await refreshData(qc);
                 setManage(null);
               } catch (e) {
                 notify('Could not delete task', errorMessage(e), 'error');
+              } finally {
+                setDeletingTask(false);
               }
             }}
           />
@@ -462,8 +469,11 @@ export default function ScheduleScreen({ route }) {
             title="Delete task + repeats"
             small
             color={colors.red}
+            loading={deletingTask}
+            disabled={deletingTask}
             style={{ marginTop: 8 }}
             onPress={async () => {
+              if (deletingTask) return;
               const ok = await confirmDialog({
                 title: `Delete "${manage.title}" and its repeats?`,
                 message: 'All uncompleted repeats of this task will be removed. This cannot be undone.',
@@ -471,6 +481,7 @@ export default function ScheduleScreen({ route }) {
                 destructive: true,
               });
               if (!ok) return;
+              setDeletingTask(true);
               try {
                 const res = await taskApi.removeSeries(manage.id);
                 await refreshData(qc);
@@ -478,6 +489,8 @@ export default function ScheduleScreen({ route }) {
                 notify('Deleted', res?.deleted > 1 ? `${res.deleted} tasks removed.` : 'Task removed.', 'success');
               } catch (e) {
                 notify('Could not delete task', errorMessage(e), 'error');
+              } finally {
+                setDeletingTask(false);
               }
             }}
           />

@@ -24,7 +24,9 @@ class Pet extends Model
         // when a pet is deleted directly; Household::deleting routes through this too.
         static::deleting(function (Pet $pet) {
             $pet->photo && Storage::disk('public')->delete($pet->photo);
-            Storage::disk()->deleteDirectory("records/{$pet->id}");
+            Storage::disk('local')->deleteDirectory("records/{$pet->id}");
+            Storage::disk('legacy_public')->deleteDirectory("records/{$pet->id}");
+            Storage::disk('public')->deleteDirectory("records/{$pet->id}");
             Storage::disk('public')->deleteDirectory("pets/{$pet->id}");
         });
     }

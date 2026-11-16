@@ -15,4 +15,11 @@ class RegisterRequest extends FormRequest
             'household_name' => ['nullable', 'string', 'max:255'],
         ];
     }
+
+    public function messages(): array
+    {
+        return [
+            'email.unique' => 'Unable to create an account with these details. Try signing in or resetting your password.',
+        ];
+    }
 }

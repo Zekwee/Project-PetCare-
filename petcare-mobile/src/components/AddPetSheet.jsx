@@ -10,7 +10,7 @@ import { PetGlyph, PetTypeIcon } from './PetGlyphs';
 import { confirmDialog } from '../utils/dialog';
 import { suggestBreeds } from '../utils/breeds';
 import { resolvePetTypeKey } from '../utils/petType';
-import { chooseImageSource, pickImage } from '../utils/pickImage';
+import { chooseImageSource, optimizePhoto, pickImage } from '../utils/pickImage';
 import BottomSheet from './BottomSheet';
 import { Chip, Field, PrimaryButton, T } from './ui';
 
@@ -29,6 +29,7 @@ function PetForm({ onClose, pet, onDeleted }) {
     pet ? { name: pet.name, species: pet.species, breed: pet.breed ?? '', birthdate: pet.birthdate ?? '', weight: pet.weight != null ? String(pet.weight) : '' } : empty,
   );
   const [photo, setPhoto] = useState(null);
+  const [failedPreviewUrl, setFailedPreviewUrl] = useState(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
   const [errors, setErrors] = useState({});
@@ -52,7 +53,7 @@ function PetForm({ onClose, pet, onDeleted }) {
       if (form.breed.trim()) body.append('breed', form.breed.trim());
       if (form.birthdate.trim()) body.append('birthdate', form.birthdate.trim());
       if (form.weight.trim()) body.append('weight', form.weight.trim());
-      if (photo) body.append('photo', await filePart(photo, 'pet.jpg'));
+      if (photo) body.append('photo', await filePart(await optimizePhoto(photo), 'pet.jpg'));
       const res = await (editing ? petApi.update(pet.id, body) : petApi.create(body));
       const savedPet = res?.data ?? res;
       if (savedPet?.id) {
@@ -72,6 +73,7 @@ function PetForm({ onClose, pet, onDeleted }) {
   };
 
   const remove = async () => {
+    if (busy) return;
     const ok = await confirmDialog({
       title: `Remove ${pet.name}?`,
       message: 'This removes the pet along with its feeding log, tasks and records.',
@@ -80,6 +82,7 @@ function PetForm({ onClose, pet, onDeleted }) {
       destructive: true,
     });
     if (!ok) return;
+    setBusy(true);
     try {
       await petApi.remove(pet.id);
       qc.setQueryData(['pets'], (old) => (Array.isArray(old) ? old.filter((p) => p.id !== pet.id) : old));
@@ -88,6 +91,8 @@ function PetForm({ onClose, pet, onDeleted }) {
       onDeleted?.();
     } catch (e) {
       setError(errorMessage(e));
+    } finally {
+      setBusy(false);
     }
   };
 
@@ -98,12 +103,21 @@ function PetForm({ onClose, pet, onDeleted }) {
     <>
       <Pressable accessibilityRole="button" accessibilityLabel="Choose pet photo" onPress={choosePhoto} style={({ pressed }) => ({ alignSelf: 'center', marginBottom: 16, opacity: pressed ? 0.7 : 1 })}>
         <View style={{ width: 96, height: 96, borderRadius: 48, backgroundColor: colors.peach, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>
-          {preview ? <Image source={{ uri: preview }} style={{ width: 96, height: 96 }} /> : <PetGlyph pet={form} size={62} />}
+          {preview && failedPreviewUrl !== preview ? (
+            <Image source={{ uri: preview }} onError={() => setFailedPreviewUrl(preview)} style={{ width: 96, height: 96 }} />
+          ) : (
+            <PetGlyph pet={form} size={62} />
+          )}
         </View>
         <View style={{ position: 'absolute', right: -2, bottom: -2, width: 32, height: 32, borderRadius: 16, backgroundColor: colors.orange, alignItems: 'center', justifyContent: 'center' }}>
           <Camera size={16} color={colors.onAccent} />
         </View>
       </Pressable>
+      {errors.photo?.[0] ? (
+        <T w="bold" size={13} color={colors.red} style={{ textAlign: 'center', marginBottom: 8 }}>
+          {errors.photo[0]}
+        </T>
+      ) : null}
       <View style={{ flexDirection: 'row', gap: 8, marginBottom: 12 }}>
         {SPECIES.map(([key, label]) => (
           <View key={key} style={{ flex: 1 }}>
@@ -140,7 +154,7 @@ function PetForm({ onClose, pet, onDeleted }) {
         </T>
       ) : null}
       <PrimaryButton title={editing ? 'Save changes' : 'Save pet'} loading={busy} disabled={!form.name.trim()} onPress={save} />
-      {editing ? <PrimaryButton title="Remove pet" color={colors.red} small style={{ marginTop: 12 }} onPress={remove} /> : null}
+      {editing ? <PrimaryButton title="Remove pet" color={colors.red} small loading={busy} disabled={busy} style={{ marginTop: 12 }} onPress={remove} /> : null}
     </>
   );
 }

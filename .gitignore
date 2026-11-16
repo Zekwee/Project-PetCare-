@@ -11,6 +11,8 @@ nul
 *.md
 !README.md
 !training/README.md
+!deploy/kvm/README.md
+.npm-cache/
 *.local.json
 training/real_conversations.jsonl
 training/dataset_staging.jsonl

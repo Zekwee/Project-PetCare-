@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Models\Pet;
 use App\Models\PetPhoto;
+use App\Support\PublicUrl;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -22,8 +23,8 @@ class PetPhotoController extends Controller
 
             return [
                 'id' => $p->id,
-                'url' => \App\Support\PublicUrl::for($p->path),
-                'thumb_url' => \App\Support\PublicUrl::for($thumb),
+                'url' => PublicUrl::for($p->path),
+                'thumb_url' => PublicUrl::for($thumb),
                 'created_at' => $p->created_at->toIso8601String(),
             ];
         }));
@@ -39,8 +40,8 @@ class PetPhotoController extends Controller
 
         return response()->json([
             'id' => $photo->id,
-            'url' => \App\Support\PublicUrl::for($photo->path),
-            'thumb_url' => \App\Support\PublicUrl::for($photo->thumb_path),
+            'url' => PublicUrl::for($photo->path),
+            'thumb_url' => PublicUrl::for($photo->thumb_path),
         ], 201);
     }
 
@@ -75,18 +76,17 @@ class PetPhotoController extends Controller
 
     private function makeThumb(string $path): ?string
     {
-        $full = Storage::disk('public')->path($path);
-        $info = @getimagesize($full);
+        $contents = Storage::disk('public')->get($path);
+        if (! is_string($contents)) {
+            return null;
+        }
+
+        $info = @getimagesizefromstring($contents);
         if (! $info || $info[0] <= self::THUMB_WIDTH || $info[0] * $info[1] > 40_000_000) {
             return null; // unreadable format (e.g. HEIC), already small, or decompression-bomb-sized
         }
 
-        $src = match ($info['mime']) {
-            'image/jpeg' => @imagecreatefromjpeg($full),
-            'image/png' => @imagecreatefrompng($full),
-            'image/webp' => @imagecreatefromwebp($full),
-            default => null,
-        };
+        $src = @imagecreatefromstring($contents);
         if (! $src) {
             return null;
         }
@@ -96,9 +96,15 @@ class PetPhotoController extends Controller
         imagecopyresampled($dst, $src, 0, 0, 0, 0, self::THUMB_WIDTH, $height, $info[0], $info[1]);
 
         $thumbPath = preg_replace('/\.[a-z0-9]+$/i', '', $path).'_thumb.jpg';
-        imagejpeg($dst, Storage::disk('public')->path($thumbPath), 75);
+        ob_start();
+        $encoded = imagejpeg($dst, null, 75);
+        $thumb = ob_get_clean();
         imagedestroy($src);
         imagedestroy($dst);
+
+        if (! $encoded || ! is_string($thumb) || $thumb === '' || ! Storage::disk('public')->put($thumbPath, $thumb)) {
+            return null;
+        }
 
         return $thumbPath;
     }

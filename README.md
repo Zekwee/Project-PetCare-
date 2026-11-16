@@ -80,6 +80,72 @@ custom URL schemes):
 eas build --profile development --platform android
 ```
 
+## Hostinger VPS deployment
+
+Deploy the Laravel backend to a self-managed Ubuntu VPS. Build the Expo mobile
+app separately with EAS and point `EXPO_PUBLIC_API_URL` at the VPS API.
+
+Install and configure Nginx, PHP 8.3+ with the required extensions, Composer,
+MySQL, SSH access, a firewall, and HTTPS. Use a non-root deployment user.
+Clone the repository with that user (configure read-only GitHub access if private):
+
+```bash
+git clone https://github.com/Zekwee/Project-PetCare-.git /var/www/petcare
+cd /var/www/petcare/Pet_Care-backend
+composer install --no-dev --optimize-autoloader
+cp .env.example .env
+```
+
+Configure the production `.env` before continuing: `APP_ENV=production`,
+`APP_DEBUG=false`, `APP_URL`, MySQL `DB_*`, SMTP `MAIL_*`,
+`GOOGLE_CLIENT_IDS`, assistant/OCR keys, and `CORS_ALLOWED_ORIGINS`.
+Keep secrets on the server; never commit `.env`. For local VPS storage, use
+`FILESYSTEM_DISK=local`, `PUBLIC_DISK_DRIVER=local`, and
+`QUEUE_CONNECTION=database`.
+
+For a fresh installation only, generate the application key, then initialize:
+
+```bash
+php artisan key:generate
+php artisan migrate --force
+php artisan db:seed --class=AchievementSeeder --force
+php artisan storage:link
+php artisan optimize
+```
+
+Point Nginx's document root at `/var/www/petcare/Pet_Care-backend/public`,
+configure PHP-FPM and HTTPS, and grant the web/worker users write access only
+where needed (`storage` and `bootstrap/cache`). Keep the repository root and
+`.env` outside the public document root.
+
+Configure Supervisor or systemd to keep `php artisan queue:work --tries=3
+--timeout=60` running from the backend directory (below the database queue's
+90-second retry interval). Run the scheduler every minute
+with a cron entry for the application user:
+
+```cron
+* * * * * cd /var/www/petcare/Pet_Care-backend && /usr/bin/php artisan schedule:run >> /var/www/petcare/Pet_Care-backend/storage/logs/scheduler.log 2>&1
+```
+
+For updates, back up the database and uploaded files first, then run as the
+deployment user:
+
+```bash
+cd /var/www/petcare
+git pull --ff-only origin main
+cd Pet_Care-backend
+composer install --no-dev --optimize-autoloader
+php artisan migrate --force
+php artisan optimize
+php artisan queue:restart
+```
+
+Keep the existing `APP_KEY` on updates. Verify `/up`, `/api/health`, login,
+uploads, and scheduled notifications. Replace the Laravel Cloud API URLs in
+`petcare-mobile/eas.json` with the new HTTPS API URL and create a new mobile
+build. This deployment uses the repository directly; no backend-only branch or
+GitHub Actions workflow is required.
+
 ## Testing
 
 ```bash

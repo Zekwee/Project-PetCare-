@@ -1,5 +1,33 @@
 <?php
 
+// Laravel Cloud overwrites this disk with the attached bucket at boot
+// (Illuminate\Foundation\CloudBootstrapper), so local stays local by default.
+$publicDiskDriver = env('PUBLIC_DISK_DRIVER', 'local');
+$publicDisk = [
+    'driver' => $publicDiskDriver,
+    'throw' => false,
+    'report' => false,
+];
+
+if ($publicDiskDriver === 's3') {
+    $publicDisk += [
+        'key' => env('AWS_ACCESS_KEY_ID'),
+        'secret' => env('AWS_SECRET_ACCESS_KEY'),
+        'region' => env('AWS_REGION', env('AWS_DEFAULT_REGION')),
+        'bucket' => env('PUBLIC_DISK_BUCKET', env('AWS_BUCKET')),
+        'url' => env('PUBLIC_DISK_URL', env('AWS_URL')),
+        'endpoint' => env('AWS_ENDPOINT_URL', env('AWS_ENDPOINT')),
+        'use_path_style_endpoint' => env('AWS_USE_PATH_STYLE_ENDPOINT', false),
+    ];
+} else {
+    $publicDisk += [
+        'root' => storage_path('app/public'),
+        // null keeps local URLs request-host-relative for devices on the LAN.
+        'url' => env('PUBLIC_DISK_URL'),
+        'visibility' => 'public',
+    ];
+}
+
 return [
 
     /*
@@ -38,14 +66,11 @@ return [
             'report' => false,
         ],
 
-        'public' => [
+        'public' => $publicDisk,
+
+        'legacy_public' => [
             'driver' => 'local',
             'root' => storage_path('app/public'),
-            // null falls back to url('storage/…') which is request-host-relative — required for
-            // LAN dev where the phone hits the PC's LAN IP instead of APP_URL's localhost.
-            // Set PUBLIC_DISK_URL in production if a fixed origin/CDN is needed.
-            'url' => env('PUBLIC_DISK_URL'),
-            'visibility' => 'public',
             'throw' => false,
             'report' => false,
         ],
@@ -54,10 +79,10 @@ return [
             'driver' => 's3',
             'key' => env('AWS_ACCESS_KEY_ID'),
             'secret' => env('AWS_SECRET_ACCESS_KEY'),
-            'region' => env('AWS_DEFAULT_REGION'),
+            'region' => env('AWS_REGION', env('AWS_DEFAULT_REGION')),
             'bucket' => env('AWS_BUCKET'),
             'url' => env('AWS_URL'),
-            'endpoint' => env('AWS_ENDPOINT'),
+            'endpoint' => env('AWS_ENDPOINT_URL', env('AWS_ENDPOINT')),
             'use_path_style_endpoint' => env('AWS_USE_PATH_STYLE_ENDPOINT', false),
             'throw' => false,
             'report' => false,

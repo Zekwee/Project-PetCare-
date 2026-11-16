@@ -10,15 +10,15 @@ import { Card, PressableScale, StatusPill, T } from './ui';
 export const petBg = (pet) => pastel[pet.id % pastel.length];
 
 export function PetPhoto({ pet, height = 112, radius = 16, emojiSize = 56, style }) {
-  const [failed, setFailed] = useState(false);
-  const showPhoto = pet.photo_url && !failed;
+  const [failedUrl, setFailedUrl] = useState(null);
+  const showPhoto = pet.photo_url && failedUrl !== pet.photo_url;
   return (
     <View style={[{ height, borderRadius: radius, backgroundColor: petBg(pet), alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }, style]}>
       {showPhoto ? (
         <Image
           source={{ uri: pet.photo_url }}
           accessibilityLabel={`Photo of ${pet.name}`}
-          onError={() => setFailed(true)}
+          onError={() => setFailedUrl(pet.photo_url)}
           style={{ width: '100%', height: '100%' }}
           resizeMode="cover"
         />

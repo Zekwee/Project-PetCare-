@@ -4,15 +4,28 @@
     "development": {
       "developmentClient": true,
       "distribution": "internal",
-      "env": { "EXPO_PUBLIC_API_URL": "http://192.168.1.32:8000/api" }
+      "env": {
+        "EXPO_PUBLIC_API_URL": "https://petcare-production-jc1rys.laravel.cloud/api",
+        "EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID": "190646272041-c0olfdq42nj2a4il93kqe7ruarqccnts.apps.googleusercontent.com",
+        "EXPO_PUBLIC_GOOGLE_ANDROID_CLIENT_ID": "190646272041-be5jalhmd0nv2ngrdp0e6hov3uafa30r.apps.googleusercontent.com"
+      }
     },
     "preview": {
       "distribution": "internal",
-      "env": { "EXPO_PUBLIC_API_URL": "https://staging-api.example.com/api" }
+      "android": { "buildType": "apk" },
+      "env": {
+        "EXPO_PUBLIC_API_URL": "https://petcare-production-jc1rys.laravel.cloud/api",
+        "EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID": "190646272041-c0olfdq42nj2a4il93kqe7ruarqccnts.apps.googleusercontent.com",
+        "EXPO_PUBLIC_GOOGLE_ANDROID_CLIENT_ID": "190646272041-be5jalhmd0nv2ngrdp0e6hov3uafa30r.apps.googleusercontent.com"
+      }
     },
     "production": {
       "autoIncrement": true,
-      "env": { "EXPO_PUBLIC_API_URL": "https://api.example.com/api" }
+      "env": {
+        "EXPO_PUBLIC_API_URL": "https://petcare-production-jc1rys.laravel.cloud/api",
+        "EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID": "190646272041-c0olfdq42nj2a4il93kqe7ruarqccnts.apps.googleusercontent.com",
+        "EXPO_PUBLIC_GOOGLE_ANDROID_CLIENT_ID": "190646272041-be5jalhmd0nv2ngrdp0e6hov3uafa30r.apps.googleusercontent.com"
+      }
     }
   },
   "submit": { "production": {} }

@@ -151,7 +151,7 @@ export default function RecordDetailModal({ record, petName, onClose }) {
               icon={<ExternalLink size={16} color={colors.ink} />}
               color={colors.cream}
               textColor={colors.ink}
-              onPress={() => Linking.openURL(record.file_url)}
+              onPress={() => Linking.openURL(record.file_url).catch(() => {})}
             />
           </View>
         ) : null}

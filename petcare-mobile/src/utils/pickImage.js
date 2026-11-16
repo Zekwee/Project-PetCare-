@@ -1,5 +1,6 @@
 import * as ImagePicker from 'expo-image-picker';
-import { Alert, ImageEditor, Linking, Platform } from 'react-native';
+import { ImageManipulator, SaveFormat } from 'expo-image-manipulator';
+import { Alert, Linking, Platform } from 'react-native';
 
 import { notify } from './dialog';
 
@@ -44,27 +45,23 @@ export async function pickImage(source, options = {}) {
 
 const MAX_EDGE = 1600;
 
-/** Downscales a picked asset to <=1600px on its long edge so uploads stay small.
- *  Falls back to the original asset on web or if resizing fails. */
-export const optimizePhoto = (asset) =>
-  new Promise((resolve) => {
-    const { width: w, height: h } = asset;
-    if (Platform.OS === 'web' || !ImageEditor?.cropImage || !w || !h || Math.max(w, h) <= MAX_EDGE) {
-      resolve(asset);
-      return;
-    }
-    const scale = MAX_EDGE / Math.max(w, h);
-    ImageEditor.cropImage(
-      asset.uri,
-      {
-        offset: { x: 0, y: 0 },
-        size: { width: w, height: h },
-        displaySize: { width: Math.round(w * scale), height: Math.round(h * scale) },
-      },
-      (uri) => resolve({ ...asset, uri }),
-      () => resolve(asset),
-    );
-  });
+/** Resizes and JPEG-compresses a picked asset before uploading it. */
+export const optimizePhoto = async (asset) => {
+  const { width, height } = asset;
+  const image = ImageManipulator.manipulate(asset.uri);
+  if (width && height && Math.max(width, height) > MAX_EDGE) {
+    image.resize(width >= height ? { width: MAX_EDGE } : { height: MAX_EDGE });
+  }
+  const rendered = await image.renderAsync();
+  const optimized = await rendered.saveAsync({ format: SaveFormat.JPEG, compress: 0.65 });
+
+  return {
+    ...asset,
+    ...optimized,
+    fileName: 'photo.jpg',
+    mimeType: 'image/jpeg',
+  };
+};
 
 export const chooseImageSource = (onChoose, title = 'Add a photo') => {
   if (Platform.OS === 'web') {

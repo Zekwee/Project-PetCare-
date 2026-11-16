@@ -35,7 +35,7 @@ import {
   useReducedMotion,
 } from '../components/ui';
 import { useAuth } from '../context/AuthContext';
-import { useDashboard } from '../hooks/useApi';
+import { useDashboard, usePets } from '../hooks/useApi';
 import { errorMessage } from '../services/api';
 import { colors, shadow, terracotta, themedStyles } from '../theme';
 import { formatDate } from '../utils/format';
@@ -96,7 +96,7 @@ function CategoryCapsule({ item, index, active, onPress, catsIn, bob, reduced, c
         accessibilityState={{ selected: active }}
         accessibilityLabel={`${item.label} filter`}
         unstable_pressDelay={0}
-        onPressIn={() => {
+        onPress={() => {
           if (!active) hapticSelection();
           onPress();
         }}
@@ -169,6 +169,7 @@ export default function HomeScreen({ navigation }) {
   const reduced = useReducedMotion();
   const { user, household, syncHousehold } = useAuth();
   const dash = useDashboard();
+  const petQuery = usePets();
   const [filter, setFilter] = useState('All Pets');
   const [addOpen, setAddOpen] = useState(false);
   const [houseOpen, setHouseOpen] = useState(false);
@@ -277,7 +278,8 @@ export default function HomeScreen({ navigation }) {
       syncHousehold(data.household);
     }
   }, [data?.household, household?.id, syncHousehold]);
-  const rawPets = data?.pets;
+  // Pets use their lightweight endpoint so My Pets does not wait for care/streak dashboard work.
+  const rawPets = petQuery.data ?? data?.pets;
   const availableCategories = buildHomeCategories(rawPets);
 
   const activeFilter = availableCategories.some((c) => c.key === filter) ? filter : 'All Pets';
@@ -290,7 +292,14 @@ export default function HomeScreen({ navigation }) {
     <View style={{ flex: 1, backgroundColor: colors.cream }}>
       <ScrollView
         contentContainerStyle={{ paddingBottom: 190 }}
-        refreshControl={<RefreshControl refreshing={dash.isRefetching} onRefresh={dash.refetch} tintColor={colors.orange} colors={[colors.orange]} />}>
+        refreshControl={
+          <RefreshControl
+            refreshing={dash.isRefetching || petQuery.isRefetching}
+            onRefresh={() => Promise.all([dash.refetch(), petQuery.refetch()])}
+            tintColor={colors.orange}
+            colors={[colors.orange]}
+          />
+        }>
         {/* Single continuous curved terracotta-amber header backdrop:
             At 0–220ms it shows the "PetCare+." brand watermark (like "Foodie." at 13s in the reference),
             then cross-fades & pops into the Profile Row (Avatar + Household + Name + XP + Bell)! */}
@@ -431,17 +440,17 @@ export default function HomeScreen({ navigation }) {
                 </Animated.View>
               ) : null}
 
-              {dash.isError && !data ? <ErrorState message={errorMessage(dash.error)} onRetry={dash.refetch} /> : null}
-              {!data && dash.isLoading ? (
+              {petQuery.isError && !rawPets ? <ErrorState message={errorMessage(petQuery.error)} onRetry={petQuery.refetch} /> : null}
+              {!rawPets && petQuery.isLoading ? (
                 <View style={{ gap: 16 }}>
                   <Skeleton height={168} radius={24} />
                   <Skeleton height={160} radius={28} />
                 </View>
               ) : null}
 
-              {data ? (
+              {rawPets ? (
                 <Animated.View style={bodyRiseStyle}>
-                  {data.pets.length === 0 ? (
+                  {rawPets.length === 0 ? (
                     <EmptyState
                       title="No pets yet"
                       message="Add your first pet to start tracking feedings, care and records."

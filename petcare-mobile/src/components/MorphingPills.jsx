@@ -43,7 +43,7 @@ export default function MorphingPills({
             accessibilityState={{ selected: on }}
             accessibilityLabel={item.label}
             unstable_pressDelay={0}
-            onPressIn={() => {
+            onPress={() => {
               if (item.value === value) return;
               hapticSelection();
               onChange?.(item.value);

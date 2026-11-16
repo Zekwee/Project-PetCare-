@@ -163,6 +163,8 @@ export default function PetDetailScreen({ route, navigation }) {
   const [exporting, setExporting] = useState(false);
   const [gallery, setGallery] = useState([]);
   const [galleryBusy, setGalleryBusy] = useState(false);
+  const [photoBusy, setPhotoBusy] = useState(false);
+  const [deletingPhotoId, setDeletingPhotoId] = useState(null);
   const [viewer, setViewer] = useState(null);
   const chime = useAudioPlayer(require('../../assets/sounds/mark-done.wav'));
 
@@ -207,7 +209,7 @@ export default function PetDetailScreen({ route, navigation }) {
       const url = await downloadPetRecordsPdf(petId);
       await Linking.openURL(url);
     } catch (e) {
-      notify(errorMessage(e, "Couldn't export the PDF right now."), 'error');
+      notify('Export failed', errorMessage(e, "Couldn't export the PDF right now."), 'error');
     } finally {
       setExporting(false);
     }
@@ -236,8 +238,10 @@ export default function PetDetailScreen({ route, navigation }) {
     }, 'Gallery photo');
 
   const removeGalleryPhoto = async (photo) => {
+    if (deletingPhotoId) return false;
     const ok = await confirmDialog({ title: 'Delete this photo?', message: 'This cannot be undone.', confirmText: 'Delete', cancelText: 'Keep', destructive: true });
     if (!ok) return false;
+    setDeletingPhotoId(photo.id);
     try {
       await petApi.deletePhoto(photo.id);
       setGallery((g) => g.filter((x) => x.id !== photo.id));
@@ -245,6 +249,8 @@ export default function PetDetailScreen({ route, navigation }) {
     } catch (e) {
       notify('Could not delete photo', errorMessage(e), 'error');
       return false;
+    } finally {
+      setDeletingPhotoId(null);
     }
   };
 
@@ -254,7 +260,7 @@ export default function PetDetailScreen({ route, navigation }) {
       await petApi.feed(petId, force);
       try {
         chime.pause();
-        chime.seekTo(0);
+        chime.seekTo(0)?.catch(() => {});
         chime.play();
       } catch {
         // sound is best-effort
@@ -279,10 +285,12 @@ export default function PetDetailScreen({ route, navigation }) {
     }
   };
 
-  const changePhoto = () =>
+  const changePhoto = () => {
+    if (photoBusy) return;
     chooseImageSource(async (source) => {
       const asset = await pickImage(source, { allowsEditing: true, aspect: [1, 1] });
       if (!asset) return;
+      setPhotoBusy(true);
       try {
         const body = new FormData();
         body.append('photo', await filePart(await optimizePhoto(asset), 'pet.jpg'));
@@ -290,8 +298,11 @@ export default function PetDetailScreen({ route, navigation }) {
         await refreshData(qc);
       } catch (e) {
         notify('Could not update photo', errorMessage(e), 'error');
+      } finally {
+        setPhotoBusy(false);
       }
     }, 'Pet photo');
+  };
 
   if (pet.isLoading) {
     return (
@@ -365,6 +376,7 @@ export default function PetDetailScreen({ route, navigation }) {
               <PressableScale
                 accessibilityRole="button"
                 accessibilityLabel="Change pet photo"
+                disabled={photoBusy}
                 onPress={changePhoto}
                 style={styles.circleBtn}>
                 <Camera size={19} color={colors.onAccent} />
@@ -382,6 +394,7 @@ export default function PetDetailScreen({ route, navigation }) {
           <PressableScale
             accessibilityRole="button"
             accessibilityLabel={`Change ${p.name}'s photo`}
+            disabled={photoBusy}
             onPress={changePhoto}
             style={{ position: 'absolute', left: 20, bottom: 16 }}>
             <View
@@ -709,7 +722,7 @@ export default function PetDetailScreen({ route, navigation }) {
                 right={
                   <View style={{ flexDirection: 'row', gap: 8 }}>
                     <PrimaryButton title="Add photo" small color={colors.white} textColor={colors.ink} loading={galleryBusy} onPress={addGalleryPhoto} />
-                    <PrimaryButton title="Change photo" small onPress={changePhoto} />
+                    <PrimaryButton title="Change photo" small loading={photoBusy} onPress={changePhoto} />
                   </View>
                 }>
                 Gallery
@@ -724,9 +737,10 @@ export default function PetDetailScreen({ route, navigation }) {
                     <Pressable
                       accessibilityRole="button"
                       accessibilityLabel="Delete photo"
+                      disabled={deletingPhotoId === g.id}
                       onPress={() => removeGalleryPhoto(g)}
                       hitSlop={8}
-                      style={({ pressed }) => ({ position: 'absolute', top: 6, right: 6, width: 28, height: 28, borderRadius: 14, backgroundColor: 'rgba(0,0,0,0.5)', alignItems: 'center', justifyContent: 'center', opacity: pressed ? 0.7 : 1 })}>
+                      style={({ pressed }) => ({ position: 'absolute', top: 6, right: 6, width: 28, height: 28, borderRadius: 14, backgroundColor: 'rgba(0,0,0,0.5)', alignItems: 'center', justifyContent: 'center', opacity: deletingPhotoId === g.id ? 0.45 : pressed ? 0.7 : 1 })}>
                       <Trash2 size={14} color={colors.white} />
                     </Pressable>
                   </View>
@@ -769,6 +783,7 @@ export default function PetDetailScreen({ route, navigation }) {
           <Pressable
             accessibilityRole="button"
             accessibilityLabel="Delete photo"
+            disabled={deletingPhotoId === viewer.id}
             onPress={async () => {
               if (await removeGalleryPhoto(viewer)) setViewer(null);
             }}
@@ -777,7 +792,7 @@ export default function PetDetailScreen({ route, navigation }) {
               flexDirection: 'row', alignItems: 'center', gap: 8,
               backgroundColor: 'rgba(28, 22, 18, 0.72)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.22)',
               paddingHorizontal: 18, paddingVertical: 11, borderRadius: 22,
-              opacity: pressed ? 0.75 : 1,
+              opacity: deletingPhotoId === viewer.id ? 0.45 : pressed ? 0.75 : 1,
             })}>
             <Trash2 size={15} color={colors.red} />
             <T w="bold" size={14} color={colors.white}>

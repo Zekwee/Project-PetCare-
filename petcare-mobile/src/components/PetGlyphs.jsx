@@ -206,12 +206,12 @@ export function AxolotlIcon(props) {
   return <VectorPetIcon spec={ICON_SPECS.axolotl} {...props} />;
 }
 
-export function DogGlyph({ size = 64 }) {
-  return <Dog size={size} color={INK} strokeWidth={1.75} />;
+export function DogGlyph({ size = 64, color = INK, strokeWidth = 1.75 }) {
+  return <Dog size={size} color={color} strokeWidth={strokeWidth} />;
 }
 
-export function CatGlyph({ size = 64 }) {
-  return <Cat size={size} color={INK} strokeWidth={1.75} />;
+export function CatGlyph({ size = 64, color = INK, strokeWidth = 1.75 }) {
+  return <Cat size={size} color={color} strokeWidth={strokeWidth} />;
 }
 
 export function RabbitGlyph({ size = 64 }) {

@@ -9,6 +9,7 @@ use App\Http\Resources\MedicalRecordResource;
 use App\Models\MedicalRecord;
 use App\Models\Pet;
 use App\Services\GamificationService;
+use App\Services\OcrRecordParser;
 use App\Services\OcrService;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\JsonResponse;
@@ -30,7 +31,11 @@ class MedicalRecordController extends Controller
         $this->authorize('update', $pet);
         $data = collect($request->validated())->except('file')->all();
         if ($request->hasFile('file')) {
-            $data['file_path'] = $request->file('file')->store("records/{$pet->id}");
+            $path = $request->file('file')->store("records/{$pet->id}", 'local');
+            if (! $path) {
+                throw new \RuntimeException('Could not store the medical record file.');
+            }
+            $data['file_path'] = $path;
         }
         $data['type'] = $data['type'] ?? 'document';
         $record = $pet->medicalRecords()->create($data);
@@ -61,8 +66,12 @@ class MedicalRecordController extends Controller
         $this->authorize('update', $record);
         $data = collect($request->validated())->except('file')->all();
         if ($request->hasFile('file')) {
-            $record->file_path && Storage::disk()->delete($record->file_path);
-            $data['file_path'] = $request->file('file')->store("records/{$record->pet_id}");
+            $newPath = $request->file('file')->store("records/{$record->pet_id}", 'local');
+            if (! $newPath) {
+                throw new \RuntimeException('Could not store the medical record file.');
+            }
+            $record->file_path && $this->deleteRecordFile($record->file_path);
+            $data['file_path'] = $newPath;
         }
         $record->update($data);
 
@@ -72,7 +81,7 @@ class MedicalRecordController extends Controller
     public function destroy(MedicalRecord $record): JsonResponse
     {
         $this->authorize('delete', $record);
-        $record->file_path && Storage::disk()->delete($record->file_path);
+        $record->file_path && $this->deleteRecordFile($record->file_path);
         $record->delete();
 
         return response()->json(null, 204);
@@ -90,7 +99,7 @@ class MedicalRecordController extends Controller
         ]);
     }
 
-    public function export(Request $request, Pet $pet, \App\Services\OcrRecordParser $parser)
+    public function export(Request $request, Pet $pet, OcrRecordParser $parser)
     {
         $records = $pet->medicalRecords()->orderByDesc('date')->get()
             ->each(fn ($record) => $record->scan = $parser->parse($record->raw_text));
@@ -110,10 +119,23 @@ class MedicalRecordController extends Controller
 
     public function file(MedicalRecord $record)
     {
-        abort_unless($record->file_path && Storage::disk()->exists($record->file_path), 404);
+        abort_unless($record->file_path, 404);
 
-        return Storage::disk()->response($record->file_path, null, [
+        $disk = Storage::disk('local');
+        if (! $disk->exists($record->file_path)) {
+            $disk = Storage::disk('legacy_public');
+        }
+        abort_unless($disk->exists($record->file_path), 404);
+
+        return $disk->response($record->file_path, null, [
             'Cache-Control' => 'private, no-store',
         ]);
+    }
+
+    private function deleteRecordFile(string $path): void
+    {
+        Storage::disk('local')->delete($path);
+        Storage::disk('legacy_public')->delete($path);
+        Storage::disk('public')->delete($path);
     }
 }

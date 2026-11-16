@@ -9,10 +9,8 @@ class PublicUrl
     /**
      * Absolute URL for a file on the "public" disk.
      *
-     * Local dev (local driver, no PUBLIC_DISK_URL): build it from the incoming
-     * request host via url('storage/…') so a phone on the LAN hits
-     * 192.168.x.x:8000 — APP_URL=localhost would point at the phone itself.
-     * S3/cloud disks resolve their own absolute URLs.
+     * Local dev uses the incoming request host for phones on the LAN. Legacy
+     * local files keep using the API route after production moves to a bucket.
      */
     public static function for(?string $path): ?string
     {
@@ -21,6 +19,10 @@ class PublicUrl
         }
 
         if (config('filesystems.disks.public.driver') === 'local' && ! config('filesystems.disks.public.url')) {
+            return url('api/storage/'.$path);
+        }
+
+        if (Storage::disk('legacy_public')->exists($path)) {
             return url('api/storage/'.$path);
         }
 

@@ -45,13 +45,14 @@ return [
             $tier = $names[$n] ?? $tier;
             $levels[] = ['level' => $n, 'name' => $tier, 'xp' => 50 * $n * ($n + 1) - 100];
         }
+
         return $levels;
     })(),
     'assistant' => [
-        'provider' => env('ASSISTANT_PROVIDER', 'openai'),
-        'api_key' => env('ASSISTANT_API_KEY'),
-        'base_url' => env('ASSISTANT_BASE_URL', 'https://api.openai.com/v1'),
-        'model' => env('ASSISTANT_MODEL', 'gpt-4o-mini'),
+        'provider' => env('ASSISTANT_PROVIDER', env('GROQ_API_KEY') ? 'groq' : 'openai'),
+        'api_key' => env('ASSISTANT_API_KEY') ?: env('GROQ_API_KEY'),
+        'base_url' => env('ASSISTANT_BASE_URL', env('GROQ_BASE_URL', env('GROQ_API_KEY') ? 'https://api.groq.com/openai/v1' : 'https://api.openai.com/v1')),
+        'model' => env('ASSISTANT_MODEL', env('GROQ_MODEL', env('GROQ_API_KEY') ? 'llama-3.3-70b-versatile' : 'gpt-4o-mini')),
         'max_history' => (int) env('ASSISTANT_MAX_HISTORY', 20),
         'rate_limit_per_minute' => (int) env('ASSISTANT_RATE_LIMIT', 20),
     ],

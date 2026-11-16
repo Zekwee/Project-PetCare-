@@ -55,7 +55,7 @@ class AuthController extends Controller
     {
         $data = $request->validate(['id_token' => ['required', 'string']]);
         if (empty(config('petcare.google.client_ids'))) {
-            throw ValidationException::withMessages(['id_token' => ['Google sign-in is not configured on the server.']]);
+            throw ValidationException::withMessages(['id_token' => ['Google sign-in is unavailable. Please try again later.']]);
         }
 
         $payload = $google->verify($data['id_token']);

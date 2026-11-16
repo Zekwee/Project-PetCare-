@@ -4,7 +4,7 @@ import { Image, Pressable, ScrollView, View } from 'react-native';
 
 import { useAuth } from '../context/AuthContext';
 import { errorMessage, fieldErrors, filePart } from '../services/api';
-import { chooseImageSource, pickImage } from '../utils/pickImage';
+import { chooseImageSource, optimizePhoto, pickImage } from '../utils/pickImage';
 import { colors } from '../theme';
 import BottomSheet from './BottomSheet';
 import { Field, PrimaryButton, T } from './ui';
@@ -22,6 +22,7 @@ function ProfileForm({ onClose }) {
   const [form, setForm] = useState({ name: user?.name ?? '', email: user?.email ?? '', avatar: user?.avatar ?? '🙂' });
   const [passwords, setPasswords] = useState({ current_password: '', password: '' });
   const [photo, setPhoto] = useState(null);
+  const [failedPreviewUrl, setFailedPreviewUrl] = useState(null);
   const [removePhoto, setRemovePhoto] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
@@ -53,7 +54,7 @@ function ProfileForm({ onClose }) {
         body.append('password', passwords.password);
         body.append('current_password', passwords.current_password);
       }
-      if (photo) body.append('photo', await filePart(photo, 'avatar.jpg'));
+      if (photo) body.append('photo', await filePart(await optimizePhoto(photo), 'avatar.jpg'));
       if (removePhoto) body.append('remove_photo', '1');
       await updateProfile(body);
       onClose();
@@ -70,12 +71,21 @@ function ProfileForm({ onClose }) {
       <Label>Profile photo</Label>
       <Pressable accessibilityRole="button" accessibilityLabel="Choose profile photo" onPress={pick} style={({ pressed }) => ({ alignSelf: 'center', marginBottom: 8, opacity: pressed ? 0.7 : 1 })}>
         <View style={{ width: 96, height: 96, borderRadius: 48, backgroundColor: colors.peach, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>
-          {photoUri ? <Image source={{ uri: photoUri }} style={{ width: 96, height: 96 }} /> : <T size={44}>{form.avatar}</T>}
+          {photoUri && failedPreviewUrl !== photoUri ? (
+            <Image source={{ uri: photoUri }} onError={() => setFailedPreviewUrl(photoUri)} style={{ width: 96, height: 96 }} />
+          ) : (
+            <T size={44}>{form.avatar}</T>
+          )}
         </View>
         <View style={{ position: 'absolute', right: -2, bottom: -2, width: 32, height: 32, borderRadius: 16, backgroundColor: colors.orange, alignItems: 'center', justifyContent: 'center' }}>
           <Camera size={16} color={colors.onAccent} />
         </View>
       </Pressable>
+      {errors.photo?.[0] ? (
+        <T w="bold" size={13} color={colors.red} style={{ textAlign: 'center', marginBottom: 8 }}>
+          {errors.photo[0]}
+        </T>
+      ) : null}
       {photoUri ? (
         <Pressable
           accessibilityRole="button"

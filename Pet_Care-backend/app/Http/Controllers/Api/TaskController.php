@@ -25,6 +25,8 @@ class TaskController extends Controller
 
     public function index(Request $request, TaskFilter $filters)
     {
+        $request->validate(['page' => ['sometimes', 'integer', 'min:1'], 'per_page' => ['sometimes', 'integer', 'between:1,250']]);
+
         $query = CareTask::whereIn('pet_id', $this->household($request)->pets()->select('id'))
             ->with(self::WITH)
             ->filter($filters);

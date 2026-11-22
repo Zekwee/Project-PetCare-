@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\RecordAuditActivity;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -25,6 +26,7 @@ return Application::configure(basePath: dirname(__DIR__))
         },
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        $middleware->appendToGroup('api', RecordAuditActivity::class);
         // Only trust forwarded headers from real proxies, per deployment.
         // TRUSTED_PROXIES = comma-separated CIDRs (or * for a trusted-egress host like
         // Laravel Cloud). Unset locally — otherwise a caller-controlled

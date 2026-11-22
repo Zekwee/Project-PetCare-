@@ -4,6 +4,7 @@ namespace App\Services\Assistant;
 
 use App\Http\Requests\StoreMedicalRecordRequest;
 use App\Http\Requests\StoreTaskRequest;
+use App\Models\AuditLog;
 use App\Models\CareTask;
 use App\Models\Household;
 use App\Models\Pet;
@@ -12,6 +13,7 @@ use App\Services\FeedingService;
 use App\Services\GamificationService;
 use App\Services\TaskCompletionService;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Validator;
@@ -106,16 +108,33 @@ class AssistantTools
     public function execute(string $tool, array $normalized, User $user): array
     {
         $household = $user->activeHousehold();
-        Log::info('assistant.tool', ['user_id' => $user->id, 'household_id' => $household?->id, 'tool' => $tool, 'arguments' => $normalized]);
+        Log::info('assistant.tool', ['user_id' => $user->id, 'household_id' => $household?->id, 'tool' => $tool]);
 
-        return match ($tool) {
-            'create_task' => $this->createTask($normalized, $user),
-            'complete_task' => $this->completeTask($normalized, $user, $household),
-            'log_feeding' => $this->logFeeding($normalized, $user),
-            'add_medical_note' => $this->addNote($normalized, $user),
-            'list_tasks' => $this->listTasks($normalized, $household),
-            'get_pet_summary' => $this->petSummary($normalized, $user),
-        };
+        return DB::transaction(function () use ($tool, $normalized, $user, $household) {
+            $result = match ($tool) {
+                'create_task' => $this->createTask($normalized, $user),
+                'complete_task' => $this->completeTask($normalized, $user, $household),
+                'log_feeding' => $this->logFeeding($normalized, $user),
+                'add_medical_note' => $this->addNote($normalized, $user),
+                'list_tasks' => $this->listTasks($normalized, $household),
+                'get_pet_summary' => $this->petSummary($normalized, $user),
+            };
+            if (($result['ok'] ?? false) && isset($result['action'])) {
+                [$action, $type, $id] = match ($tool) {
+                    'create_task' => ['task.created', 'task', $result['task_id']],
+                    'complete_task' => ['task.completed', 'task', $result['task_id']],
+                    'log_feeding' => ['feeding.logged', 'pet', $normalized['pet_id']],
+                    'add_medical_note' => ['record.created', 'record', $result['record_id']],
+                };
+                AuditLog::create([
+                    'user_id' => $user->id, 'household_id' => $household->id,
+                    'action' => $action, 'subject_type' => $type, 'subject_id' => $id,
+                    'result' => 'success', 'status_code' => 200, 'fields' => [],
+                ]);
+            }
+
+            return $result;
+        });
     }
 
     public function describe(string $tool, array $normalized, User $user): string

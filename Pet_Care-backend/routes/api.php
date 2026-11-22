@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Api\AssistantController;
+use App\Http\Controllers\Api\AuditLogController;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\CareController;
 use App\Http\Controllers\Api\DashboardController;
@@ -53,6 +54,8 @@ Route::get('/pets/{pet}/records/export', [MedicalRecordController::class, 'expor
     ->middleware('signed')->name('records.export');
 
 Route::middleware(['auth:sanctum', SyncUserTimezone::class])->group(function () {
+    Route::get('/audit-logs', [AuditLogController::class, 'index']);
+    Route::get('/auth/activity', [AuditLogController::class, 'authentication']);
     Route::get('/auth/me', [AuthController::class, 'me']);
     Route::post('/auth/email/resend', [AuthController::class, 'resendVerification'])->middleware('throttle:6,1');
     Route::post('/auth/email/verify', [AuthController::class, 'verifyEmail'])->middleware('throttle:10,1');

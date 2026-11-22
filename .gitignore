@@ -22,6 +22,9 @@ petcare-mobile/.git-off/
 petcare-mobile/.git-off/
 .claude/
 !DIAGRAMS.md
+!Pet_Care-backend/AUDIT_LOGGING.md
+!postman/README.md
+!postman/API_REFERENCE.md
 .impeccable/
 .taste-skill/
 references/

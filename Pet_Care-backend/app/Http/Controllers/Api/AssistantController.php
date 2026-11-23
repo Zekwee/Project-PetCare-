@@ -14,6 +14,16 @@ use Illuminate\Support\Facades\Log;
 
 class AssistantController extends Controller
 {
+    /**
+     * Store
+     *
+     * Verified email required. Household context is scoped to the signed-in user. Write tools require explicit confirmation and revalidate resource access with Policies.
+     *
+     * @group Paw AI
+     * @authenticated
+     * @response 401 {"message":"Unauthenticated."}
+     * @response 403 {"message":"Forbidden."}
+     */
     public function store(AssistantMessageRequest $request, AssistantService $assistant): JsonResponse
     {
         $data = $request->validated();
@@ -33,6 +43,16 @@ class AssistantController extends Controller
         }
     }
 
+    /**
+     * Index
+     *
+     * Only conversations owned by the signed-in user.
+     *
+     * @group Paw AI
+     * @authenticated
+     * @response 401 {"message":"Unauthenticated."}
+     * @response 403 {"message":"Forbidden."}
+     */
     public function index(Request $request): JsonResponse
     {
         $household = $request->user()->activeHousehold() ?? abort(409, 'No household found.');
@@ -53,6 +73,16 @@ class AssistantController extends Controller
             ]));
     }
 
+    /**
+     * Show
+     *
+     * Only conversations owned by the signed-in user.
+     *
+     * @group Paw AI
+     * @authenticated
+     * @response 401 {"message":"Unauthenticated."}
+     * @response 403 {"message":"Forbidden."}
+     */
     public function show(Request $request, AssistantConversation $conversation): JsonResponse
     {
         abort_unless($conversation->user_id === $request->user()->id, 403);

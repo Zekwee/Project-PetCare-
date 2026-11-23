@@ -9,6 +9,16 @@ use Illuminate\Http\Request;
 
 class RewardsController extends Controller
 {
+    /**
+     * __invoke
+     *
+     * Only data belonging to the signed-in user or their active household. Household roles do not grant access to other households.
+     *
+     * @group Rewards
+     * @authenticated
+     * @response 401 {"message":"Unauthenticated."}
+     * @response 403 {"message":"Forbidden."}
+     */
     public function __invoke(Request $request, GamificationService $gamification)
     {
         $household = $this->household($request);

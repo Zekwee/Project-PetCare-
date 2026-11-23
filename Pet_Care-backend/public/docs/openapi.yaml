@@ -1,0 +1,5950 @@
+openapi: 3.0.3
+info:
+  title: 'PetCare+ API'
+  description: 'Laravel 13 and Sanctum API. Permissions are enforced by household membership, owner checks and model Policies. Tokens currently use default Sanctum abilities; granular token scopes are not enforced.'
+  version: 1.0.0
+servers:
+  -
+    url: 'https://petcareplus.tech'
+tags:
+  -
+    name: 'Audit Logs'
+    description: ''
+  -
+    name: Authentication
+    description: ''
+  -
+    name: 'Care Feed'
+    description: ''
+  -
+    name: 'Care Tasks'
+    description: ''
+  -
+    name: Dashboard
+    description: ''
+  -
+    name: Feedings
+    description: ''
+  -
+    name: Households
+    description: ''
+  -
+    name: 'Medical Records'
+    description: ''
+  -
+    name: 'Notification Preferences'
+    description: ''
+  -
+    name: Notifications
+    description: ''
+  -
+    name: 'Paw AI'
+    description: ''
+  -
+    name: 'Pet Photos'
+    description: ''
+  -
+    name: Pets
+    description: ''
+  -
+    name: Rewards
+    description: ''
+  -
+    name: Utility
+    description: ''
+components:
+  securitySchemes:
+    default:
+      type: http
+      scheme: bearer
+      description: 'Login or register to obtain a token. Google-only accounts use /auth/google with a valid Google ID token. A bearer token authenticates a user but does not bypass Policies. Owner/caregiver/helper permissions are household-scoped. No granular tokenCan or abilities middleware is currently enforced. Authentication failures return 401; forbidden resource or role access returns 403. Verified-email gates are documented per endpoint. Signed downloads require the complete unmodified expiring URL.'
+security:
+  -
+    default: []
+paths:
+  /api/audit-logs:
+    get:
+      summary: Index
+      operationId: index
+      description: 'Active household owner only. Excludes authentication events. Household selection cannot be overridden by query parameters.'
+      parameters: []
+      responses:
+        401:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: Unauthenticated.
+                properties:
+                  message:
+                    type: string
+                    example: Unauthenticated.
+        403:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: Forbidden.
+                properties:
+                  message:
+                    type: string
+                    example: Forbidden.
+      tags:
+        - 'Audit Logs'
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                per_page:
+                  type: integer
+                  description: 'Must be between 1 and 100.'
+                  example: 2
+  /api/auth/activity:
+    get:
+      summary: Authentication
+      operationId: authentication
+      description: 'Only personal authentication/profile events. Cannot query another user. Anonymous failed logins are not exposed.'
+      parameters: []
+      responses:
+        401:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: Unauthenticated.
+                properties:
+                  message:
+                    type: string
+                    example: Unauthenticated.
+        403:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: Forbidden.
+                properties:
+                  message:
+                    type: string
+                    example: Forbidden.
+      tags:
+        - 'Audit Logs'
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                per_page:
+                  type: integer
+                  description: 'Must be between 1 and 100.'
+                  example: 2
+  /api/v1/audit-logs:
+    get:
+      summary: Index
+      operationId: index
+      description: 'Active household owner only. Excludes authentication events. Household selection cannot be overridden by query parameters.'
+      parameters: []
+      responses:
+        401:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: Unauthenticated.
+                properties:
+                  message:
+                    type: string
+                    example: Unauthenticated.
+        403:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: Forbidden.
+                properties:
+                  message:
+                    type: string
+                    example: Forbidden.
+      tags:
+        - 'Audit Logs'
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                per_page:
+                  type: integer
+                  description: 'Must be between 1 and 100.'
+                  example: 2
+  /api/v1/auth/activity:
+    get:
+      summary: Authentication
+      operationId: authentication
+      description: 'Only personal authentication/profile events. Cannot query another user. Anonymous failed logins are not exposed.'
+      parameters: []
+      responses:
+        401:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: Unauthenticated.
+                properties:
+                  message:
+                    type: string
+                    example: Unauthenticated.
+        403:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: Forbidden.
+                properties:
+                  message:
+                    type: string
+                    example: Forbidden.
+      tags:
+        - 'Audit Logs'
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                per_page:
+                  type: integer
+                  description: 'Must be between 1 and 100.'
+                  example: 2
+  /api/auth/register:
+    post:
+      summary: Register
+      operationId: register
+      description: 'Public registration. Returns a Sanctum token. Verification and household authorization still apply to subsequent requests.'
+      parameters: []
+      responses: {  }
+      tags:
+        - Authentication
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                  description: 'Must not be greater than 255 characters.'
+                  example: b
+                email:
+                  type: string
+                  description: 'Must be a valid email address. Must not be greater than 255 characters.'
+                  example: zbailey@example.net
+                password:
+                  type: string
+                  description: 'Must be at least 8 characters.'
+                  example: '-0pBNvYgxw'
+                household_name:
+                  type: string
+                  description: 'Must not be greater than 255 characters.'
+                  example: a
+                  nullable: true
+              required:
+                - name
+                - email
+                - password
+      security: []
+  /api/auth/login:
+    post:
+      summary: Login
+      operationId: login
+      description: 'Public password login. Requires an existing password-based account. Google-only accounts without a password must use Google Sign-In. Invalid credentials return 422.'
+      parameters: []
+      responses: {  }
+      tags:
+        - Authentication
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                email:
+                  type: string
+                  description: 'Must be a valid email address.'
+                  example: gbailey@example.net
+                password:
+                  type: string
+                  description: ''
+                  example: '|]|{+-'
+                device_name:
+                  type: string
+                  description: 'Must not be greater than 255 characters.'
+                  example: v
+                  nullable: true
+              required:
+                - email
+                - password
+      security: []
+  /api/auth/google:
+    post:
+      summary: Google
+      operationId: google
+      description: 'Public Google sign-in using a verified SDK-issued ID token; never pass a Google password.'
+      parameters: []
+      responses: {  }
+      tags:
+        - Authentication
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                id_token:
+                  type: string
+                  description: ''
+                  example: architecto
+              required:
+                - id_token
+      security: []
+  /api/auth/password/forgot:
+    post:
+      summary: 'Forgot password'
+      operationId: forgotPassword
+      description: 'Public recovery request; always uses a generic response to avoid account enumeration.'
+      parameters: []
+      responses: {  }
+      tags:
+        - Authentication
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                email:
+                  type: string
+                  description: 'Must be a valid email address. Must not be greater than 255 characters.'
+                  example: gbailey@example.net
+              required:
+                - email
+      security: []
+  /api/auth/password/reset:
+    post:
+      summary: 'Reset password'
+      operationId: resetPassword
+      description: 'Public recovery using a valid reset code and new password.'
+      parameters: []
+      responses: {  }
+      tags:
+        - Authentication
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                email:
+                  type: string
+                  description: 'Must be a valid email address. Must not be greater than 255 characters.'
+                  example: gbailey@example.net
+                code:
+                  type: string
+                  description: 'Must be 6 characters.'
+                  example: miyvdl
+                password:
+                  type: string
+                  description: 'Must be at least 8 characters.'
+                  example: 'vYgxwmi/#'
+              required:
+                - email
+                - code
+                - password
+      security: []
+  /api/auth/me:
+    get:
+      summary: Me
+      operationId: me
+      description: 'Only the signed-in user.'
+      parameters: []
+      responses:
+        401:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: Unauthenticated.
+                properties:
+                  message:
+                    type: string
+                    example: Unauthenticated.
+        403:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: Forbidden.
+                properties:
+                  message:
+                    type: string
+                    example: Forbidden.
+      tags:
+        - Authentication
+    put:
+      summary: Update
+      operationId: update
+      description: 'Only the signed-in user. Changing password or email requires current_password; profile-only changes do not.'
+      parameters: []
+      responses:
+        401:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: Unauthenticated.
+                properties:
+                  message:
+                    type: string
+                    example: Unauthenticated.
+        403:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: Forbidden.
+                properties:
+                  message:
+                    type: string
+                    example: Forbidden.
+      tags:
+        - Authentication
+      requestBody:
+        required: false
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                  description: 'Must not be greater than 255 characters.'
+                  example: b
+                email:
+                  type: string
+                  description: 'Must be a valid email address. Must not be greater than 255 characters.'
+                  example: zbailey@example.net
+                avatar:
+                  type: string
+                  description: 'Must not be greater than 8 characters.'
+                  example: iyvdljni
+                photo:
+                  type: string
+                  format: binary
+                  description: 'Must be an image. Must not be greater than 5120 kilobytes.'
+                  nullable: true
+                remove_photo:
+                  type: boolean
+                  description: ''
+                  example: false
+                  nullable: true
+                cover:
+                  type: string
+                  format: binary
+                  description: 'Must be an image. Must not be greater than 5120 kilobytes.'
+                  nullable: true
+                remove_cover:
+                  type: boolean
+                  description: ''
+                  example: true
+                  nullable: true
+                current_password:
+                  type: string
+                  description: ''
+                  example: null
+                password:
+                  type: string
+                  description: 'Must be at least 8 characters.'
+                  example: 'xwmi/#iw/kXaz'
+                  nullable: true
+    delete:
+      summary: Destroy
+      operationId: destroy
+      description: 'Only the signed-in user. Password accounts require password; Google-only accounts require confirmation DELETE.'
+      parameters: []
+      responses:
+        401:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: Unauthenticated.
+                properties:
+                  message:
+                    type: string
+                    example: Unauthenticated.
+        403:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: Forbidden.
+                properties:
+                  message:
+                    type: string
+                    example: Forbidden.
+      tags:
+        - Authentication
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                password:
+                  type: string
+                  description: ''
+                  example: '|]|{+-'
+                  nullable: true
+                confirmation:
+                  type: string
+                  description: ''
+                  example: DELETE
+                  enum:
+                    - DELETE
+              required:
+                - confirmation
+  /api/auth/email/resend:
+    post:
+      summary: 'Resend verification'
+      operationId: resendVerification
+      description: 'Only the signed-in user; resend cooldown and daily mail limit apply.'
+      parameters: []
+      responses:
+        401:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: Unauthenticated.
+                properties:
+                  message:
+                    type: string
+                    example: Unauthenticated.
+        403:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: Forbidden.
+                properties:
+                  message:
+                    type: string
+                    example: Forbidden.
+      tags:
+        - Authentication
+  /api/auth/email/verify:
+    post:
+      summary: 'Verify email'
+      operationId: verifyEmail
+      description: 'Only the signed-in user; submit the actual six-digit code.'
+      parameters: []
+      responses:
+        401:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: Unauthenticated.
+                properties:
+                  message:
+                    type: string
+                    example: Unauthenticated.
+        403:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: Forbidden.
+                properties:
+                  message:
+                    type: string
+                    example: Forbidden.
+      tags:
+        - Authentication
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                code:
+                  type: string
+                  description: 'Must be 6 characters.'
+                  example: bngzmi
+              required:
+                - code
+  /api/auth/logout:
+    post:
+      summary: Logout
+      operationId: logout
+      description: 'Revokes the current token and removes relevant push-device bindings.'
+      parameters: []
+      responses:
+        401:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: Unauthenticated.
+                properties:
+                  message:
+                    type: string
+                    example: Unauthenticated.
+        403:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: Forbidden.
+                properties:
+                  message:
+                    type: string
+                    example: Forbidden.
+      tags:
+        - Authentication
+  /api/v1/auth/register:
+    post:
+      summary: Register
+      operationId: register
+      description: 'Public registration. Returns a Sanctum token. Verification and household authorization still apply to subsequent requests.'
+      parameters: []
+      responses: {  }
+      tags:
+        - Authentication
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                  description: 'Must not be greater than 255 characters.'
+                  example: b
+                email:
+                  type: string
+                  description: 'Must be a valid email address. Must not be greater than 255 characters.'
+                  example: zbailey@example.net
+                password:
+                  type: string
+                  description: 'Must be at least 8 characters.'
+                  example: '-0pBNvYgxw'
+                household_name:
+                  type: string
+                  description: 'Must not be greater than 255 characters.'
+                  example: a
+                  nullable: true
+              required:
+                - name
+                - email
+                - password
+      security: []
+  /api/v1/auth/login:
+    post:
+      summary: Login
+      operationId: login
+      description: 'Public password login. Requires an existing password-based account. Google-only accounts without a password must use Google Sign-In. Invalid credentials return 422.'
+      parameters: []
+      responses: {  }
+      tags:
+        - Authentication
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                email:
+                  type: string
+                  description: 'Must be a valid email address.'
+                  example: gbailey@example.net
+                password:
+                  type: string
+                  description: ''
+                  example: '|]|{+-'
+                device_name:
+                  type: string
+                  description: 'Must not be greater than 255 characters.'
+                  example: v
+                  nullable: true
+              required:
+                - email
+                - password
+      security: []
+  /api/v1/auth/google:
+    post:
+      summary: Google
+      operationId: google
+      description: 'Public Google sign-in using a verified SDK-issued ID token; never pass a Google password.'
+      parameters: []
+      responses: {  }
+      tags:
+        - Authentication
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                id_token:
+                  type: string
+                  description: ''
+                  example: architecto
+              required:
+                - id_token
+      security: []
+  /api/v1/auth/password/forgot:
+    post:
+      summary: 'Forgot password'
+      operationId: forgotPassword
+      description: 'Public recovery request; always uses a generic response to avoid account enumeration.'
+      parameters: []
+      responses: {  }
+      tags:
+        - Authentication
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                email:
+                  type: string
+                  description: 'Must be a valid email address. Must not be greater than 255 characters.'
+                  example: gbailey@example.net
+              required:
+                - email
+      security: []
+  /api/v1/auth/password/reset:
+    post:
+      summary: 'Reset password'
+      operationId: resetPassword
+      description: 'Public recovery using a valid reset code and new password.'
+      parameters: []
+      responses: {  }
+      tags:
+        - Authentication
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                email:
+                  type: string
+                  description: 'Must be a valid email address. Must not be greater than 255 characters.'
+                  example: gbailey@example.net
+                code:
+                  type: string
+                  description: 'Must be 6 characters.'
+                  example: miyvdl
+                password:
+                  type: string
+                  description: 'Must be at least 8 characters.'
+                  example: 'vYgxwmi/#'
+              required:
+                - email
+                - code
+                - password
+      security: []
+  /api/v1/auth/me:
+    get:
+      summary: Me
+      operationId: me
+      description: 'Only the signed-in user.'
+      parameters: []
+      responses:
+        401:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: Unauthenticated.
+                properties:
+                  message:
+                    type: string
+                    example: Unauthenticated.
+        403:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: Forbidden.
+                properties:
+                  message:
+                    type: string
+                    example: Forbidden.
+      tags:
+        - Authentication
+    put:
+      summary: Update
+      operationId: update
+      description: 'Only the signed-in user. Changing password or email requires current_password; profile-only changes do not.'
+      parameters: []
+      responses:
+        401:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: Unauthenticated.
+                properties:
+                  message:
+                    type: string
+                    example: Unauthenticated.
+        403:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: Forbidden.
+                properties:
+                  message:
+                    type: string
+                    example: Forbidden.
+      tags:
+        - Authentication
+      requestBody:
+        required: false
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                  description: 'Must not be greater than 255 characters.'
+                  example: b
+                email:
+                  type: string
+                  description: 'Must be a valid email address. Must not be greater than 255 characters.'
+                  example: zbailey@example.net
+                avatar:
+                  type: string
+                  description: 'Must not be greater than 8 characters.'
+                  example: iyvdljni
+                photo:
+                  type: string
+                  format: binary
+                  description: 'Must be an image. Must not be greater than 5120 kilobytes.'
+                  nullable: true
+                remove_photo:
+                  type: boolean
+                  description: ''
+                  example: true
+                  nullable: true
+                cover:
+                  type: string
+                  format: binary
+                  description: 'Must be an image. Must not be greater than 5120 kilobytes.'
+                  nullable: true
+                remove_cover:
+                  type: boolean
+                  description: ''
+                  example: false
+                  nullable: true
+                current_password:
+                  type: string
+                  description: ''
+                  example: null
+                password:
+                  type: string
+                  description: 'Must be at least 8 characters.'
+                  example: 'xwmi/#iw/kXaz'
+                  nullable: true
+    delete:
+      summary: Destroy
+      operationId: destroy
+      description: 'Only the signed-in user. Password accounts require password; Google-only accounts require confirmation DELETE.'
+      parameters: []
+      responses:
+        401:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: Unauthenticated.
+                properties:
+                  message:
+                    type: string
+                    example: Unauthenticated.
+        403:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: Forbidden.
+                properties:
+                  message:
+                    type: string
+                    example: Forbidden.
+      tags:
+        - Authentication
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                password:
+                  type: string
+                  description: ''
+                  example: '|]|{+-'
+                  nullable: true
+                confirmation:
+                  type: string
+                  description: ''
+                  example: DELETE
+                  enum:
+                    - DELETE
+              required:
+                - confirmation
+  /api/v1/auth/email/resend:
+    post:
+      summary: 'Resend verification'
+      operationId: resendVerification
+      description: 'Only the signed-in user; resend cooldown and daily mail limit apply.'
+      parameters: []
+      responses:
+        401:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: Unauthenticated.
+                properties:
+                  message:
+                    type: string
+                    example: Unauthenticated.
+        403:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: Forbidden.
+                properties:
+                  message:
+                    type: string
+                    example: Forbidden.
+      tags:
+        - Authentication
+  /api/v1/auth/email/verify:
+    post:
+      summary: 'Verify email'
+      operationId: verifyEmail
+      description: 'Only the signed-in user; submit the actual six-digit code.'
+      parameters: []
+      responses:
+        401:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: Unauthenticated.
+                properties:
+                  message:
+                    type: string
+                    example: Unauthenticated.
+        403:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: Forbidden.
+                properties:
+                  message:
+                    type: string
+                    example: Forbidden.
+      tags:
+        - Authentication
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                code:
+                  type: string
+                  description: 'Must be 6 characters.'
+                  example: bngzmi
+              required:
+                - code
+  /api/v1/auth/logout:
+    post:
+      summary: Logout
+      operationId: logout
+      description: 'Revokes the current token and removes relevant push-device bindings.'
+      parameters: []
+      responses:
+        401:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: Unauthenticated.
+                properties:
+                  message:
+                    type: string
+                    example: Unauthenticated.
+        403:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: Forbidden.
+                properties:
+                  message:
+                    type: string
+                    example: Forbidden.
+      tags:
+        - Authentication
+  /api/care/upcoming:
+    get:
+      summary: Upcoming
+      operationId: upcoming
+      description: 'Only data belonging to the signed-in user or their active household. Household roles do not grant access to other households.'
+      parameters: []
+      responses:
+        401:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: Unauthenticated.
+                properties:
+                  message:
+                    type: string
+                    example: Unauthenticated.
+        403:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: Forbidden.
+                properties:
+                  message:
+                    type: string
+                    example: Forbidden.
+      tags:
+        - 'Care Feed'
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                pet_id:
+                  type: integer
+                  description: ''
+                  example: 16
+                  nullable: true
+                type:
+                  type: string
+                  description: ''
+                  example: null
+                  nullable: true
+                group:
+                  type: string
+                  description: ''
+                  example: null
+                  nullable: true
+                per_page:
+                  type: integer
+                  description: 'Must be between 1 and 50.'
+                  example: 2
+                  nullable: true
+  /api/care/recent:
+    get:
+      summary: Recent
+      operationId: recent
+      description: 'Only data belonging to the signed-in user or their active household. Household roles do not grant access to other households.'
+      parameters: []
+      responses:
+        401:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: Unauthenticated.
+                properties:
+                  message:
+                    type: string
+                    example: Unauthenticated.
+        403:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: Forbidden.
+                properties:
+                  message:
+                    type: string
+                    example: Forbidden.
+      tags:
+        - 'Care Feed'
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                pet_id:
+                  type: integer
+                  description: ''
+                  example: 16
+                  nullable: true
+                type:
+                  type: string
+                  description: ''
+                  example: null
+                  nullable: true
+                filter:
+                  type: string
+                  description: ''
+                  example: null
+                  nullable: true
+                days:
+                  type: integer
+                  description: 'Must be between 1 and 365.'
+                  example: 2
+                  nullable: true
+                per_page:
+                  type: integer
+                  description: 'Must be between 1 and 50.'
+                  example: 1
+                  nullable: true
+  /api/v1/care/upcoming:
+    get:
+      summary: Upcoming
+      operationId: upcoming
+      description: 'Only data belonging to the signed-in user or their active household. Household roles do not grant access to other households.'
+      parameters: []
+      responses:
+        401:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: Unauthenticated.
+                properties:
+                  message:
+                    type: string
+                    example: Unauthenticated.
+        403:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: Forbidden.
+                properties:
+                  message:
+                    type: string
+                    example: Forbidden.
+      tags:
+        - 'Care Feed'
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                pet_id:
+                  type: integer
+                  description: ''
+                  example: 16
+                  nullable: true
+                type:
+                  type: string
+                  description: ''
+                  example: null
+                  nullable: true
+                group:
+                  type: string
+                  description: ''
+                  example: null
+                  nullable: true
+                per_page:
+                  type: integer
+                  description: 'Must be between 1 and 50.'
+                  example: 2
+                  nullable: true
+  /api/v1/care/recent:
+    get:
+      summary: Recent
+      operationId: recent
+      description: 'Only data belonging to the signed-in user or their active household. Household roles do not grant access to other households.'
+      parameters: []
+      responses:
+        401:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: Unauthenticated.
+                properties:
+                  message:
+                    type: string
+                    example: Unauthenticated.
+        403:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: Forbidden.
+                properties:
+                  message:
+                    type: string
+                    example: Forbidden.
+      tags:
+        - 'Care Feed'
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                pet_id:
+                  type: integer
+                  description: ''
+                  example: 16
+                  nullable: true
+                type:
+                  type: string
+                  description: ''
+                  example: null
+                  nullable: true
+                filter:
+                  type: string
+                  description: ''
+                  example: null
+                  nullable: true
+                days:
+                  type: integer
+                  description: 'Must be between 1 and 365.'
+                  example: 2
+                  nullable: true
+                per_page:
+                  type: integer
+                  description: 'Must be between 1 and 50.'
+                  example: 1
+                  nullable: true
+  /api/tasks/check:
+    post:
+      summary: Check
+      operationId: check
+      description: 'Resource household membership required through the corresponding view/update Policy. Owner, caregiver and helper members may perform this operation.'
+      parameters: []
+      responses:
+        401:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: Unauthenticated.
+                properties:
+                  message:
+                    type: string
+                    example: Unauthenticated.
+        403:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: Forbidden.
+                properties:
+                  message:
+                    type: string
+                    example: Forbidden.
+      tags:
+        - 'Care Tasks'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                pet_id:
+                  type: integer
+                  description: 'Must match an existing stored value.'
+                  example: 16
+                assigned_user_id:
+                  type: integer
+                  description: 'Must match an existing stored value.'
+                  example: 16
+                  nullable: true
+                type:
+                  type: string
+                  description: ''
+                  example: water
+                  enum:
+                    - feeding
+                    - water
+                    - medication
+                    - grooming
+                    - cleaning
+                    - records
+                title:
+                  type: string
+                  description: 'Must not be greater than 150 characters.'
+                  example: 'n'
+                due_at:
+                  type: string
+                  description: 'Must be a valid date.'
+                  example: '2026-11-23T06:51:16'
+                auto_remind:
+                  type: boolean
+                  description: ''
+                  example: false
+                  nullable: true
+                acknowledge_warnings:
+                  type: boolean
+                  description: ''
+                  example: true
+                  nullable: true
+                task_id:
+                  type: integer
+                  description: ''
+                  example: 16
+                  nullable: true
+                repeat:
+                  type: string
+                  description: ''
+                  example: once
+                  enum:
+                    - once
+                    - daily
+                    - twice
+                    - weekdays
+                    - custom
+                  nullable: true
+                repeat_days:
+                  type: array
+                  description: 'Must be between 0 and 6.'
+                  example:
+                    - 1
+                  items:
+                    type: integer
+              required:
+                - pet_id
+                - type
+                - title
+                - due_at
+  /api/tasks:
+    get:
+      summary: Index
+      operationId: index
+      description: 'All active-household members (owner, caregiver, helper). Lists and creation are scoped to the active household.'
+      parameters: []
+      responses:
+        401:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: Unauthenticated.
+                properties:
+                  message:
+                    type: string
+                    example: Unauthenticated.
+        403:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: Forbidden.
+                properties:
+                  message:
+                    type: string
+                    example: Forbidden.
+      tags:
+        - 'Care Tasks'
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                page:
+                  type: integer
+                  description: 'Must be at least 1.'
+                  example: 16
+                per_page:
+                  type: integer
+                  description: 'Must be between 1 and 250.'
+                  example: 2
+    post:
+      summary: Store
+      operationId: store
+      description: 'All active-household members (owner, caregiver, helper). Lists and creation are scoped to the active household.'
+      parameters: []
+      responses:
+        401:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: Unauthenticated.
+                properties:
+                  message:
+                    type: string
+                    example: Unauthenticated.
+        403:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: Forbidden.
+                properties:
+                  message:
+                    type: string
+                    example: Forbidden.
+      tags:
+        - 'Care Tasks'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                pet_id:
+                  type: integer
+                  description: 'Must match an existing stored value.'
+                  example: 16
+                assigned_user_id:
+                  type: integer
+                  description: 'Must match an existing stored value.'
+                  example: 16
+                  nullable: true
+                type:
+                  type: string
+                  description: ''
+                  example: feeding
+                  enum:
+                    - feeding
+                    - water
+                    - medication
+                    - grooming
+                    - cleaning
+                    - records
+                title:
+                  type: string
+                  description: 'Must not be greater than 150 characters.'
+                  example: 'n'
+                due_at:
+                  type: string
+                  description: 'Must be a valid date.'
+                  example: '2026-11-23T06:51:16'
+                auto_remind:
+                  type: boolean
+                  description: ''
+                  example: true
+                  nullable: true
+                acknowledge_warnings:
+                  type: boolean
+                  description: ''
+                  example: true
+                  nullable: true
+                task_id:
+                  type: integer
+                  description: ''
+                  example: 16
+                  nullable: true
+                repeat:
+                  type: string
+                  description: ''
+                  example: twice
+                  enum:
+                    - once
+                    - daily
+                    - twice
+                    - weekdays
+                    - custom
+                  nullable: true
+                repeat_days:
+                  type: array
+                  description: 'Must be between 0 and 6.'
+                  example:
+                    - 1
+                  items:
+                    type: integer
+              required:
+                - pet_id
+                - type
+                - title
+                - due_at
+  '/api/tasks/{id}':
+    get:
+      summary: Show
+      operationId: show
+      description: 'Resource household membership required through the corresponding view/update Policy. Owner, caregiver and helper members may perform this operation.'
+      parameters: []
+      responses:
+        401:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: Unauthenticated.
+                properties:
+                  message:
+                    type: string
+                    example: Unauthenticated.
+        403:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: Forbidden.
+                properties:
+                  message:
+                    type: string
+                    example: Forbidden.
+      tags:
+        - 'Care Tasks'
+    put:
+      summary: Update
+      operationId: update
+      description: 'Resource household membership required through the corresponding view/update Policy. Owner, caregiver and helper members may perform this operation.'
+      parameters: []
+      responses:
+        401:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: Unauthenticated.
+                properties:
+                  message:
+                    type: string
+                    example: Unauthenticated.
+        403:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: Forbidden.
+                properties:
+                  message:
+                    type: string
+                    example: Forbidden.
+      tags:
+        - 'Care Tasks'
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                pet_id:
+                  type: integer
+                  description: 'Must match an existing stored value.'
+                  example: 16
+                assigned_user_id:
+                  type: integer
+                  description: 'Must match an existing stored value.'
+                  example: 16
+                  nullable: true
+                type:
+                  type: string
+                  description: ''
+                  example: medication
+                  enum:
+                    - feeding
+                    - water
+                    - medication
+                    - grooming
+                    - cleaning
+                    - records
+                title:
+                  type: string
+                  description: 'Must not be greater than 150 characters.'
+                  example: 'n'
+                due_at:
+                  type: string
+                  description: 'Must be a valid date.'
+                  example: '2026-11-23T06:51:16'
+                acknowledge_warnings:
+                  type: boolean
+                  description: ''
+                  example: false
+                  nullable: true
+    delete:
+      summary: Destroy
+      operationId: destroy
+      description: 'Resource Policy delete: owner or caregiver of the resource household. Helpers cannot delete this resource.'
+      parameters: []
+      responses:
+        401:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: Unauthenticated.
+                properties:
+                  message:
+                    type: string
+                    example: Unauthenticated.
+        403:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: Forbidden.
+                properties:
+                  message:
+                    type: string
+                    example: Forbidden.
+      tags:
+        - 'Care Tasks'
+    parameters:
+      -
+        in: path
+        name: id
+        description: 'The ID of the task.'
+        example: 16
+        required: true
+        schema:
+          type: integer
+  '/api/tasks/{task_id}/complete':
+    post:
+      summary: Complete
+      operationId: complete
+      description: 'Resource household membership required through the corresponding view/update Policy. Owner, caregiver and helper members may perform this operation.'
+      parameters: []
+      responses:
+        401:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: Unauthenticated.
+                properties:
+                  message:
+                    type: string
+                    example: Unauthenticated.
+        403:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: Forbidden.
+                properties:
+                  message:
+                    type: string
+                    example: Forbidden.
+      tags:
+        - 'Care Tasks'
+    parameters:
+      -
+        in: path
+        name: task_id
+        description: 'The ID of the task.'
+        example: 16
+        required: true
+        schema:
+          type: integer
+  /api/v1/tasks/check:
+    post:
+      summary: Check
+      operationId: check
+      description: 'Resource household membership required through the corresponding view/update Policy. Owner, caregiver and helper members may perform this operation.'
+      parameters: []
+      responses:
+        401:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: Unauthenticated.
+                properties:
+                  message:
+                    type: string
+                    example: Unauthenticated.
+        403:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: Forbidden.
+                properties:
+                  message:
+                    type: string
+                    example: Forbidden.
+      tags:
+        - 'Care Tasks'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                pet_id:
+                  type: integer
+                  description: 'Must match an existing stored value.'
+                  example: 16
+                assigned_user_id:
+                  type: integer
+                  description: 'Must match an existing stored value.'
+                  example: 16
+                  nullable: true
+                type:
+                  type: string
+                  description: ''
+                  example: grooming
+                  enum:
+                    - feeding
+                    - water
+                    - medication
+                    - grooming
+                    - cleaning
+                    - records
+                title:
+                  type: string
+                  description: 'Must not be greater than 150 characters.'
+                  example: 'n'
+                due_at:
+                  type: string
+                  description: 'Must be a valid date.'
+                  example: '2026-11-23T06:51:17'
+                auto_remind:
+                  type: boolean
+                  description: ''
+                  example: false
+                  nullable: true
+                acknowledge_warnings:
+                  type: boolean
+                  description: ''
+                  example: false
+                  nullable: true
+                task_id:
+                  type: integer
+                  description: ''
+                  example: 16
+                  nullable: true
+                repeat:
+                  type: string
+                  description: ''
+                  example: custom
+                  enum:
+                    - once
+                    - daily
+                    - twice
+                    - weekdays
+                    - custom
+                  nullable: true
+                repeat_days:
+                  type: array
+                  description: 'Must be between 0 and 6.'
+                  example:
+                    - 1
+                  items:
+                    type: integer
+              required:
+                - pet_id
+                - type
+                - title
+                - due_at
+  /api/v1/tasks:
+    get:
+      summary: Index
+      operationId: index
+      description: 'All active-household members (owner, caregiver, helper). Lists and creation are scoped to the active household.'
+      parameters: []
+      responses:
+        401:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: Unauthenticated.
+                properties:
+                  message:
+                    type: string
+                    example: Unauthenticated.
+        403:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: Forbidden.
+                properties:
+                  message:
+                    type: string
+                    example: Forbidden.
+      tags:
+        - 'Care Tasks'
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                page:
+                  type: integer
+                  description: 'Must be at least 1.'
+                  example: 16
+                per_page:
+                  type: integer
+                  description: 'Must be between 1 and 250.'
+                  example: 2
+    post:
+      summary: Store
+      operationId: store
+      description: 'All active-household members (owner, caregiver, helper). Lists and creation are scoped to the active household.'
+      parameters: []
+      responses:
+        401:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: Unauthenticated.
+                properties:
+                  message:
+                    type: string
+                    example: Unauthenticated.
+        403:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: Forbidden.
+                properties:
+                  message:
+                    type: string
+                    example: Forbidden.
+      tags:
+        - 'Care Tasks'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                pet_id:
+                  type: integer
+                  description: 'Must match an existing stored value.'
+                  example: 16
+                assigned_user_id:
+                  type: integer
+                  description: 'Must match an existing stored value.'
+                  example: 16
+                  nullable: true
+                type:
+                  type: string
+                  description: ''
+                  example: records
+                  enum:
+                    - feeding
+                    - water
+                    - medication
+                    - grooming
+                    - cleaning
+                    - records
+                title:
+                  type: string
+                  description: 'Must not be greater than 150 characters.'
+                  example: 'n'
+                due_at:
+                  type: string
+                  description: 'Must be a valid date.'
+                  example: '2026-11-23T06:51:17'
+                auto_remind:
+                  type: boolean
+                  description: ''
+                  example: true
+                  nullable: true
+                acknowledge_warnings:
+                  type: boolean
+                  description: ''
+                  example: false
+                  nullable: true
+                task_id:
+                  type: integer
+                  description: ''
+                  example: 16
+                  nullable: true
+                repeat:
+                  type: string
+                  description: ''
+                  example: twice
+                  enum:
+                    - once
+                    - daily
+                    - twice
+                    - weekdays
+                    - custom
+                  nullable: true
+                repeat_days:
+                  type: array
+                  description: 'Must be between 0 and 6.'
+                  example:
+                    - 1
+                  items:
+                    type: integer
+              required:
+                - pet_id
+                - type
+                - title
+                - due_at
+  '/api/v1/tasks/{id}':
+    get:
+      summary: Show
+      operationId: show
+      description: 'Resource household membership required through the corresponding view/update Policy. Owner, caregiver and helper members may perform this operation.'
+      parameters: []
+      responses:
+        401:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: Unauthenticated.
+                properties:
+                  message:
+                    type: string
+                    example: Unauthenticated.
+        403:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: Forbidden.
+                properties:
+                  message:
+                    type: string
+                    example: Forbidden.
+      tags:
+        - 'Care Tasks'
+    put:
+      summary: Update
+      operationId: update
+      description: 'Resource household membership required through the corresponding view/update Policy. Owner, caregiver and helper members may perform this operation.'
+      parameters: []
+      responses:
+        401:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: Unauthenticated.
+                properties:
+                  message:
+                    type: string
+                    example: Unauthenticated.
+        403:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: Forbidden.
+                properties:
+                  message:
+                    type: string
+                    example: Forbidden.
+      tags:
+        - 'Care Tasks'
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                pet_id:
+                  type: integer
+                  description: 'Must match an existing stored value.'
+                  example: 16
+                assigned_user_id:
+                  type: integer
+                  description: 'Must match an existing stored value.'
+                  example: 16
+                  nullable: true
+                type:
+                  type: string
+                  description: ''
+                  example: medication
+                  enum:
+                    - feeding
+                    - water
+                    - medication
+                    - grooming
+                    - cleaning
+                    - records
+                title:
+                  type: string
+                  description: 'Must not be greater than 150 characters.'
+                  example: 'n'
+                due_at:
+                  type: string
+                  description: 'Must be a valid date.'
+                  example: '2026-11-23T06:51:17'
+                acknowledge_warnings:
+                  type: boolean
+                  description: ''
+                  example: false
+                  nullable: true
+    delete:
+      summary: Destroy
+      operationId: destroy
+      description: 'Resource Policy delete: owner or caregiver of the resource household. Helpers cannot delete this resource.'
+      parameters: []
+      responses:
+        401:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: Unauthenticated.
+                properties:
+                  message:
+                    type: string
+                    example: Unauthenticated.
+        403:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: Forbidden.
+                properties:
+                  message:
+                    type: string
+                    example: Forbidden.
+      tags:
+        - 'Care Tasks'
+    parameters:
+      -
+        in: path
+        name: id
+        description: 'The ID of the task.'
+        example: 16
+        required: true
+        schema:
+          type: integer
+  '/api/v1/tasks/{task_id}/complete':
+    post:
+      summary: Complete
+      operationId: complete
+      description: 'Resource household membership required through the corresponding view/update Policy. Owner, caregiver and helper members may perform this operation.'
+      parameters: []
+      responses:
+        401:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: Unauthenticated.
+                properties:
+                  message:
+                    type: string
+                    example: Unauthenticated.
+        403:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: Forbidden.
+                properties:
+                  message:
+                    type: string
+                    example: Forbidden.
+      tags:
+        - 'Care Tasks'
+    parameters:
+      -
+        in: path
+        name: task_id
+        description: 'The ID of the task.'
+        example: 16
+        required: true
+        schema:
+          type: integer
+  /api/dashboard:
+    get:
+      summary: __invoke
+      operationId: invoke
+      description: 'Only data belonging to the signed-in user or their active household. Household roles do not grant access to other households.'
+      parameters: []
+      responses:
+        401:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: Unauthenticated.
+                properties:
+                  message:
+                    type: string
+                    example: Unauthenticated.
+        403:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: Forbidden.
+                properties:
+                  message:
+                    type: string
+                    example: Forbidden.
+      tags:
+        - Dashboard
+  /api/v1/dashboard:
+    get:
+      summary: __invoke
+      operationId: invoke
+      description: 'Only data belonging to the signed-in user or their active household. Household roles do not grant access to other households.'
+      parameters: []
+      responses:
+        401:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: Unauthenticated.
+                properties:
+                  message:
+                    type: string
+                    example: Unauthenticated.
+        403:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: Forbidden.
+                properties:
+                  message:
+                    type: string
+                    example: Forbidden.
+      tags:
+        - Dashboard
+  '/api/pets/{pet_id}/feedings':
+    get:
+      summary: Index
+      operationId: index
+      description: 'Resource household membership required through the corresponding view/update Policy. Owner, caregiver and helper members may perform this operation.'
+      parameters: []
+      responses:
+        401:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: Unauthenticated.
+                properties:
+                  message:
+                    type: string
+                    example: Unauthenticated.
+        403:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: Forbidden.
+                properties:
+                  message:
+                    type: string
+                    example: Forbidden.
+      tags:
+        - Feedings
+    post:
+      summary: Store
+      operationId: store
+      description: 'Resource household membership required through the corresponding view/update Policy. Owner, caregiver and helper members may perform this operation.'
+      parameters: []
+      responses:
+        401:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: Unauthenticated.
+                properties:
+                  message:
+                    type: string
+                    example: Unauthenticated.
+        403:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: Forbidden.
+                properties:
+                  message:
+                    type: string
+                    example: Forbidden.
+      tags:
+        - Feedings
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                force:
+                  type: boolean
+                  description: ''
+                  example: false
+    parameters:
+      -
+        in: path
+        name: pet_id
+        description: 'The ID of the pet.'
+        example: 16
+        required: true
+        schema:
+          type: integer
+  '/api/v1/pets/{pet_id}/feedings':
+    get:
+      summary: Index
+      operationId: index
+      description: 'Resource household membership required through the corresponding view/update Policy. Owner, caregiver and helper members may perform this operation.'
+      parameters: []
+      responses:
+        401:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: Unauthenticated.
+                properties:
+                  message:
+                    type: string
+                    example: Unauthenticated.
+        403:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: Forbidden.
+                properties:
+                  message:
+                    type: string
+                    example: Forbidden.
+      tags:
+        - Feedings
+    post:
+      summary: Store
+      operationId: store
+      description: 'Resource household membership required through the corresponding view/update Policy. Owner, caregiver and helper members may perform this operation.'
+      parameters: []
+      responses:
+        401:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: Unauthenticated.
+                properties:
+                  message:
+                    type: string
+                    example: Unauthenticated.
+        403:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: Forbidden.
+                properties:
+                  message:
+                    type: string
+                    example: Forbidden.
+      tags:
+        - Feedings
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                force:
+                  type: boolean
+                  description: ''
+                  example: true
+    parameters:
+      -
+        in: path
+        name: pet_id
+        description: 'The ID of the pet.'
+        example: 16
+        required: true
+        schema:
+          type: integer
+  /api/households:
+    get:
+      summary: Index
+      operationId: index
+      description: 'Only households the signed-in user belongs to.'
+      parameters: []
+      responses:
+        401:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: Unauthenticated.
+                properties:
+                  message:
+                    type: string
+                    example: Unauthenticated.
+        403:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: Forbidden.
+                properties:
+                  message:
+                    type: string
+                    example: Forbidden.
+      tags:
+        - Households
+    post:
+      summary: Store
+      operationId: store
+      description: 'Any authenticated user may create a household and becomes its owner.'
+      parameters: []
+      responses:
+        401:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: Unauthenticated.
+                properties:
+                  message:
+                    type: string
+                    example: Unauthenticated.
+        403:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: Forbidden.
+                properties:
+                  message:
+                    type: string
+                    example: Forbidden.
+      tags:
+        - Households
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                  description: 'Must not be greater than 255 characters.'
+                  example: b
+                emoji:
+                  type: string
+                  description: 'Must not be greater than 8 characters.'
+                  example: ngzmiyvd
+                  nullable: true
+              required:
+                - name
+  '/api/households/{household_id}/switch':
+    post:
+      summary: Switch
+      operationId: switch
+      description: 'HouseholdPolicy view: membership of the selected household is required.'
+      parameters: []
+      responses:
+        401:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: Unauthenticated.
+                properties:
+                  message:
+                    type: string
+                    example: Unauthenticated.
+        403:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: Forbidden.
+                properties:
+                  message:
+                    type: string
+                    example: Forbidden.
+      tags:
+        - Households
+    parameters:
+      -
+        in: path
+        name: household_id
+        description: 'The ID of the household.'
+        example: 16
+        required: true
+        schema:
+          type: integer
+  /api/households/invite:
+    post:
+      summary: 'Create invite'
+      operationId: createInvite
+      description: 'Active household owner only. Verified email required. Returns a code/QR payload; does not send an email.'
+      parameters: []
+      responses:
+        401:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: Unauthenticated.
+                properties:
+                  message:
+                    type: string
+                    example: Unauthenticated.
+        403:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: Forbidden.
+                properties:
+                  message:
+                    type: string
+                    example: Forbidden.
+      tags:
+        - Households
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                role:
+                  type: string
+                  description: ''
+                  example: caregiver
+                  enum:
+                    - caregiver
+                    - helper
+                  nullable: true
+  /api/households/invite/preview:
+    post:
+      summary: 'Preview invite'
+      operationId: previewInvite
+      description: 'Verified email required. Preview only; does not join the household.'
+      parameters: []
+      responses:
+        401:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: Unauthenticated.
+                properties:
+                  message:
+                    type: string
+                    example: Unauthenticated.
+        403:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: Forbidden.
+                properties:
+                  message:
+                    type: string
+                    example: Forbidden.
+      tags:
+        - Households
+      requestBody:
+        required: false
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                code:
+                  type: string
+                  description: 'Must not be greater than 100 characters.'
+                  example: b
+                  nullable: true
+                file:
+                  type: string
+                  format: binary
+                  description: 'Must be a file. Must not be greater than 10240 kilobytes.'
+                  nullable: true
+  /api/households/invite/accept:
+    post:
+      summary: 'Accept invite'
+      operationId: acceptInvite
+      description: 'Explicit consent using a valid, single-use, unexpired invite; accepts the role stored with the invite.'
+      parameters: []
+      responses:
+        401:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: Unauthenticated.
+                properties:
+                  message:
+                    type: string
+                    example: Unauthenticated.
+        403:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: Forbidden.
+                properties:
+                  message:
+                    type: string
+                    example: Forbidden.
+      tags:
+        - Households
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                code:
+                  type: string
+                  description: 'Must not be greater than 100 characters.'
+                  example: b
+              required:
+                - code
+  /api/members:
+    get:
+      summary: Members
+      operationId: members
+      description: 'Lists members of the active household.'
+      parameters: []
+      responses:
+        401:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: Unauthenticated.
+                properties:
+                  message:
+                    type: string
+                    example: Unauthenticated.
+        403:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: Forbidden.
+                properties:
+                  message:
+                    type: string
+                    example: Forbidden.
+      tags:
+        - Households
+    post:
+      summary: 'Add member'
+      operationId: addMember
+      description: 'Active household owner only. Verified email required. Sends an invitation; it does not silently add a member.'
+      parameters: []
+      responses:
+        401:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: Unauthenticated.
+                properties:
+                  message:
+                    type: string
+                    example: Unauthenticated.
+        403:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: Forbidden.
+                properties:
+                  message:
+                    type: string
+                    example: Forbidden.
+      tags:
+        - Households
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                email:
+                  type: string
+                  description: 'Must be a valid email address.'
+                  example: gbailey@example.net
+                role:
+                  type: string
+                  description: ''
+                  example: helper
+                  enum:
+                    - caregiver
+                    - helper
+                  nullable: true
+              required:
+                - email
+  '/api/members/{user_id}':
+    delete:
+      summary: 'Remove member'
+      operationId: removeMember
+      description: 'Active household owner only. Cannot remove yourself or another owner.'
+      parameters: []
+      responses:
+        401:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: Unauthenticated.
+                properties:
+                  message:
+                    type: string
+                    example: Unauthenticated.
+        403:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: Forbidden.
+                properties:
+                  message:
+                    type: string
+                    example: Forbidden.
+      tags:
+        - Households
+    parameters:
+      -
+        in: path
+        name: user_id
+        description: 'The ID of the user.'
+        example: 16
+        required: true
+        schema:
+          type: integer
+  /api/v1/households:
+    get:
+      summary: Index
+      operationId: index
+      description: 'Only households the signed-in user belongs to.'
+      parameters: []
+      responses:
+        401:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: Unauthenticated.
+                properties:
+                  message:
+                    type: string
+                    example: Unauthenticated.
+        403:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: Forbidden.
+                properties:
+                  message:
+                    type: string
+                    example: Forbidden.
+      tags:
+        - Households
+    post:
+      summary: Store
+      operationId: store
+      description: 'Any authenticated user may create a household and becomes its owner.'
+      parameters: []
+      responses:
+        401:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: Unauthenticated.
+                properties:
+                  message:
+                    type: string
+                    example: Unauthenticated.
+        403:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: Forbidden.
+                properties:
+                  message:
+                    type: string
+                    example: Forbidden.
+      tags:
+        - Households
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                  description: 'Must not be greater than 255 characters.'
+                  example: b
+                emoji:
+                  type: string
+                  description: 'Must not be greater than 8 characters.'
+                  example: ngzmiyvd
+                  nullable: true
+              required:
+                - name
+  '/api/v1/households/{household_id}/switch':
+    post:
+      summary: Switch
+      operationId: switch
+      description: 'HouseholdPolicy view: membership of the selected household is required.'
+      parameters: []
+      responses:
+        401:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: Unauthenticated.
+                properties:
+                  message:
+                    type: string
+                    example: Unauthenticated.
+        403:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: Forbidden.
+                properties:
+                  message:
+                    type: string
+                    example: Forbidden.
+      tags:
+        - Households
+    parameters:
+      -
+        in: path
+        name: household_id
+        description: 'The ID of the household.'
+        example: 16
+        required: true
+        schema:
+          type: integer
+  /api/v1/households/invite:
+    post:
+      summary: 'Create invite'
+      operationId: createInvite
+      description: 'Active household owner only. Verified email required. Returns a code/QR payload; does not send an email.'
+      parameters: []
+      responses:
+        401:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: Unauthenticated.
+                properties:
+                  message:
+                    type: string
+                    example: Unauthenticated.
+        403:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: Forbidden.
+                properties:
+                  message:
+                    type: string
+                    example: Forbidden.
+      tags:
+        - Households
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                role:
+                  type: string
+                  description: ''
+                  example: caregiver
+                  enum:
+                    - caregiver
+                    - helper
+                  nullable: true
+  /api/v1/households/invite/preview:
+    post:
+      summary: 'Preview invite'
+      operationId: previewInvite
+      description: 'Verified email required. Preview only; does not join the household.'
+      parameters: []
+      responses:
+        401:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: Unauthenticated.
+                properties:
+                  message:
+                    type: string
+                    example: Unauthenticated.
+        403:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: Forbidden.
+                properties:
+                  message:
+                    type: string
+                    example: Forbidden.
+      tags:
+        - Households
+      requestBody:
+        required: false
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                code:
+                  type: string
+                  description: 'Must not be greater than 100 characters.'
+                  example: b
+                  nullable: true
+                file:
+                  type: string
+                  format: binary
+                  description: 'Must be a file. Must not be greater than 10240 kilobytes.'
+                  nullable: true
+  /api/v1/households/invite/accept:
+    post:
+      summary: 'Accept invite'
+      operationId: acceptInvite
+      description: 'Explicit consent using a valid, single-use, unexpired invite; accepts the role stored with the invite.'
+      parameters: []
+      responses:
+        401:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: Unauthenticated.
+                properties:
+                  message:
+                    type: string
+                    example: Unauthenticated.
+        403:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: Forbidden.
+                properties:
+                  message:
+                    type: string
+                    example: Forbidden.
+      tags:
+        - Households
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                code:
+                  type: string
+                  description: 'Must not be greater than 100 characters.'
+                  example: b
+              required:
+                - code
+  /api/v1/members:
+    get:
+      summary: Members
+      operationId: members
+      description: 'Lists members of the active household.'
+      parameters: []
+      responses:
+        401:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: Unauthenticated.
+                properties:
+                  message:
+                    type: string
+                    example: Unauthenticated.
+        403:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: Forbidden.
+                properties:
+                  message:
+                    type: string
+                    example: Forbidden.
+      tags:
+        - Households
+    post:
+      summary: 'Add member'
+      operationId: addMember
+      description: 'Active household owner only. Verified email required. Sends an invitation; it does not silently add a member.'
+      parameters: []
+      responses:
+        401:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: Unauthenticated.
+                properties:
+                  message:
+                    type: string
+                    example: Unauthenticated.
+        403:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: Forbidden.
+                properties:
+                  message:
+                    type: string
+                    example: Forbidden.
+      tags:
+        - Households
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                email:
+                  type: string
+                  description: 'Must be a valid email address.'
+                  example: gbailey@example.net
+                role:
+                  type: string
+                  description: ''
+                  example: caregiver
+                  enum:
+                    - caregiver
+                    - helper
+                  nullable: true
+              required:
+                - email
+  '/api/v1/members/{user_id}':
+    delete:
+      summary: 'Remove member'
+      operationId: removeMember
+      description: 'Active household owner only. Cannot remove yourself or another owner.'
+      parameters: []
+      responses:
+        401:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: Unauthenticated.
+                properties:
+                  message:
+                    type: string
+                    example: Unauthenticated.
+        403:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: Forbidden.
+                properties:
+                  message:
+                    type: string
+                    example: Forbidden.
+      tags:
+        - Households
+    parameters:
+      -
+        in: path
+        name: user_id
+        description: 'The ID of the user.'
+        example: 16
+        required: true
+        schema:
+          type: integer
+  '/api/records/{record_id}/file':
+    get:
+      summary: File
+      operationId: file
+      description: 'Signed download. Requires the complete expiring signed URL returned as file_url. Treat the link as a credential. A bearer token alone does not replace the signature.'
+      parameters: []
+      responses:
+        403:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: Forbidden.
+                properties:
+                  message:
+                    type: string
+                    example: Forbidden.
+      tags:
+        - 'Medical Records'
+      security: []
+    parameters:
+      -
+        in: path
+        name: record_id
+        description: 'The ID of the record.'
+        example: 16
+        required: true
+        schema:
+          type: integer
+  '/api/pets/{pet_id}/records/export':
+    get:
+      summary: Export
+      operationId: export
+      description: 'Signed PDF download. Requires the complete expiring URL returned by export-url.'
+      parameters: []
+      responses:
+        403:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: Forbidden.
+                properties:
+                  message:
+                    type: string
+                    example: Forbidden.
+      tags:
+        - 'Medical Records'
+      security: []
+    parameters:
+      -
+        in: path
+        name: pet_id
+        description: 'The ID of the pet.'
+        example: 16
+        required: true
+        schema:
+          type: integer
+  '/api/pets/{pet_id}/records':
+    get:
+      summary: Index
+      operationId: index
+      description: 'Resource household membership required through the corresponding view/update Policy. Owner, caregiver and helper members may perform this operation.'
+      parameters: []
+      responses:
+        401:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: Unauthenticated.
+                properties:
+                  message:
+                    type: string
+                    example: Unauthenticated.
+        403:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: Forbidden.
+                properties:
+                  message:
+                    type: string
+                    example: Forbidden.
+      tags:
+        - 'Medical Records'
+    post:
+      summary: Store
+      operationId: store
+      description: 'Resource household membership required through the corresponding view/update Policy. Owner, caregiver and helper members may perform this operation.'
+      parameters: []
+      responses:
+        401:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: Unauthenticated.
+                properties:
+                  message:
+                    type: string
+                    example: Unauthenticated.
+        403:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: Forbidden.
+                properties:
+                  message:
+                    type: string
+                    example: Forbidden.
+      tags:
+        - 'Medical Records'
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                type:
+                  type: string
+                  description: 'Must not be greater than 50 characters.'
+                  example: b
+                  nullable: true
+                title:
+                  type: string
+                  description: 'Must not be greater than 150 characters.'
+                  example: 'n'
+                date:
+                  type: string
+                  description: 'Must be a valid date.'
+                  example: '2026-11-23T06:51:16'
+                next_due_date:
+                  type: string
+                  description: 'Must be a valid date. Must be a date after or equal to <code>date</code>.'
+                  example: '2052-12-16'
+                  nullable: true
+                vet_name:
+                  type: string
+                  description: 'Must not be greater than 150 characters.'
+                  example: 'n'
+                  nullable: true
+                clinic_name:
+                  type: string
+                  description: 'Must not be greater than 150 characters.'
+                  example: g
+                  nullable: true
+                raw_text:
+                  type: string
+                  description: 'Must not be greater than 10000 characters.'
+                  example: z
+                  nullable: true
+                file:
+                  type: string
+                  format: binary
+                  description: 'Must be a file. Must not be greater than 10240 kilobytes.'
+                  nullable: true
+              required:
+                - title
+                - date
+    parameters:
+      -
+        in: path
+        name: pet_id
+        description: 'The ID of the pet.'
+        example: 16
+        required: true
+        schema:
+          type: integer
+  '/api/pets/{pet_id}/records/ocr':
+    post:
+      summary: Ocr
+      operationId: ocr
+      description: 'Verified email required in addition to PetPolicy update and resource-household membership.'
+      parameters: []
+      responses:
+        401:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: Unauthenticated.
+                properties:
+                  message:
+                    type: string
+                    example: Unauthenticated.
+        403:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: Forbidden.
+                properties:
+                  message:
+                    type: string
+                    example: Forbidden.
+      tags:
+        - 'Medical Records'
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                file:
+                  type: string
+                  format: binary
+                  description: 'Must be a file. Must not be greater than 10240 kilobytes.'
+              required:
+                - file
+    parameters:
+      -
+        in: path
+        name: pet_id
+        description: 'The ID of the pet.'
+        example: 16
+        required: true
+        schema:
+          type: integer
+  '/api/pets/{pet_id}/records/export-url':
+    get:
+      summary: 'Export url'
+      operationId: exportUrl
+      description: 'Resource household membership required through the corresponding view/update Policy. Owner, caregiver and helper members may perform this operation.'
+      parameters: []
+      responses:
+        401:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: Unauthenticated.
+                properties:
+                  message:
+                    type: string
+                    example: Unauthenticated.
+        403:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: Forbidden.
+                properties:
+                  message:
+                    type: string
+                    example: Forbidden.
+      tags:
+        - 'Medical Records'
+    parameters:
+      -
+        in: path
+        name: pet_id
+        description: 'The ID of the pet.'
+        example: 16
+        required: true
+        schema:
+          type: integer
+  '/api/records/{record_id}':
+    get:
+      summary: Show
+      operationId: show
+      description: 'Resource household membership required through the corresponding view/update Policy. Owner, caregiver and helper members may perform this operation.'
+      parameters: []
+      responses:
+        401:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: Unauthenticated.
+                properties:
+                  message:
+                    type: string
+                    example: Unauthenticated.
+        403:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: Forbidden.
+                properties:
+                  message:
+                    type: string
+                    example: Forbidden.
+      tags:
+        - 'Medical Records'
+    put:
+      summary: Update
+      operationId: update
+      description: 'Resource household membership required through the corresponding view/update Policy. Owner, caregiver and helper members may perform this operation.'
+      parameters: []
+      responses:
+        401:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: Unauthenticated.
+                properties:
+                  message:
+                    type: string
+                    example: Unauthenticated.
+        403:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: Forbidden.
+                properties:
+                  message:
+                    type: string
+                    example: Forbidden.
+      tags:
+        - 'Medical Records'
+      requestBody:
+        required: false
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                type:
+                  type: string
+                  description: 'Must not be greater than 50 characters.'
+                  example: b
+                title:
+                  type: string
+                  description: 'Must not be greater than 150 characters.'
+                  example: 'n'
+                date:
+                  type: string
+                  description: 'Must be a valid date.'
+                  example: '2026-11-23T06:51:17'
+                next_due_date:
+                  type: string
+                  description: 'Must be a valid date.'
+                  example: '2026-11-23T06:51:17'
+                  nullable: true
+                vet_name:
+                  type: string
+                  description: 'Must not be greater than 150 characters.'
+                  example: g
+                  nullable: true
+                clinic_name:
+                  type: string
+                  description: 'Must not be greater than 150 characters.'
+                  example: z
+                  nullable: true
+                raw_text:
+                  type: string
+                  description: 'Must not be greater than 10000 characters.'
+                  example: m
+                  nullable: true
+                file:
+                  type: string
+                  format: binary
+                  description: 'Must be a file. Must not be greater than 10240 kilobytes.'
+                  nullable: true
+    delete:
+      summary: Destroy
+      operationId: destroy
+      description: 'Resource Policy delete: owner or caregiver of the resource household. Helpers cannot delete this resource.'
+      parameters: []
+      responses:
+        401:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: Unauthenticated.
+                properties:
+                  message:
+                    type: string
+                    example: Unauthenticated.
+        403:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: Forbidden.
+                properties:
+                  message:
+                    type: string
+                    example: Forbidden.
+      tags:
+        - 'Medical Records'
+    parameters:
+      -
+        in: path
+        name: record_id
+        description: 'The ID of the record.'
+        example: 16
+        required: true
+        schema:
+          type: integer
+  '/api/v1/records/{record_id}/file':
+    get:
+      summary: File
+      operationId: file
+      description: 'Signed download. Requires the complete expiring signed URL returned as file_url. Treat the link as a credential. A bearer token alone does not replace the signature.'
+      parameters: []
+      responses:
+        403:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: Forbidden.
+                properties:
+                  message:
+                    type: string
+                    example: Forbidden.
+      tags:
+        - 'Medical Records'
+      security: []
+    parameters:
+      -
+        in: path
+        name: record_id
+        description: 'The ID of the record.'
+        example: 16
+        required: true
+        schema:
+          type: integer
+  '/api/v1/pets/{pet_id}/records/export':
+    get:
+      summary: Export
+      operationId: export
+      description: 'Signed PDF download. Requires the complete expiring URL returned by export-url.'
+      parameters: []
+      responses:
+        403:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: Forbidden.
+                properties:
+                  message:
+                    type: string
+                    example: Forbidden.
+      tags:
+        - 'Medical Records'
+      security: []
+    parameters:
+      -
+        in: path
+        name: pet_id
+        description: 'The ID of the pet.'
+        example: 16
+        required: true
+        schema:
+          type: integer
+  '/api/v1/pets/{pet_id}/records':
+    get:
+      summary: Index
+      operationId: index
+      description: 'Resource household membership required through the corresponding view/update Policy. Owner, caregiver and helper members may perform this operation.'
+      parameters: []
+      responses:
+        401:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: Unauthenticated.
+                properties:
+                  message:
+                    type: string
+                    example: Unauthenticated.
+        403:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: Forbidden.
+                properties:
+                  message:
+                    type: string
+                    example: Forbidden.
+      tags:
+        - 'Medical Records'
+    post:
+      summary: Store
+      operationId: store
+      description: 'Resource household membership required through the corresponding view/update Policy. Owner, caregiver and helper members may perform this operation.'
+      parameters: []
+      responses:
+        401:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: Unauthenticated.
+                properties:
+                  message:
+                    type: string
+                    example: Unauthenticated.
+        403:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: Forbidden.
+                properties:
+                  message:
+                    type: string
+                    example: Forbidden.
+      tags:
+        - 'Medical Records'
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                type:
+                  type: string
+                  description: 'Must not be greater than 50 characters.'
+                  example: b
+                  nullable: true
+                title:
+                  type: string
+                  description: 'Must not be greater than 150 characters.'
+                  example: 'n'
+                date:
+                  type: string
+                  description: 'Must be a valid date.'
+                  example: '2026-11-23T06:51:17'
+                next_due_date:
+                  type: string
+                  description: 'Must be a valid date. Must be a date after or equal to <code>date</code>.'
+                  example: '2052-12-16'
+                  nullable: true
+                vet_name:
+                  type: string
+                  description: 'Must not be greater than 150 characters.'
+                  example: 'n'
+                  nullable: true
+                clinic_name:
+                  type: string
+                  description: 'Must not be greater than 150 characters.'
+                  example: g
+                  nullable: true
+                raw_text:
+                  type: string
+                  description: 'Must not be greater than 10000 characters.'
+                  example: z
+                  nullable: true
+                file:
+                  type: string
+                  format: binary
+                  description: 'Must be a file. Must not be greater than 10240 kilobytes.'
+                  nullable: true
+              required:
+                - title
+                - date
+    parameters:
+      -
+        in: path
+        name: pet_id
+        description: 'The ID of the pet.'
+        example: 16
+        required: true
+        schema:
+          type: integer
+  '/api/v1/pets/{pet_id}/records/ocr':
+    post:
+      summary: Ocr
+      operationId: ocr
+      description: 'Verified email required in addition to PetPolicy update and resource-household membership.'
+      parameters: []
+      responses:
+        401:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: Unauthenticated.
+                properties:
+                  message:
+                    type: string
+                    example: Unauthenticated.
+        403:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: Forbidden.
+                properties:
+                  message:
+                    type: string
+                    example: Forbidden.
+      tags:
+        - 'Medical Records'
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                file:
+                  type: string
+                  format: binary
+                  description: 'Must be a file. Must not be greater than 10240 kilobytes.'
+              required:
+                - file
+    parameters:
+      -
+        in: path
+        name: pet_id
+        description: 'The ID of the pet.'
+        example: 16
+        required: true
+        schema:
+          type: integer
+  '/api/v1/pets/{pet_id}/records/export-url':
+    get:
+      summary: 'Export url'
+      operationId: exportUrl
+      description: 'Resource household membership required through the corresponding view/update Policy. Owner, caregiver and helper members may perform this operation.'
+      parameters: []
+      responses:
+        401:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: Unauthenticated.
+                properties:
+                  message:
+                    type: string
+                    example: Unauthenticated.
+        403:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: Forbidden.
+                properties:
+                  message:
+                    type: string
+                    example: Forbidden.
+      tags:
+        - 'Medical Records'
+    parameters:
+      -
+        in: path
+        name: pet_id
+        description: 'The ID of the pet.'
+        example: 16
+        required: true
+        schema:
+          type: integer
+  '/api/v1/records/{record_id}':
+    get:
+      summary: Show
+      operationId: show
+      description: 'Resource household membership required through the corresponding view/update Policy. Owner, caregiver and helper members may perform this operation.'
+      parameters: []
+      responses:
+        401:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: Unauthenticated.
+                properties:
+                  message:
+                    type: string
+                    example: Unauthenticated.
+        403:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: Forbidden.
+                properties:
+                  message:
+                    type: string
+                    example: Forbidden.
+      tags:
+        - 'Medical Records'
+    put:
+      summary: Update
+      operationId: update
+      description: 'Resource household membership required through the corresponding view/update Policy. Owner, caregiver and helper members may perform this operation.'
+      parameters: []
+      responses:
+        401:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: Unauthenticated.
+                properties:
+                  message:
+                    type: string
+                    example: Unauthenticated.
+        403:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: Forbidden.
+                properties:
+                  message:
+                    type: string
+                    example: Forbidden.
+      tags:
+        - 'Medical Records'
+      requestBody:
+        required: false
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                type:
+                  type: string
+                  description: 'Must not be greater than 50 characters.'
+                  example: b
+                title:
+                  type: string
+                  description: 'Must not be greater than 150 characters.'
+                  example: 'n'
+                date:
+                  type: string
+                  description: 'Must be a valid date.'
+                  example: '2026-11-23T06:51:17'
+                next_due_date:
+                  type: string
+                  description: 'Must be a valid date.'
+                  example: '2026-11-23T06:51:17'
+                  nullable: true
+                vet_name:
+                  type: string
+                  description: 'Must not be greater than 150 characters.'
+                  example: g
+                  nullable: true
+                clinic_name:
+                  type: string
+                  description: 'Must not be greater than 150 characters.'
+                  example: z
+                  nullable: true
+                raw_text:
+                  type: string
+                  description: 'Must not be greater than 10000 characters.'
+                  example: m
+                  nullable: true
+                file:
+                  type: string
+                  format: binary
+                  description: 'Must be a file. Must not be greater than 10240 kilobytes.'
+                  nullable: true
+    delete:
+      summary: Destroy
+      operationId: destroy
+      description: 'Resource Policy delete: owner or caregiver of the resource household. Helpers cannot delete this resource.'
+      parameters: []
+      responses:
+        401:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: Unauthenticated.
+                properties:
+                  message:
+                    type: string
+                    example: Unauthenticated.
+        403:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: Forbidden.
+                properties:
+                  message:
+                    type: string
+                    example: Forbidden.
+      tags:
+        - 'Medical Records'
+    parameters:
+      -
+        in: path
+        name: record_id
+        description: 'The ID of the record.'
+        example: 16
+        required: true
+        schema:
+          type: integer
+  /api/notification-preferences:
+    get:
+      summary: Show
+      operationId: show
+      description: 'Only data belonging to the signed-in user or their active household. Household roles do not grant access to other households.'
+      parameters: []
+      responses:
+        401:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: Unauthenticated.
+                properties:
+                  message:
+                    type: string
+                    example: Unauthenticated.
+        403:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: Forbidden.
+                properties:
+                  message:
+                    type: string
+                    example: Forbidden.
+      tags:
+        - 'Notification Preferences'
+    put:
+      summary: Update
+      operationId: update
+      description: 'Only data belonging to the signed-in user or their active household. Household roles do not grant access to other households.'
+      parameters: []
+      responses:
+        401:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: Unauthenticated.
+                properties:
+                  message:
+                    type: string
+                    example: Unauthenticated.
+        403:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: Forbidden.
+                properties:
+                  message:
+                    type: string
+                    example: Forbidden.
+      tags:
+        - 'Notification Preferences'
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                feeding:
+                  type: boolean
+                  description: ''
+                  example: false
+                medication:
+                  type: boolean
+                  description: ''
+                  example: false
+                weekly_summary:
+                  type: boolean
+                  description: ''
+                  example: true
+  /api/device-tokens:
+    post:
+      summary: 'Store device token'
+      operationId: storeDeviceToken
+      description: 'Only data belonging to the signed-in user or their active household. Household roles do not grant access to other households.'
+      parameters: []
+      responses:
+        401:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: Unauthenticated.
+                properties:
+                  message:
+                    type: string
+                    example: Unauthenticated.
+        403:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: Forbidden.
+                properties:
+                  message:
+                    type: string
+                    example: Forbidden.
+      tags:
+        - 'Notification Preferences'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                token:
+                  type: string
+                  description: 'Must match the regex /^ExponentPushToken\[.+\]$/. Must not be greater than 255 characters.'
+                  example: b
+                platform:
+                  type: string
+                  description: 'Must not be greater than 20 characters.'
+                  example: ngzmiyvdljnikhwa
+                  nullable: true
+              required:
+                - token
+    delete:
+      summary: 'Destroy device token'
+      operationId: destroyDeviceToken
+      description: 'Only data belonging to the signed-in user or their active household. Household roles do not grant access to other households.'
+      parameters: []
+      responses:
+        401:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: Unauthenticated.
+                properties:
+                  message:
+                    type: string
+                    example: Unauthenticated.
+        403:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: Forbidden.
+                properties:
+                  message:
+                    type: string
+                    example: Forbidden.
+      tags:
+        - 'Notification Preferences'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                token:
+                  type: string
+                  description: 'Must not be greater than 255 characters.'
+                  example: b
+              required:
+                - token
+  /api/v1/notification-preferences:
+    get:
+      summary: Show
+      operationId: show
+      description: 'Only data belonging to the signed-in user or their active household. Household roles do not grant access to other households.'
+      parameters: []
+      responses:
+        401:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: Unauthenticated.
+                properties:
+                  message:
+                    type: string
+                    example: Unauthenticated.
+        403:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: Forbidden.
+                properties:
+                  message:
+                    type: string
+                    example: Forbidden.
+      tags:
+        - 'Notification Preferences'
+    put:
+      summary: Update
+      operationId: update
+      description: 'Only data belonging to the signed-in user or their active household. Household roles do not grant access to other households.'
+      parameters: []
+      responses:
+        401:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: Unauthenticated.
+                properties:
+                  message:
+                    type: string
+                    example: Unauthenticated.
+        403:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: Forbidden.
+                properties:
+                  message:
+                    type: string
+                    example: Forbidden.
+      tags:
+        - 'Notification Preferences'
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                feeding:
+                  type: boolean
+                  description: ''
+                  example: false
+                medication:
+                  type: boolean
+                  description: ''
+                  example: false
+                weekly_summary:
+                  type: boolean
+                  description: ''
+                  example: false
+  /api/v1/device-tokens:
+    post:
+      summary: 'Store device token'
+      operationId: storeDeviceToken
+      description: 'Only data belonging to the signed-in user or their active household. Household roles do not grant access to other households.'
+      parameters: []
+      responses:
+        401:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: Unauthenticated.
+                properties:
+                  message:
+                    type: string
+                    example: Unauthenticated.
+        403:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: Forbidden.
+                properties:
+                  message:
+                    type: string
+                    example: Forbidden.
+      tags:
+        - 'Notification Preferences'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                token:
+                  type: string
+                  description: 'Must match the regex /^ExponentPushToken\[.+\]$/. Must not be greater than 255 characters.'
+                  example: b
+                platform:
+                  type: string
+                  description: 'Must not be greater than 20 characters.'
+                  example: ngzmiyvdljnikhwa
+                  nullable: true
+              required:
+                - token
+    delete:
+      summary: 'Destroy device token'
+      operationId: destroyDeviceToken
+      description: 'Only data belonging to the signed-in user or their active household. Household roles do not grant access to other households.'
+      parameters: []
+      responses:
+        401:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: Unauthenticated.
+                properties:
+                  message:
+                    type: string
+                    example: Unauthenticated.
+        403:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: Forbidden.
+                properties:
+                  message:
+                    type: string
+                    example: Forbidden.
+      tags:
+        - 'Notification Preferences'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                token:
+                  type: string
+                  description: 'Must not be greater than 255 characters.'
+                  example: b
+              required:
+                - token
+  /api/notifications:
+    get:
+      summary: Index
+      operationId: index
+      description: 'Only notifications belonging to the signed-in user.'
+      parameters: []
+      responses:
+        401:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: Unauthenticated.
+                properties:
+                  message:
+                    type: string
+                    example: Unauthenticated.
+        403:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: Forbidden.
+                properties:
+                  message:
+                    type: string
+                    example: Forbidden.
+      tags:
+        - Notifications
+  /api/notifications/read-all:
+    post:
+      summary: 'Read all'
+      operationId: readAll
+      description: 'Marks only the signed-in user notifications read.'
+      parameters: []
+      responses:
+        401:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: Unauthenticated.
+                properties:
+                  message:
+                    type: string
+                    example: Unauthenticated.
+        403:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: Forbidden.
+                properties:
+                  message:
+                    type: string
+                    example: Forbidden.
+      tags:
+        - Notifications
+  '/api/notifications/{notification_id}/read':
+    post:
+      summary: Read
+      operationId: read
+      description: 'The notification must belong to the signed-in user.'
+      parameters: []
+      responses:
+        401:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: Unauthenticated.
+                properties:
+                  message:
+                    type: string
+                    example: Unauthenticated.
+        403:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: Forbidden.
+                properties:
+                  message:
+                    type: string
+                    example: Forbidden.
+      tags:
+        - Notifications
+    parameters:
+      -
+        in: path
+        name: notification_id
+        description: 'The ID of the notification.'
+        example: 16
+        required: true
+        schema:
+          type: integer
+  /api/v1/notifications:
+    get:
+      summary: Index
+      operationId: index
+      description: 'Only notifications belonging to the signed-in user.'
+      parameters: []
+      responses:
+        401:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: Unauthenticated.
+                properties:
+                  message:
+                    type: string
+                    example: Unauthenticated.
+        403:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: Forbidden.
+                properties:
+                  message:
+                    type: string
+                    example: Forbidden.
+      tags:
+        - Notifications
+  /api/v1/notifications/read-all:
+    post:
+      summary: 'Read all'
+      operationId: readAll
+      description: 'Marks only the signed-in user notifications read.'
+      parameters: []
+      responses:
+        401:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: Unauthenticated.
+                properties:
+                  message:
+                    type: string
+                    example: Unauthenticated.
+        403:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: Forbidden.
+                properties:
+                  message:
+                    type: string
+                    example: Forbidden.
+      tags:
+        - Notifications
+  '/api/v1/notifications/{notification_id}/read':
+    post:
+      summary: Read
+      operationId: read
+      description: 'The notification must belong to the signed-in user.'
+      parameters: []
+      responses:
+        401:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: Unauthenticated.
+                properties:
+                  message:
+                    type: string
+                    example: Unauthenticated.
+        403:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: Forbidden.
+                properties:
+                  message:
+                    type: string
+                    example: Forbidden.
+      tags:
+        - Notifications
+    parameters:
+      -
+        in: path
+        name: notification_id
+        description: 'The ID of the notification.'
+        example: 16
+        required: true
+        schema:
+          type: integer
+  /api/assistant/conversations:
+    get:
+      summary: Index
+      operationId: index
+      description: 'Only conversations owned by the signed-in user.'
+      parameters: []
+      responses:
+        401:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: Unauthenticated.
+                properties:
+                  message:
+                    type: string
+                    example: Unauthenticated.
+        403:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: Forbidden.
+                properties:
+                  message:
+                    type: string
+                    example: Forbidden.
+      tags:
+        - 'Paw AI'
+  '/api/assistant/conversations/{conversation_id}':
+    get:
+      summary: Show
+      operationId: show
+      description: 'Only conversations owned by the signed-in user.'
+      parameters: []
+      responses:
+        401:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: Unauthenticated.
+                properties:
+                  message:
+                    type: string
+                    example: Unauthenticated.
+        403:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: Forbidden.
+                properties:
+                  message:
+                    type: string
+                    example: Forbidden.
+      tags:
+        - 'Paw AI'
+    parameters:
+      -
+        in: path
+        name: conversation_id
+        description: 'The ID of the conversation.'
+        example: 16
+        required: true
+        schema:
+          type: integer
+  /api/assistant/messages:
+    post:
+      summary: Store
+      operationId: store
+      description: 'Verified email required. Household context is scoped to the signed-in user. Write tools require explicit confirmation and revalidate resource access with Policies.'
+      parameters: []
+      responses:
+        401:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: Unauthenticated.
+                properties:
+                  message:
+                    type: string
+                    example: Unauthenticated.
+        403:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: Forbidden.
+                properties:
+                  message:
+                    type: string
+                    example: Forbidden.
+      tags:
+        - 'Paw AI'
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                text:
+                  type: string
+                  description: 'Must not be greater than 1000 characters.'
+                  example: b
+                  nullable: true
+                conversation_id:
+                  type: integer
+                  description: ''
+                  example: 16
+                  nullable: true
+                confirm:
+                  type: object
+                  description: ''
+                  example: null
+                  properties:
+                    id:
+                      type: string
+                      description: 'Must not be greater than 64 characters.'
+                      example: 'n'
+                      nullable: true
+                    tool:
+                      type: string
+                      description: 'This field is required when <code>confirm</code> is present.'
+                      example: architecto
+                    arguments:
+                      type: object
+                      description: 'This field is required when <code>confirm</code> is present.'
+                      example: null
+                      properties: {  }
+                    approved:
+                      type: boolean
+                      description: 'This field is required when <code>confirm</code> is present.'
+                      example: false
+                  nullable: true
+  /api/v1/assistant/conversations:
+    get:
+      summary: Index
+      operationId: index
+      description: 'Only conversations owned by the signed-in user.'
+      parameters: []
+      responses:
+        401:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: Unauthenticated.
+                properties:
+                  message:
+                    type: string
+                    example: Unauthenticated.
+        403:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: Forbidden.
+                properties:
+                  message:
+                    type: string
+                    example: Forbidden.
+      tags:
+        - 'Paw AI'
+  '/api/v1/assistant/conversations/{conversation_id}':
+    get:
+      summary: Show
+      operationId: show
+      description: 'Only conversations owned by the signed-in user.'
+      parameters: []
+      responses:
+        401:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: Unauthenticated.
+                properties:
+                  message:
+                    type: string
+                    example: Unauthenticated.
+        403:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: Forbidden.
+                properties:
+                  message:
+                    type: string
+                    example: Forbidden.
+      tags:
+        - 'Paw AI'
+    parameters:
+      -
+        in: path
+        name: conversation_id
+        description: 'The ID of the conversation.'
+        example: 16
+        required: true
+        schema:
+          type: integer
+  /api/v1/assistant/messages:
+    post:
+      summary: Store
+      operationId: store
+      description: 'Verified email required. Household context is scoped to the signed-in user. Write tools require explicit confirmation and revalidate resource access with Policies.'
+      parameters: []
+      responses:
+        401:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: Unauthenticated.
+                properties:
+                  message:
+                    type: string
+                    example: Unauthenticated.
+        403:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: Forbidden.
+                properties:
+                  message:
+                    type: string
+                    example: Forbidden.
+      tags:
+        - 'Paw AI'
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                text:
+                  type: string
+                  description: 'Must not be greater than 1000 characters.'
+                  example: b
+                  nullable: true
+                conversation_id:
+                  type: integer
+                  description: ''
+                  example: 16
+                  nullable: true
+                confirm:
+                  type: object
+                  description: ''
+                  example: null
+                  properties:
+                    id:
+                      type: string
+                      description: 'Must not be greater than 64 characters.'
+                      example: 'n'
+                      nullable: true
+                    tool:
+                      type: string
+                      description: 'This field is required when <code>confirm</code> is present.'
+                      example: architecto
+                    arguments:
+                      type: object
+                      description: 'This field is required when <code>confirm</code> is present.'
+                      example: null
+                      properties: {  }
+                    approved:
+                      type: boolean
+                      description: 'This field is required when <code>confirm</code> is present.'
+                      example: false
+                  nullable: true
+  '/api/pets/{pet_id}/photos':
+    get:
+      summary: Index
+      operationId: index
+      description: 'Resource household membership required through the corresponding view/update Policy. Owner, caregiver and helper members may perform this operation.'
+      parameters: []
+      responses:
+        401:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: Unauthenticated.
+                properties:
+                  message:
+                    type: string
+                    example: Unauthenticated.
+        403:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: Forbidden.
+                properties:
+                  message:
+                    type: string
+                    example: Forbidden.
+      tags:
+        - 'Pet Photos'
+    post:
+      summary: Store
+      operationId: store
+      description: 'Resource household membership required through the corresponding view/update Policy. Owner, caregiver and helper members may perform this operation.'
+      parameters: []
+      responses:
+        401:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: Unauthenticated.
+                properties:
+                  message:
+                    type: string
+                    example: Unauthenticated.
+        403:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: Forbidden.
+                properties:
+                  message:
+                    type: string
+                    example: Forbidden.
+      tags:
+        - 'Pet Photos'
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                photo:
+                  type: string
+                  format: binary
+                  description: 'Must be a file. Must not be greater than 10240 kilobytes.'
+              required:
+                - photo
+    parameters:
+      -
+        in: path
+        name: pet_id
+        description: 'The ID of the pet.'
+        example: 16
+        required: true
+        schema:
+          type: integer
+  '/api/photos/{photo_id}':
+    delete:
+      summary: Destroy
+      operationId: destroy
+      description: 'Photo deletion uses PetPolicy update. Any member of the pet household may delete a gallery photo; this differs from pet deletion.'
+      parameters: []
+      responses:
+        401:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: Unauthenticated.
+                properties:
+                  message:
+                    type: string
+                    example: Unauthenticated.
+        403:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: Forbidden.
+                properties:
+                  message:
+                    type: string
+                    example: Forbidden.
+      tags:
+        - 'Pet Photos'
+    parameters:
+      -
+        in: path
+        name: photo_id
+        description: 'The ID of the photo.'
+        example: 16
+        required: true
+        schema:
+          type: integer
+  '/api/v1/pets/{pet_id}/photos':
+    get:
+      summary: Index
+      operationId: index
+      description: 'Resource household membership required through the corresponding view/update Policy. Owner, caregiver and helper members may perform this operation.'
+      parameters: []
+      responses:
+        401:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: Unauthenticated.
+                properties:
+                  message:
+                    type: string
+                    example: Unauthenticated.
+        403:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: Forbidden.
+                properties:
+                  message:
+                    type: string
+                    example: Forbidden.
+      tags:
+        - 'Pet Photos'
+    post:
+      summary: Store
+      operationId: store
+      description: 'Resource household membership required through the corresponding view/update Policy. Owner, caregiver and helper members may perform this operation.'
+      parameters: []
+      responses:
+        401:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: Unauthenticated.
+                properties:
+                  message:
+                    type: string
+                    example: Unauthenticated.
+        403:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: Forbidden.
+                properties:
+                  message:
+                    type: string
+                    example: Forbidden.
+      tags:
+        - 'Pet Photos'
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                photo:
+                  type: string
+                  format: binary
+                  description: 'Must be a file. Must not be greater than 10240 kilobytes.'
+              required:
+                - photo
+    parameters:
+      -
+        in: path
+        name: pet_id
+        description: 'The ID of the pet.'
+        example: 16
+        required: true
+        schema:
+          type: integer
+  '/api/v1/photos/{photo_id}':
+    delete:
+      summary: Destroy
+      operationId: destroy
+      description: 'Photo deletion uses PetPolicy update. Any member of the pet household may delete a gallery photo; this differs from pet deletion.'
+      parameters: []
+      responses:
+        401:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: Unauthenticated.
+                properties:
+                  message:
+                    type: string
+                    example: Unauthenticated.
+        403:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: Forbidden.
+                properties:
+                  message:
+                    type: string
+                    example: Forbidden.
+      tags:
+        - 'Pet Photos'
+    parameters:
+      -
+        in: path
+        name: photo_id
+        description: 'The ID of the photo.'
+        example: 16
+        required: true
+        schema:
+          type: integer
+  /api/pets:
+    get:
+      summary: Index
+      operationId: index
+      description: 'All active-household members (owner, caregiver, helper). Lists and creation are scoped to the active household.'
+      parameters: []
+      responses:
+        401:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: Unauthenticated.
+                properties:
+                  message:
+                    type: string
+                    example: Unauthenticated.
+        403:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: Forbidden.
+                properties:
+                  message:
+                    type: string
+                    example: Forbidden.
+      tags:
+        - Pets
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                page:
+                  type: integer
+                  description: 'Must be at least 1.'
+                  example: 16
+                per_page:
+                  type: integer
+                  description: 'Must be between 1 and 100.'
+                  example: 2
+    post:
+      summary: Store
+      operationId: store
+      description: 'All active-household members (owner, caregiver, helper). Lists and creation are scoped to the active household.'
+      parameters: []
+      responses:
+        401:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: Unauthenticated.
+                properties:
+                  message:
+                    type: string
+                    example: Unauthenticated.
+        403:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: Forbidden.
+                properties:
+                  message:
+                    type: string
+                    example: Forbidden.
+      tags:
+        - Pets
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                  description: 'Must not be greater than 100 characters.'
+                  example: b
+                species:
+                  type: string
+                  description: ''
+                  example: other
+                  enum:
+                    - dog
+                    - cat
+                    - other
+                breed:
+                  type: string
+                  description: 'Must not be greater than 100 characters.'
+                  example: 'n'
+                  nullable: true
+                birthdate:
+                  type: string
+                  description: 'Must be a valid date. Must be a date before or equal to <code>today</code>.'
+                  example: '2022-12-17'
+                  nullable: true
+                weight:
+                  type: number
+                  description: 'Must be at least 0. Must not be greater than 999.'
+                  example: 22
+                  nullable: true
+                photo:
+                  type: string
+                  format: binary
+                  description: 'Must be an image. Must not be greater than 5120 kilobytes.'
+                  nullable: true
+              required:
+                - name
+                - species
+  '/api/pets/{id}':
+    get:
+      summary: Show
+      operationId: show
+      description: 'Resource household membership required through the corresponding view/update Policy. Owner, caregiver and helper members may perform this operation.'
+      parameters: []
+      responses:
+        401:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: Unauthenticated.
+                properties:
+                  message:
+                    type: string
+                    example: Unauthenticated.
+        403:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: Forbidden.
+                properties:
+                  message:
+                    type: string
+                    example: Forbidden.
+      tags:
+        - Pets
+    put:
+      summary: Update
+      operationId: update
+      description: 'Resource household membership required through the corresponding view/update Policy. Owner, caregiver and helper members may perform this operation.'
+      parameters: []
+      responses:
+        401:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: Unauthenticated.
+                properties:
+                  message:
+                    type: string
+                    example: Unauthenticated.
+        403:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: Forbidden.
+                properties:
+                  message:
+                    type: string
+                    example: Forbidden.
+      tags:
+        - Pets
+      requestBody:
+        required: false
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                  description: 'Must not be greater than 100 characters.'
+                  example: b
+                species:
+                  type: string
+                  description: ''
+                  example: other
+                  enum:
+                    - dog
+                    - cat
+                    - other
+                breed:
+                  type: string
+                  description: 'Must not be greater than 100 characters.'
+                  example: 'n'
+                  nullable: true
+                birthdate:
+                  type: string
+                  description: 'Must be a valid date. Must be a date before or equal to <code>today</code>.'
+                  example: '2022-12-17'
+                  nullable: true
+                weight:
+                  type: number
+                  description: 'Must be at least 0. Must not be greater than 999.'
+                  example: 22
+                  nullable: true
+                allergies:
+                  type: string
+                  description: 'Must not be greater than 500 characters.'
+                  example: g
+                  nullable: true
+                medications:
+                  type: string
+                  description: 'Must not be greater than 500 characters.'
+                  example: z
+                  nullable: true
+                conditions:
+                  type: string
+                  description: 'Must not be greater than 500 characters.'
+                  example: m
+                  nullable: true
+                photo:
+                  type: string
+                  format: binary
+                  description: 'Must be an image. Must not be greater than 5120 kilobytes.'
+                  nullable: true
+    delete:
+      summary: Destroy
+      operationId: destroy
+      description: 'Resource Policy delete: owner or caregiver of the resource household. Helpers cannot delete this resource.'
+      parameters: []
+      responses:
+        401:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: Unauthenticated.
+                properties:
+                  message:
+                    type: string
+                    example: Unauthenticated.
+        403:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: Forbidden.
+                properties:
+                  message:
+                    type: string
+                    example: Forbidden.
+      tags:
+        - Pets
+    parameters:
+      -
+        in: path
+        name: id
+        description: 'The ID of the pet.'
+        example: 16
+        required: true
+        schema:
+          type: integer
+  /api/v1/pets:
+    get:
+      summary: Index
+      operationId: index
+      description: 'All active-household members (owner, caregiver, helper). Lists and creation are scoped to the active household.'
+      parameters: []
+      responses:
+        401:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: Unauthenticated.
+                properties:
+                  message:
+                    type: string
+                    example: Unauthenticated.
+        403:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: Forbidden.
+                properties:
+                  message:
+                    type: string
+                    example: Forbidden.
+      tags:
+        - Pets
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                page:
+                  type: integer
+                  description: 'Must be at least 1.'
+                  example: 16
+                per_page:
+                  type: integer
+                  description: 'Must be between 1 and 100.'
+                  example: 2
+    post:
+      summary: Store
+      operationId: store
+      description: 'All active-household members (owner, caregiver, helper). Lists and creation are scoped to the active household.'
+      parameters: []
+      responses:
+        401:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: Unauthenticated.
+                properties:
+                  message:
+                    type: string
+                    example: Unauthenticated.
+        403:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: Forbidden.
+                properties:
+                  message:
+                    type: string
+                    example: Forbidden.
+      tags:
+        - Pets
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                  description: 'Must not be greater than 100 characters.'
+                  example: b
+                species:
+                  type: string
+                  description: ''
+                  example: other
+                  enum:
+                    - dog
+                    - cat
+                    - other
+                breed:
+                  type: string
+                  description: 'Must not be greater than 100 characters.'
+                  example: 'n'
+                  nullable: true
+                birthdate:
+                  type: string
+                  description: 'Must be a valid date. Must be a date before or equal to <code>today</code>.'
+                  example: '2022-12-17'
+                  nullable: true
+                weight:
+                  type: number
+                  description: 'Must be at least 0. Must not be greater than 999.'
+                  example: 22
+                  nullable: true
+                photo:
+                  type: string
+                  format: binary
+                  description: 'Must be an image. Must not be greater than 5120 kilobytes.'
+                  nullable: true
+              required:
+                - name
+                - species
+  '/api/v1/pets/{id}':
+    get:
+      summary: Show
+      operationId: show
+      description: 'Resource household membership required through the corresponding view/update Policy. Owner, caregiver and helper members may perform this operation.'
+      parameters: []
+      responses:
+        401:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: Unauthenticated.
+                properties:
+                  message:
+                    type: string
+                    example: Unauthenticated.
+        403:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: Forbidden.
+                properties:
+                  message:
+                    type: string
+                    example: Forbidden.
+      tags:
+        - Pets
+    put:
+      summary: Update
+      operationId: update
+      description: 'Resource household membership required through the corresponding view/update Policy. Owner, caregiver and helper members may perform this operation.'
+      parameters: []
+      responses:
+        401:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: Unauthenticated.
+                properties:
+                  message:
+                    type: string
+                    example: Unauthenticated.
+        403:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: Forbidden.
+                properties:
+                  message:
+                    type: string
+                    example: Forbidden.
+      tags:
+        - Pets
+      requestBody:
+        required: false
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                  description: 'Must not be greater than 100 characters.'
+                  example: b
+                species:
+                  type: string
+                  description: ''
+                  example: other
+                  enum:
+                    - dog
+                    - cat
+                    - other
+                breed:
+                  type: string
+                  description: 'Must not be greater than 100 characters.'
+                  example: 'n'
+                  nullable: true
+                birthdate:
+                  type: string
+                  description: 'Must be a valid date. Must be a date before or equal to <code>today</code>.'
+                  example: '2022-12-17'
+                  nullable: true
+                weight:
+                  type: number
+                  description: 'Must be at least 0. Must not be greater than 999.'
+                  example: 22
+                  nullable: true
+                allergies:
+                  type: string
+                  description: 'Must not be greater than 500 characters.'
+                  example: g
+                  nullable: true
+                medications:
+                  type: string
+                  description: 'Must not be greater than 500 characters.'
+                  example: z
+                  nullable: true
+                conditions:
+                  type: string
+                  description: 'Must not be greater than 500 characters.'
+                  example: m
+                  nullable: true
+                photo:
+                  type: string
+                  format: binary
+                  description: 'Must be an image. Must not be greater than 5120 kilobytes.'
+                  nullable: true
+    delete:
+      summary: Destroy
+      operationId: destroy
+      description: 'Resource Policy delete: owner or caregiver of the resource household. Helpers cannot delete this resource.'
+      parameters: []
+      responses:
+        401:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: Unauthenticated.
+                properties:
+                  message:
+                    type: string
+                    example: Unauthenticated.
+        403:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: Forbidden.
+                properties:
+                  message:
+                    type: string
+                    example: Forbidden.
+      tags:
+        - Pets
+    parameters:
+      -
+        in: path
+        name: id
+        description: 'The ID of the pet.'
+        example: 16
+        required: true
+        schema:
+          type: integer
+  /api/rewards:
+    get:
+      summary: __invoke
+      operationId: invoke
+      description: 'Only data belonging to the signed-in user or their active household. Household roles do not grant access to other households.'
+      parameters: []
+      responses:
+        401:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: Unauthenticated.
+                properties:
+                  message:
+                    type: string
+                    example: Unauthenticated.
+        403:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: Forbidden.
+                properties:
+                  message:
+                    type: string
+                    example: Forbidden.
+      tags:
+        - Rewards
+  /api/v1/rewards:
+    get:
+      summary: __invoke
+      operationId: invoke
+      description: 'Only data belonging to the signed-in user or their active household. Household roles do not grant access to other households.'
+      parameters: []
+      responses:
+        401:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: Unauthenticated.
+                properties:
+                  message:
+                    type: string
+                    example: Unauthenticated.
+        403:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: Forbidden.
+                properties:
+                  message:
+                    type: string
+                    example: Forbidden.
+      tags:
+        - Rewards
+  /api/health:
+    get:
+      summary: 'Health check'
+      operationId: healthCheck
+      description: ''
+      parameters: []
+      responses: {  }
+      tags:
+        - Utility
+      security: []
+  '/api/storage/{path}':
+    get:
+      summary: 'Public pet and profile media'
+      operationId: publicPetAndProfileMedia
+      description: 'Public media only. Private records are blocked. Use signed file URLs for medical documents.'
+      parameters: []
+      responses: {  }
+      tags:
+        - Utility
+      security: []
+    parameters:
+      -
+        in: path
+        name: path
+        description: ''
+        example: '|{+-0p'
+        required: true
+        schema:
+          type: string
+  /api/v1/health:
+    get:
+      summary: 'Health check'
+      operationId: healthCheck
+      description: ''
+      parameters: []
+      responses: {  }
+      tags:
+        - Utility
+      security: []
+  '/api/v1/storage/{path}':
+    get:
+      summary: 'Public pet and profile media'
+      operationId: publicPetAndProfileMedia
+      description: 'Public media only. Private records are blocked. Use signed file URLs for medical documents.'
+      parameters: []
+      responses: {  }
+      tags:
+        - Utility
+      security: []
+    parameters:
+      -
+        in: path
+        name: path
+        description: ''
+        example: '|{+-0p'
+        required: true
+        schema:
+          type: string

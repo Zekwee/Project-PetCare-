@@ -12,11 +12,31 @@ use Illuminate\Http\Request;
 
 class NotificationPreferenceController extends Controller
 {
+    /**
+     * Show
+     *
+     * Only data belonging to the signed-in user or their active household. Household roles do not grant access to other households.
+     *
+     * @group Notification Preferences
+     * @authenticated
+     * @response 401 {"message":"Unauthenticated."}
+     * @response 403 {"message":"Forbidden."}
+     */
     public function show(Request $request): JsonResponse
     {
         return response()->json($this->preferences($request));
     }
 
+    /**
+     * Update
+     *
+     * Only data belonging to the signed-in user or their active household. Household roles do not grant access to other households.
+     *
+     * @group Notification Preferences
+     * @authenticated
+     * @response 401 {"message":"Unauthenticated."}
+     * @response 403 {"message":"Forbidden."}
+     */
     public function update(UpdateNotificationPreferencesRequest $request): JsonResponse
     {
         $request->user()->notificationPreference()->firstOrCreate()->update($request->validated());
@@ -24,6 +44,16 @@ class NotificationPreferenceController extends Controller
         return response()->json($this->preferences($request));
     }
 
+    /**
+     * Store device token
+     *
+     * Only data belonging to the signed-in user or their active household. Household roles do not grant access to other households.
+     *
+     * @group Notification Preferences
+     * @authenticated
+     * @response 401 {"message":"Unauthenticated."}
+     * @response 403 {"message":"Forbidden."}
+     */
     public function storeDeviceToken(StoreDeviceTokenRequest $request): JsonResponse
     {
         $token = $request->validated('token');
@@ -51,6 +81,16 @@ class NotificationPreferenceController extends Controller
         return response()->json(['message' => 'Device registered.'], 201);
     }
 
+    /**
+     * Destroy device token
+     *
+     * Only data belonging to the signed-in user or their active household. Household roles do not grant access to other households.
+     *
+     * @group Notification Preferences
+     * @authenticated
+     * @response 401 {"message":"Unauthenticated."}
+     * @response 403 {"message":"Forbidden."}
+     */
     public function destroyDeviceToken(Request $request): JsonResponse
     {
         $data = $request->validate(['token' => ['required', 'string', 'max:255']]);

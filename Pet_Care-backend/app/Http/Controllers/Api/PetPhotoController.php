@@ -14,6 +14,16 @@ class PetPhotoController extends Controller
 {
     private const THUMB_WIDTH = 480;
 
+    /**
+     * Index
+     *
+     * Resource household membership required through the corresponding view/update Policy. Owner, caregiver and helper members may perform this operation.
+     *
+     * @group Pet Photos
+     * @authenticated
+     * @response 401 {"message":"Unauthenticated."}
+     * @response 403 {"message":"Forbidden."}
+     */
     public function index(Pet $pet): JsonResponse
     {
         $this->authorize('view', $pet);
@@ -30,6 +40,16 @@ class PetPhotoController extends Controller
         }));
     }
 
+    /**
+     * Store
+     *
+     * Resource household membership required through the corresponding view/update Policy. Owner, caregiver and helper members may perform this operation.
+     *
+     * @group Pet Photos
+     * @authenticated
+     * @response 401 {"message":"Unauthenticated."}
+     * @response 403 {"message":"Forbidden."}
+     */
     public function store(Request $request, Pet $pet): JsonResponse
     {
         $this->authorize('update', $pet);
@@ -45,6 +65,16 @@ class PetPhotoController extends Controller
         ], 201);
     }
 
+    /**
+     * Destroy
+     *
+     * Photo deletion uses PetPolicy update. Any member of the pet household may delete a gallery photo; this differs from pet deletion.
+     *
+     * @group Pet Photos
+     * @authenticated
+     * @response 401 {"message":"Unauthenticated."}
+     * @response 403 {"message":"Forbidden."}
+     */
     public function destroy(PetPhoto $photo): JsonResponse
     {
         $this->authorize('update', $photo->pet);

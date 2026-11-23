@@ -18,7 +18,14 @@ use App\Http\Middleware\SyncUserTimezone;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Storage;
 
-Route::get('/health', function () {
+Route::get('/health',
+/**
+ * Health check
+ *
+ * @group Utility
+ * @unauthenticated
+ */
+function () {
     return response()->json([
         'status' => 'ok',
         'service' => config('app.name'),
@@ -28,7 +35,16 @@ Route::get('/health', function () {
 
 // Public route to serve uploaded pet & avatar photos reliably in cloud environments
 // without depending on Nginx static /storage symlinks.
-Route::get('/storage/{path}', function (string $path) {
+Route::get('/storage/{path}',
+/**
+ * Public pet and profile media
+ *
+ * Public media only. Private records are blocked. Use signed file URLs for medical documents.
+ *
+ * @group Utility
+ * @unauthenticated
+ */
+function (string $path) {
     abort_if(str_starts_with($path, 'records/'), 404);
 
     $disk = Storage::disk('public');

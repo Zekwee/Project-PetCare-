@@ -19,6 +19,16 @@ use Illuminate\Support\Facades\URL;
 
 class MedicalRecordController extends Controller
 {
+    /**
+     * Index
+     *
+     * Resource household membership required through the corresponding view/update Policy. Owner, caregiver and helper members may perform this operation.
+     *
+     * @group Medical Records
+     * @authenticated
+     * @response 401 {"message":"Unauthenticated."}
+     * @response 403 {"message":"Forbidden."}
+     */
     public function index(Pet $pet)
     {
         $this->authorize('view', $pet);
@@ -26,6 +36,16 @@ class MedicalRecordController extends Controller
         return MedicalRecordResource::collection($pet->medicalRecords()->latest('date')->paginate(20));
     }
 
+    /**
+     * Store
+     *
+     * Resource household membership required through the corresponding view/update Policy. Owner, caregiver and helper members may perform this operation.
+     *
+     * @group Medical Records
+     * @authenticated
+     * @response 401 {"message":"Unauthenticated."}
+     * @response 403 {"message":"Forbidden."}
+     */
     public function store(StoreMedicalRecordRequest $request, Pet $pet, GamificationService $gamification): JsonResponse
     {
         $this->authorize('update', $pet);
@@ -44,6 +64,16 @@ class MedicalRecordController extends Controller
         return (new MedicalRecordResource($record))->response()->setStatusCode(201);
     }
 
+    /**
+     * Ocr
+     *
+     * Verified email required in addition to PetPolicy update and resource-household membership.
+     *
+     * @group Medical Records
+     * @authenticated
+     * @response 401 {"message":"Unauthenticated."}
+     * @response 403 {"message":"Forbidden."}
+     */
     public function ocr(Request $request, Pet $pet, OcrService $ocr): JsonResponse
     {
         $this->authorize('update', $pet);
@@ -54,6 +84,16 @@ class MedicalRecordController extends Controller
         return response()->json($ocr->scan($request->file('file')));
     }
 
+    /**
+     * Show
+     *
+     * Resource household membership required through the corresponding view/update Policy. Owner, caregiver and helper members may perform this operation.
+     *
+     * @group Medical Records
+     * @authenticated
+     * @response 401 {"message":"Unauthenticated."}
+     * @response 403 {"message":"Forbidden."}
+     */
     public function show(MedicalRecord $record): MedicalRecordResource
     {
         $this->authorize('view', $record);
@@ -61,6 +101,16 @@ class MedicalRecordController extends Controller
         return new MedicalRecordResource($record->load('pet'));
     }
 
+    /**
+     * Update
+     *
+     * Resource household membership required through the corresponding view/update Policy. Owner, caregiver and helper members may perform this operation.
+     *
+     * @group Medical Records
+     * @authenticated
+     * @response 401 {"message":"Unauthenticated."}
+     * @response 403 {"message":"Forbidden."}
+     */
     public function update(UpdateMedicalRecordRequest $request, MedicalRecord $record): MedicalRecordResource
     {
         $this->authorize('update', $record);
@@ -78,6 +128,16 @@ class MedicalRecordController extends Controller
         return new MedicalRecordResource($record);
     }
 
+    /**
+     * Destroy
+     *
+     * Resource Policy delete: owner or caregiver of the resource household. Helpers cannot delete this resource.
+     *
+     * @group Medical Records
+     * @authenticated
+     * @response 401 {"message":"Unauthenticated."}
+     * @response 403 {"message":"Forbidden."}
+     */
     public function destroy(MedicalRecord $record): JsonResponse
     {
         $this->authorize('delete', $record);
@@ -87,6 +147,16 @@ class MedicalRecordController extends Controller
         return response()->json(null, 204);
     }
 
+    /**
+     * Export url
+     *
+     * Resource household membership required through the corresponding view/update Policy. Owner, caregiver and helper members may perform this operation.
+     *
+     * @group Medical Records
+     * @authenticated
+     * @response 401 {"message":"Unauthenticated."}
+     * @response 403 {"message":"Forbidden."}
+     */
     public function exportUrl(Request $request, Pet $pet): JsonResponse
     {
         $this->authorize('view', $pet);
@@ -99,6 +169,15 @@ class MedicalRecordController extends Controller
         ]);
     }
 
+    /**
+     * Export
+     *
+     * Signed PDF download. Requires the complete expiring URL returned by export-url.
+     *
+     * @group Medical Records
+     * @unauthenticated
+     * @response 403 {"message":"Forbidden."}
+     */
     public function export(Request $request, Pet $pet, OcrRecordParser $parser)
     {
         $records = $pet->medicalRecords()->orderByDesc('date')->get()
@@ -117,6 +196,15 @@ class MedicalRecordController extends Controller
         return $pdf->download(str($pet->name)->slug().'-medical-records.pdf');
     }
 
+    /**
+     * File
+     *
+     * Signed download. Requires the complete expiring signed URL returned as file_url. Treat the link as a credential. A bearer token alone does not replace the signature.
+     *
+     * @group Medical Records
+     * @unauthenticated
+     * @response 403 {"message":"Forbidden."}
+     */
     public function file(MedicalRecord $record)
     {
         abort_unless($record->file_path, 404);

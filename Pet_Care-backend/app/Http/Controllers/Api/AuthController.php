@@ -27,6 +27,14 @@ use Throwable;
 
 class AuthController extends Controller
 {
+    /**
+     * Register
+     *
+     * Public registration. Returns a Sanctum token. Verification and household authorization still apply to subsequent requests.
+     *
+     * @group Authentication
+     * @unauthenticated
+     */
     public function register(RegisterRequest $request, EmailVerificationService $verification): JsonResponse
     {
         $data = $request->validated();
@@ -41,6 +49,14 @@ class AuthController extends Controller
         return $this->session($user->refresh(), 'mobile', 201);
     }
 
+    /**
+     * Login
+     *
+     * Public password login. Requires an existing password-based account. Google-only accounts without a password must use Google Sign-In. Invalid credentials return 422.
+     *
+     * @group Authentication
+     * @unauthenticated
+     */
     public function login(LoginRequest $request): JsonResponse
     {
         $user = User::where('email', $request->validated('email'))->first();
@@ -51,6 +67,14 @@ class AuthController extends Controller
         return $this->session($user, $request->validated('device_name') ?? 'mobile');
     }
 
+    /**
+     * Google
+     *
+     * Public Google sign-in using a verified SDK-issued ID token; never pass a Google password.
+     *
+     * @group Authentication
+     * @unauthenticated
+     */
     public function google(Request $request, GoogleTokenVerifier $google): JsonResponse
     {
         $data = $request->validate(['id_token' => ['required', 'string']]);
@@ -93,6 +117,14 @@ class AuthController extends Controller
         return $this->session($user->refresh(), 'google');
     }
 
+    /**
+     * Forgot password
+     *
+     * Public recovery request; always uses a generic response to avoid account enumeration.
+     *
+     * @group Authentication
+     * @unauthenticated
+     */
     public function forgotPassword(ForgotPasswordRequest $request, PasswordResetService $resets): JsonResponse
     {
         $user = User::where('email', $request->validated('email'))->first();
@@ -109,6 +141,14 @@ class AuthController extends Controller
         return response()->json(['message' => 'If that email is registered, a reset code is on its way.']);
     }
 
+    /**
+     * Reset password
+     *
+     * Public recovery using a valid reset code and new password.
+     *
+     * @group Authentication
+     * @unauthenticated
+     */
     public function resetPassword(ResetPasswordRequest $request, PasswordResetService $resets): JsonResponse
     {
         $data = $request->validated();
@@ -127,6 +167,16 @@ class AuthController extends Controller
         return response()->json(['message' => 'Password updated. You can log in with your new password.']);
     }
 
+    /**
+     * Resend verification
+     *
+     * Only the signed-in user; resend cooldown and daily mail limit apply.
+     *
+     * @group Authentication
+     * @authenticated
+     * @response 401 {"message":"Unauthenticated."}
+     * @response 403 {"message":"Forbidden."}
+     */
     public function resendVerification(Request $request, EmailVerificationService $verification): JsonResponse
     {
         $user = $request->user();
@@ -139,6 +189,16 @@ class AuthController extends Controller
         return response()->json(['message' => 'Verification code sent.']);
     }
 
+    /**
+     * Verify email
+     *
+     * Only the signed-in user; submit the actual six-digit code.
+     *
+     * @group Authentication
+     * @authenticated
+     * @response 401 {"message":"Unauthenticated."}
+     * @response 403 {"message":"Forbidden."}
+     */
     public function verifyEmail(Request $request, EmailVerificationService $verification): JsonResponse
     {
         $request->validate(['code' => ['required', 'string', 'size:6']]);
@@ -147,11 +207,31 @@ class AuthController extends Controller
         return response()->json($this->payload($request->user()->refresh()));
     }
 
+    /**
+     * Me
+     *
+     * Only the signed-in user.
+     *
+     * @group Authentication
+     * @authenticated
+     * @response 401 {"message":"Unauthenticated."}
+     * @response 403 {"message":"Forbidden."}
+     */
     public function me(Request $request): JsonResponse
     {
         return response()->json($this->payload($request->user()));
     }
 
+    /**
+     * Update
+     *
+     * Only the signed-in user. Changing password or email requires current_password; profile-only changes do not.
+     *
+     * @group Authentication
+     * @authenticated
+     * @response 401 {"message":"Unauthenticated."}
+     * @response 403 {"message":"Forbidden."}
+     */
     public function update(UpdateProfileRequest $request, EmailVerificationService $verification): JsonResponse
     {
         $user = $request->user();
@@ -194,6 +274,16 @@ class AuthController extends Controller
         return response()->json($this->payload($user->refresh()));
     }
 
+    /**
+     * Logout
+     *
+     * Revokes the current token and removes relevant push-device bindings.
+     *
+     * @group Authentication
+     * @authenticated
+     * @response 401 {"message":"Unauthenticated."}
+     * @response 403 {"message":"Forbidden."}
+     */
     public function logout(Request $request): JsonResponse
     {
         $user = $request->user();
@@ -207,6 +297,16 @@ class AuthController extends Controller
         return response()->json(['message' => 'Logged out.']);
     }
 
+    /**
+     * Destroy
+     *
+     * Only the signed-in user. Password accounts require password; Google-only accounts require confirmation DELETE.
+     *
+     * @group Authentication
+     * @authenticated
+     * @response 401 {"message":"Unauthenticated."}
+     * @response 403 {"message":"Forbidden."}
+     */
     public function destroy(DeleteAccountRequest $request): JsonResponse
     {
         $user = $request->user();

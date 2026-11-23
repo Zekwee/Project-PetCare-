@@ -23,12 +23,32 @@ use Illuminate\Validation\ValidationException;
 
 class HouseholdController extends Controller
 {
+    /**
+     * Index
+     *
+     * Only households the signed-in user belongs to.
+     *
+     * @group Households
+     * @authenticated
+     * @response 401 {"message":"Unauthenticated."}
+     * @response 403 {"message":"Forbidden."}
+     */
     public function index(Request $request)
     {
         return HouseholdResource::collection($request->user()->households()->withCount(['members', 'pets'])->get())
             ->additional(['current_household_id' => $request->user()->activeHousehold()?->id]);
     }
 
+    /**
+     * Store
+     *
+     * Any authenticated user may create a household and becomes its owner.
+     *
+     * @group Households
+     * @authenticated
+     * @response 401 {"message":"Unauthenticated."}
+     * @response 403 {"message":"Forbidden."}
+     */
     public function store(StoreHouseholdRequest $request): JsonResponse
     {
         $household = Household::create($request->validated());
@@ -38,6 +58,16 @@ class HouseholdController extends Controller
         return (new HouseholdResource($household))->response()->setStatusCode(201);
     }
 
+    /**
+     * Switch
+     *
+     * HouseholdPolicy view: membership of the selected household is required.
+     *
+     * @group Households
+     * @authenticated
+     * @response 401 {"message":"Unauthenticated."}
+     * @response 403 {"message":"Forbidden."}
+     */
     public function switch(Request $request, Household $household): HouseholdResource
     {
         $this->authorize('view', $household);
@@ -46,11 +76,31 @@ class HouseholdController extends Controller
         return new HouseholdResource($household->loadCount(['members', 'pets']));
     }
 
+    /**
+     * Members
+     *
+     * Lists members of the active household.
+     *
+     * @group Households
+     * @authenticated
+     * @response 401 {"message":"Unauthenticated."}
+     * @response 403 {"message":"Forbidden."}
+     */
     public function members(Request $request)
     {
         return HouseholdMemberResource::collection($this->household($request)->members()->get());
     }
 
+    /**
+     * Add member
+     *
+     * Active household owner only. Verified email required. Sends an invitation; it does not silently add a member.
+     *
+     * @group Households
+     * @authenticated
+     * @response 401 {"message":"Unauthenticated."}
+     * @response 403 {"message":"Forbidden."}
+     */
     public function addMember(AddMemberRequest $request): JsonResponse
     {
         $household = $this->household($request);
@@ -79,6 +129,16 @@ class HouseholdController extends Controller
         return response()->json(['invited' => true, 'email' => $email], 201);
     }
 
+    /**
+     * Remove member
+     *
+     * Active household owner only. Cannot remove yourself or another owner.
+     *
+     * @group Households
+     * @authenticated
+     * @response 401 {"message":"Unauthenticated."}
+     * @response 403 {"message":"Forbidden."}
+     */
     public function removeMember(Request $request, User $user): JsonResponse
     {
         $household = $this->household($request);
@@ -105,6 +165,16 @@ class HouseholdController extends Controller
         return response()->json(['removed' => true]);
     }
 
+    /**
+     * Create invite
+     *
+     * Active household owner only. Verified email required. Returns a code/QR payload; does not send an email.
+     *
+     * @group Households
+     * @authenticated
+     * @response 401 {"message":"Unauthenticated."}
+     * @response 403 {"message":"Forbidden."}
+     */
     public function createInvite(Request $request): JsonResponse
     {
         $household = $this->household($request);
@@ -126,6 +196,16 @@ class HouseholdController extends Controller
         ], 201);
     }
 
+    /**
+     * Preview invite
+     *
+     * Verified email required. Preview only; does not join the household.
+     *
+     * @group Households
+     * @authenticated
+     * @response 401 {"message":"Unauthenticated."}
+     * @response 403 {"message":"Forbidden."}
+     */
     public function previewInvite(Request $request, OcrService $ocr): JsonResponse
     {
         $request->validate([
@@ -170,6 +250,16 @@ class HouseholdController extends Controller
         ]);
     }
 
+    /**
+     * Accept invite
+     *
+     * Explicit consent using a valid, single-use, unexpired invite; accepts the role stored with the invite.
+     *
+     * @group Households
+     * @authenticated
+     * @response 401 {"message":"Unauthenticated."}
+     * @response 403 {"message":"Forbidden."}
+     */
     public function acceptInvite(Request $request): JsonResponse
     {
         $request->validate([

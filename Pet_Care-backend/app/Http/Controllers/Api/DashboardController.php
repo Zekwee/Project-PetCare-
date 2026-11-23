@@ -16,6 +16,16 @@ use Illuminate\Support\Facades\Cache;
 
 class DashboardController extends Controller
 {
+    /**
+     * __invoke
+     *
+     * Only data belonging to the signed-in user or their active household. Household roles do not grant access to other households.
+     *
+     * @group Dashboard
+     * @authenticated
+     * @response 401 {"message":"Unauthenticated."}
+     * @response 403 {"message":"Forbidden."}
+     */
     public function __invoke(Request $request, GamificationService $gamification, CareFeed $care)
     {
         $household = $this->household($request);

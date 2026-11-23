@@ -11,6 +11,16 @@ use Illuminate\Validation\Rule;
 
 class CareController extends Controller
 {
+    /**
+     * Upcoming
+     *
+     * Only data belonging to the signed-in user or their active household. Household roles do not grant access to other households.
+     *
+     * @group Care Feed
+     * @authenticated
+     * @response 401 {"message":"Unauthenticated."}
+     * @response 403 {"message":"Forbidden."}
+     */
     public function upcoming(Request $request, CareFeed $feed): JsonResponse
     {
         $filters = $request->validate([
@@ -23,6 +33,16 @@ class CareController extends Controller
         return response()->json($feed->upcoming($this->household($request), $request->user(), $filters, $filters['per_page'] ?? 20));
     }
 
+    /**
+     * Recent
+     *
+     * Only data belonging to the signed-in user or their active household. Household roles do not grant access to other households.
+     *
+     * @group Care Feed
+     * @authenticated
+     * @response 401 {"message":"Unauthenticated."}
+     * @response 403 {"message":"Forbidden."}
+     */
     public function recent(Request $request, CareFeed $feed): JsonResponse
     {
         $filters = $request->validate([

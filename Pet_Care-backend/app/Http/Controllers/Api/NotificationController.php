@@ -14,6 +14,16 @@ use Illuminate\Support\Collection;
 
 class NotificationController extends Controller
 {
+    /**
+     * Index
+     *
+     * Only notifications belonging to the signed-in user.
+     *
+     * @group Notifications
+     * @authenticated
+     * @response 401 {"message":"Unauthenticated."}
+     * @response 403 {"message":"Forbidden."}
+     */
     public function index(Request $request): JsonResponse
     {
         $rows = $request->user()->appNotifications()->whereNotNull('key')->latest()->limit(100)->get();
@@ -32,6 +42,16 @@ class NotificationController extends Controller
         ]);
     }
 
+    /**
+     * Read
+     *
+     * The notification must belong to the signed-in user.
+     *
+     * @group Notifications
+     * @authenticated
+     * @response 401 {"message":"Unauthenticated."}
+     * @response 403 {"message":"Forbidden."}
+     */
     public function read(Request $request, AppNotification $notification): JsonResponse
     {
         abort_unless($notification->user_id === $request->user()->id, 403);
@@ -40,6 +60,16 @@ class NotificationController extends Controller
         return response()->json(['ok' => true]);
     }
 
+    /**
+     * Read all
+     *
+     * Marks only the signed-in user notifications read.
+     *
+     * @group Notifications
+     * @authenticated
+     * @response 401 {"message":"Unauthenticated."}
+     * @response 403 {"message":"Forbidden."}
+     */
     public function readAll(Request $request): JsonResponse
     {
         $request->user()->appNotifications()->whereNull('read_at')->update(['read_at' => now()]);

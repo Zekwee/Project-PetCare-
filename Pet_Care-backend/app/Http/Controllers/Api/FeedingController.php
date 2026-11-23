@@ -12,6 +12,16 @@ use Illuminate\Http\JsonResponse;
 
 class FeedingController extends Controller
 {
+    /**
+     * Index
+     *
+     * Resource household membership required through the corresponding view/update Policy. Owner, caregiver and helper members may perform this operation.
+     *
+     * @group Feedings
+     * @authenticated
+     * @response 401 {"message":"Unauthenticated."}
+     * @response 403 {"message":"Forbidden."}
+     */
     public function index(Pet $pet)
     {
         $this->authorize('view', $pet);
@@ -19,6 +29,16 @@ class FeedingController extends Controller
         return FeedingLogResource::collection($pet->feedingLogs()->with('user')->latest('fed_at')->paginate(20));
     }
 
+    /**
+     * Store
+     *
+     * Resource household membership required through the corresponding view/update Policy. Owner, caregiver and helper members may perform this operation.
+     *
+     * @group Feedings
+     * @authenticated
+     * @response 401 {"message":"Unauthenticated."}
+     * @response 403 {"message":"Forbidden."}
+     */
     public function store(StoreFeedingRequest $request, Pet $pet, FeedingService $feeding, GamificationService $gamification): JsonResponse
     {
         $this->authorize('update', $pet);

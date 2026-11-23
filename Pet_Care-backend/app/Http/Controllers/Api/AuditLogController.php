@@ -8,6 +8,16 @@ use Illuminate\Http\Request;
 
 class AuditLogController extends Controller
 {
+    /**
+     * Index
+     *
+     * Active household owner only. Excludes authentication events. Household selection cannot be overridden by query parameters.
+     *
+     * @group Audit Logs
+     * @authenticated
+     * @response 401 {"message":"Unauthenticated."}
+     * @response 403 {"message":"Forbidden."}
+     */
     public function index(Request $request)
     {
         $data = $request->validate(['per_page' => ['sometimes', 'integer', 'between:1,100']]);
@@ -19,6 +29,16 @@ class AuditLogController extends Controller
             ->where('action', 'not like', 'auth.%')->latest('id')->paginate($data['per_page'] ?? 25);
     }
 
+    /**
+     * Authentication
+     *
+     * Only personal authentication/profile events. Cannot query another user. Anonymous failed logins are not exposed.
+     *
+     * @group Audit Logs
+     * @authenticated
+     * @response 401 {"message":"Unauthenticated."}
+     * @response 403 {"message":"Forbidden."}
+     */
     public function authentication(Request $request)
     {
         $data = $request->validate(['per_page' => ['sometimes', 'integer', 'between:1,100']]);

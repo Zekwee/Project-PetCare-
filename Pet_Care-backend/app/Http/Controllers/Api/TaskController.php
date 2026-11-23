@@ -23,6 +23,16 @@ class TaskController extends Controller
 
     private const DB_FORMAT = 'Y-m-d H:i:s';
 
+    /**
+     * Index
+     *
+     * All active-household members (owner, caregiver, helper). Lists and creation are scoped to the active household.
+     *
+     * @group Care Tasks
+     * @authenticated
+     * @response 401 {"message":"Unauthenticated."}
+     * @response 403 {"message":"Forbidden."}
+     */
     public function index(Request $request, TaskFilter $filters)
     {
         $request->validate(['page' => ['sometimes', 'integer', 'min:1'], 'per_page' => ['sometimes', 'integer', 'between:1,250']]);
@@ -40,6 +50,16 @@ class TaskController extends Controller
         return CareTaskResource::collection($query->paginate(min((int) $request->query('per_page', 50), 250)));
     }
 
+    /**
+     * Store
+     *
+     * All active-household members (owner, caregiver, helper). Lists and creation are scoped to the active household.
+     *
+     * @group Care Tasks
+     * @authenticated
+     * @response 401 {"message":"Unauthenticated."}
+     * @response 403 {"message":"Forbidden."}
+     */
     public function store(StoreTaskRequest $request, CareScheduleValidator $validator): JsonResponse
     {
         $plan = $this->plan($request, $validator);
@@ -71,6 +91,16 @@ class TaskController extends Controller
     }
 
     /** Dry run of {@see store()}: reports guidance and duplicates without saving anything. */
+    /**
+     * Check
+     *
+     * Resource household membership required through the corresponding view/update Policy. Owner, caregiver and helper members may perform this operation.
+     *
+     * @group Care Tasks
+     * @authenticated
+     * @response 401 {"message":"Unauthenticated."}
+     * @response 403 {"message":"Forbidden."}
+     */
     public function check(StoreTaskRequest $request, CareScheduleValidator $validator): JsonResponse
     {
         $plan = $this->plan($request, $validator, $request->integer('task_id') ?: null);
@@ -138,6 +168,16 @@ class TaskController extends Controller
         return response()->json(['message' => $blocking->first()['message'], 'code' => 'schedule_warning', 'warnings' => $warnings], 409);
     }
 
+    /**
+     * Show
+     *
+     * Resource household membership required through the corresponding view/update Policy. Owner, caregiver and helper members may perform this operation.
+     *
+     * @group Care Tasks
+     * @authenticated
+     * @response 401 {"message":"Unauthenticated."}
+     * @response 403 {"message":"Forbidden."}
+     */
     public function show(CareTask $task): CareTaskResource
     {
         $this->authorize('view', $task);
@@ -145,6 +185,16 @@ class TaskController extends Controller
         return new CareTaskResource($task->load(self::WITH));
     }
 
+    /**
+     * Update
+     *
+     * Resource household membership required through the corresponding view/update Policy. Owner, caregiver and helper members may perform this operation.
+     *
+     * @group Care Tasks
+     * @authenticated
+     * @response 401 {"message":"Unauthenticated."}
+     * @response 403 {"message":"Forbidden."}
+     */
     public function update(UpdateTaskRequest $request, CareTask $task, CareScheduleValidator $validator): CareTaskResource|JsonResponse
     {
         $this->authorize('update', $task);
@@ -164,6 +214,16 @@ class TaskController extends Controller
         return new CareTaskResource($task->load(self::WITH));
     }
 
+    /**
+     * Destroy
+     *
+     * Resource Policy delete: owner or caregiver of the resource household. Helpers cannot delete this resource.
+     *
+     * @group Care Tasks
+     * @authenticated
+     * @response 401 {"message":"Unauthenticated."}
+     * @response 403 {"message":"Forbidden."}
+     */
     public function destroy(Request $request, CareTask $task): JsonResponse
     {
         $this->authorize('delete', $task);
@@ -193,6 +253,16 @@ class TaskController extends Controller
         return response()->json(null, 204);
     }
 
+    /**
+     * Complete
+     *
+     * Resource household membership required through the corresponding view/update Policy. Owner, caregiver and helper members may perform this operation.
+     *
+     * @group Care Tasks
+     * @authenticated
+     * @response 401 {"message":"Unauthenticated."}
+     * @response 403 {"message":"Forbidden."}
+     */
     public function complete(Request $request, CareTask $task, TaskCompletionService $completer): JsonResponse
     {
         $this->authorize('update', $task);

@@ -10,7 +10,7 @@
     ],
     "info": {
         "name": "PetCare+ API",
-        "_postman_id": "b416cb0a-a96d-4d5f-80e4-6c123a857a7b",
+        "_postman_id": "9a495cb7-5a2c-4ce3-ba7c-12022af59d75",
         "description": "Laravel 13 and Sanctum API. Permissions are enforced by household membership, owner checks and model Policies. Tokens currently use default Sanctum abilities; granular token scopes are not enforced.",
         "schema": "https:\/\/schema.getpostman.com\/json\/collection\/v2.1.0\/collection.json"
     },
@@ -510,7 +510,7 @@
                                 },
                                 {
                                     "key": "remove_cover",
-                                    "value": "1",
+                                    "value": "",
                                     "type": "text",
                                     "description": ""
                                 },
@@ -948,7 +948,7 @@
                                 },
                                 {
                                     "key": "remove_photo",
-                                    "value": "1",
+                                    "value": "",
                                     "type": "text",
                                     "description": ""
                                 },
@@ -1275,7 +1275,7 @@
                         ],
                         "body": {
                             "mode": "raw",
-                            "raw": "{\"pet_id\":16,\"assigned_user_id\":16,\"type\":\"water\",\"title\":\"n\",\"due_at\":\"2026-11-23T06:51:16\",\"auto_remind\":false,\"acknowledge_warnings\":true,\"task_id\":16,\"repeat\":\"once\",\"repeat_days\":[1]}"
+                            "raw": "{\"pet_id\":16,\"assigned_user_id\":16,\"type\":\"water\",\"title\":\"n\",\"due_at\":\"2026-11-23T13:04:32\",\"auto_remind\":false,\"acknowledge_warnings\":false,\"task_id\":16,\"repeat\":\"twice\",\"repeat_days\":[1]}"
                         },
                         "description": "Resource household membership required through the corresponding view\/update Policy. Owner, caregiver and helper members may perform this operation."
                     },
@@ -1357,7 +1357,7 @@
                         ],
                         "body": {
                             "mode": "raw",
-                            "raw": "{\"pet_id\":16,\"assigned_user_id\":16,\"type\":\"feeding\",\"title\":\"n\",\"due_at\":\"2026-11-23T06:51:16\",\"auto_remind\":true,\"acknowledge_warnings\":true,\"task_id\":16,\"repeat\":\"twice\",\"repeat_days\":[1]}"
+                            "raw": "{\"pet_id\":16,\"assigned_user_id\":16,\"type\":\"records\",\"title\":\"n\",\"due_at\":\"2026-11-23T13:04:32\",\"auto_remind\":true,\"acknowledge_warnings\":false,\"task_id\":16,\"repeat\":\"daily\",\"repeat_days\":[1]}"
                         },
                         "description": "All active-household members (owner, caregiver, helper). Lists and creation are scoped to the active household."
                     },
@@ -1388,7 +1388,7 @@
                                 {
                                     "id": "id",
                                     "key": "id",
-                                    "value": 16,
+                                    "value": 1,
                                     "description": "The ID of the task."
                                 }
                             ]
@@ -1434,7 +1434,7 @@
                                 {
                                     "id": "id",
                                     "key": "id",
-                                    "value": 16,
+                                    "value": 1,
                                     "description": "The ID of the task."
                                 }
                             ]
@@ -1452,7 +1452,7 @@
                         ],
                         "body": {
                             "mode": "raw",
-                            "raw": "{\"pet_id\":16,\"assigned_user_id\":16,\"type\":\"medication\",\"title\":\"n\",\"due_at\":\"2026-11-23T06:51:16\",\"acknowledge_warnings\":false}"
+                            "raw": "{\"pet_id\":16,\"assigned_user_id\":16,\"type\":\"medication\",\"title\":\"n\",\"due_at\":\"2026-11-23T13:04:32\",\"acknowledge_warnings\":true}"
                         },
                         "description": "Resource household membership required through the corresponding view\/update Policy. Owner, caregiver and helper members may perform this operation."
                     },
@@ -1483,7 +1483,7 @@
                                 {
                                     "id": "id",
                                     "key": "id",
-                                    "value": 16,
+                                    "value": 1,
                                     "description": "The ID of the task."
                                 }
                             ]
@@ -1529,7 +1529,7 @@
                                 {
                                     "id": "task_id",
                                     "key": "task_id",
-                                    "value": 16,
+                                    "value": 1,
                                     "description": "The ID of the task."
                                 }
                             ]
@@ -1585,7 +1585,7 @@
                         ],
                         "body": {
                             "mode": "raw",
-                            "raw": "{\"pet_id\":16,\"assigned_user_id\":16,\"type\":\"grooming\",\"title\":\"n\",\"due_at\":\"2026-11-23T06:51:17\",\"auto_remind\":false,\"acknowledge_warnings\":false,\"task_id\":16,\"repeat\":\"custom\",\"repeat_days\":[1]}"
+                            "raw": "{\"pet_id\":16,\"assigned_user_id\":16,\"type\":\"feeding\",\"title\":\"n\",\"due_at\":\"2026-11-23T13:04:32\",\"auto_remind\":false,\"acknowledge_warnings\":false,\"task_id\":16,\"repeat\":\"weekdays\",\"repeat_days\":[1]}"
                         },
                         "description": "Resource household membership required through the corresponding view\/update Policy. Owner, caregiver and helper members may perform this operation."
                     },
@@ -1667,7 +1667,7 @@
                         ],
                         "body": {
                             "mode": "raw",
-                            "raw": "{\"pet_id\":16,\"assigned_user_id\":16,\"type\":\"records\",\"title\":\"n\",\"due_at\":\"2026-11-23T06:51:17\",\"auto_remind\":true,\"acknowledge_warnings\":false,\"task_id\":16,\"repeat\":\"twice\",\"repeat_days\":[1]}"
+                            "raw": "{\"pet_id\":16,\"assigned_user_id\":16,\"type\":\"records\",\"title\":\"n\",\"due_at\":\"2026-11-23T13:04:32\",\"auto_remind\":true,\"acknowledge_warnings\":false,\"task_id\":16,\"repeat\":\"custom\",\"repeat_days\":[1]}"
                         },
                         "description": "All active-household members (owner, caregiver, helper). Lists and creation are scoped to the active household."
                     },
@@ -1698,7 +1698,7 @@
                                 {
                                     "id": "id",
                                     "key": "id",
-                                    "value": 16,
+                                    "value": 1,
                                     "description": "The ID of the task."
                                 }
                             ]
@@ -1744,7 +1744,7 @@
                                 {
                                     "id": "id",
                                     "key": "id",
-                                    "value": 16,
+                                    "value": 1,
                                     "description": "The ID of the task."
                                 }
                             ]
@@ -1762,7 +1762,7 @@
                         ],
                         "body": {
                             "mode": "raw",
-                            "raw": "{\"pet_id\":16,\"assigned_user_id\":16,\"type\":\"medication\",\"title\":\"n\",\"due_at\":\"2026-11-23T06:51:17\",\"acknowledge_warnings\":false}"
+                            "raw": "{\"pet_id\":16,\"assigned_user_id\":16,\"type\":\"medication\",\"title\":\"n\",\"due_at\":\"2026-11-23T13:04:32\",\"acknowledge_warnings\":true}"
                         },
                         "description": "Resource household membership required through the corresponding view\/update Policy. Owner, caregiver and helper members may perform this operation."
                     },
@@ -1793,7 +1793,7 @@
                                 {
                                     "id": "id",
                                     "key": "id",
-                                    "value": 16,
+                                    "value": 1,
                                     "description": "The ID of the task."
                                 }
                             ]
@@ -1839,7 +1839,7 @@
                                 {
                                     "id": "task_id",
                                     "key": "task_id",
-                                    "value": 16,
+                                    "value": 1,
                                     "description": "The ID of the task."
                                 }
                             ]
@@ -1973,7 +1973,7 @@
                                 {
                                     "id": "pet_id",
                                     "key": "pet_id",
-                                    "value": 16,
+                                    "value": 1,
                                     "description": "The ID of the pet."
                                 }
                             ]
@@ -2019,7 +2019,7 @@
                                 {
                                     "id": "pet_id",
                                     "key": "pet_id",
-                                    "value": 16,
+                                    "value": 1,
                                     "description": "The ID of the pet."
                                 }
                             ]
@@ -2037,7 +2037,7 @@
                         ],
                         "body": {
                             "mode": "raw",
-                            "raw": "{\"force\":false}"
+                            "raw": "{\"force\":true}"
                         },
                         "description": "Resource household membership required through the corresponding view\/update Policy. Owner, caregiver and helper members may perform this operation."
                     },
@@ -2068,7 +2068,7 @@
                                 {
                                     "id": "pet_id",
                                     "key": "pet_id",
-                                    "value": 16,
+                                    "value": 1,
                                     "description": "The ID of the pet."
                                 }
                             ]
@@ -2114,7 +2114,7 @@
                                 {
                                     "id": "pet_id",
                                     "key": "pet_id",
-                                    "value": 16,
+                                    "value": 1,
                                     "description": "The ID of the pet."
                                 }
                             ]
@@ -2248,7 +2248,7 @@
                                 {
                                     "id": "household_id",
                                     "key": "household_id",
-                                    "value": 16,
+                                    "value": 1,
                                     "description": "The ID of the household."
                                 }
                             ]
@@ -2477,7 +2477,7 @@
                         ],
                         "body": {
                             "mode": "raw",
-                            "raw": "{\"email\":\"gbailey@example.net\",\"role\":\"helper\"}"
+                            "raw": "{\"email\":\"gbailey@example.net\",\"role\":\"caregiver\"}"
                         },
                         "description": "Active household owner only. Verified email required. Sends an invitation; it does not silently add a member."
                     },
@@ -2508,7 +2508,7 @@
                                 {
                                     "id": "user_id",
                                     "key": "user_id",
-                                    "value": 16,
+                                    "value": 1,
                                     "description": "The ID of the user."
                                 }
                             ]
@@ -2633,7 +2633,7 @@
                                 {
                                     "id": "household_id",
                                     "key": "household_id",
-                                    "value": 16,
+                                    "value": 1,
                                     "description": "The ID of the household."
                                 }
                             ]
@@ -2862,7 +2862,7 @@
                         ],
                         "body": {
                             "mode": "raw",
-                            "raw": "{\"email\":\"gbailey@example.net\",\"role\":\"caregiver\"}"
+                            "raw": "{\"email\":\"gbailey@example.net\",\"role\":\"helper\"}"
                         },
                         "description": "Active household owner only. Verified email required. Sends an invitation; it does not silently add a member."
                     },
@@ -2893,7 +2893,7 @@
                                 {
                                     "id": "user_id",
                                     "key": "user_id",
-                                    "value": 16,
+                                    "value": 1,
                                     "description": "The ID of the user."
                                 }
                             ]
@@ -2945,7 +2945,7 @@
                                 {
                                     "id": "record_id",
                                     "key": "record_id",
-                                    "value": 16,
+                                    "value": 1,
                                     "description": "The ID of the record."
                                 }
                             ]
@@ -2988,7 +2988,7 @@
                                 {
                                     "id": "pet_id",
                                     "key": "pet_id",
-                                    "value": 16,
+                                    "value": 1,
                                     "description": "The ID of the pet."
                                 }
                             ]
@@ -3031,7 +3031,7 @@
                                 {
                                     "id": "pet_id",
                                     "key": "pet_id",
-                                    "value": 16,
+                                    "value": 1,
                                     "description": "The ID of the pet."
                                 }
                             ]
@@ -3077,7 +3077,7 @@
                                 {
                                     "id": "pet_id",
                                     "key": "pet_id",
-                                    "value": 16,
+                                    "value": 1,
                                     "description": "The ID of the pet."
                                 }
                             ]
@@ -3109,8 +3109,14 @@
                                     "description": "Must not be greater than 150 characters."
                                 },
                                 {
+                                    "key": "vaccine_name",
+                                    "value": "g",
+                                    "type": "text",
+                                    "description": "Must not be greater than 150 characters."
+                                },
+                                {
                                     "key": "date",
-                                    "value": "2026-11-23T06:51:16",
+                                    "value": "2026-11-23T13:04:32",
                                     "type": "text",
                                     "description": "Must be a valid date."
                                 },
@@ -3174,7 +3180,7 @@
                                 {
                                     "id": "pet_id",
                                     "key": "pet_id",
-                                    "value": 16,
+                                    "value": 1,
                                     "description": "The ID of the pet."
                                 }
                             ]
@@ -3229,7 +3235,7 @@
                                 {
                                     "id": "pet_id",
                                     "key": "pet_id",
-                                    "value": 16,
+                                    "value": 1,
                                     "description": "The ID of the pet."
                                 }
                             ]
@@ -3275,7 +3281,7 @@
                                 {
                                     "id": "record_id",
                                     "key": "record_id",
-                                    "value": 16,
+                                    "value": 1,
                                     "description": "The ID of the record."
                                 }
                             ]
@@ -3321,7 +3327,7 @@
                                 {
                                     "id": "record_id",
                                     "key": "record_id",
-                                    "value": 16,
+                                    "value": 1,
                                     "description": "The ID of the record."
                                 }
                             ]
@@ -3353,32 +3359,38 @@
                                     "description": "Must not be greater than 150 characters."
                                 },
                                 {
-                                    "key": "date",
-                                    "value": "2026-11-23T06:51:17",
-                                    "type": "text",
-                                    "description": "Must be a valid date."
-                                },
-                                {
-                                    "key": "next_due_date",
-                                    "value": "2026-11-23T06:51:17",
-                                    "type": "text",
-                                    "description": "Must be a valid date."
-                                },
-                                {
-                                    "key": "vet_name",
+                                    "key": "vaccine_name",
                                     "value": "g",
                                     "type": "text",
                                     "description": "Must not be greater than 150 characters."
                                 },
                                 {
-                                    "key": "clinic_name",
+                                    "key": "date",
+                                    "value": "2026-11-23T13:04:32",
+                                    "type": "text",
+                                    "description": "Must be a valid date."
+                                },
+                                {
+                                    "key": "next_due_date",
+                                    "value": "2026-11-23T13:04:32",
+                                    "type": "text",
+                                    "description": "Must be a valid date."
+                                },
+                                {
+                                    "key": "vet_name",
                                     "value": "z",
                                     "type": "text",
                                     "description": "Must not be greater than 150 characters."
                                 },
                                 {
-                                    "key": "raw_text",
+                                    "key": "clinic_name",
                                     "value": "m",
+                                    "type": "text",
+                                    "description": "Must not be greater than 150 characters."
+                                },
+                                {
+                                    "key": "raw_text",
+                                    "value": "i",
                                     "type": "text",
                                     "description": "Must not be greater than 10000 characters."
                                 },
@@ -3423,7 +3435,7 @@
                                 {
                                     "id": "record_id",
                                     "key": "record_id",
-                                    "value": 16,
+                                    "value": 1,
                                     "description": "The ID of the record."
                                 }
                             ]
@@ -3469,7 +3481,7 @@
                                 {
                                     "id": "record_id",
                                     "key": "record_id",
-                                    "value": 16,
+                                    "value": 1,
                                     "description": "The ID of the record."
                                 }
                             ]
@@ -3512,7 +3524,7 @@
                                 {
                                     "id": "pet_id",
                                     "key": "pet_id",
-                                    "value": 16,
+                                    "value": 1,
                                     "description": "The ID of the pet."
                                 }
                             ]
@@ -3555,7 +3567,7 @@
                                 {
                                     "id": "pet_id",
                                     "key": "pet_id",
-                                    "value": 16,
+                                    "value": 1,
                                     "description": "The ID of the pet."
                                 }
                             ]
@@ -3601,7 +3613,7 @@
                                 {
                                     "id": "pet_id",
                                     "key": "pet_id",
-                                    "value": 16,
+                                    "value": 1,
                                     "description": "The ID of the pet."
                                 }
                             ]
@@ -3633,8 +3645,14 @@
                                     "description": "Must not be greater than 150 characters."
                                 },
                                 {
+                                    "key": "vaccine_name",
+                                    "value": "g",
+                                    "type": "text",
+                                    "description": "Must not be greater than 150 characters."
+                                },
+                                {
                                     "key": "date",
-                                    "value": "2026-11-23T06:51:17",
+                                    "value": "2026-11-23T13:04:32",
                                     "type": "text",
                                     "description": "Must be a valid date."
                                 },
@@ -3698,7 +3716,7 @@
                                 {
                                     "id": "pet_id",
                                     "key": "pet_id",
-                                    "value": 16,
+                                    "value": 1,
                                     "description": "The ID of the pet."
                                 }
                             ]
@@ -3753,7 +3771,7 @@
                                 {
                                     "id": "pet_id",
                                     "key": "pet_id",
-                                    "value": 16,
+                                    "value": 1,
                                     "description": "The ID of the pet."
                                 }
                             ]
@@ -3799,7 +3817,7 @@
                                 {
                                     "id": "record_id",
                                     "key": "record_id",
-                                    "value": 16,
+                                    "value": 1,
                                     "description": "The ID of the record."
                                 }
                             ]
@@ -3845,7 +3863,7 @@
                                 {
                                     "id": "record_id",
                                     "key": "record_id",
-                                    "value": 16,
+                                    "value": 1,
                                     "description": "The ID of the record."
                                 }
                             ]
@@ -3877,32 +3895,38 @@
                                     "description": "Must not be greater than 150 characters."
                                 },
                                 {
-                                    "key": "date",
-                                    "value": "2026-11-23T06:51:17",
-                                    "type": "text",
-                                    "description": "Must be a valid date."
-                                },
-                                {
-                                    "key": "next_due_date",
-                                    "value": "2026-11-23T06:51:17",
-                                    "type": "text",
-                                    "description": "Must be a valid date."
-                                },
-                                {
-                                    "key": "vet_name",
+                                    "key": "vaccine_name",
                                     "value": "g",
                                     "type": "text",
                                     "description": "Must not be greater than 150 characters."
                                 },
                                 {
-                                    "key": "clinic_name",
+                                    "key": "date",
+                                    "value": "2026-11-23T13:04:32",
+                                    "type": "text",
+                                    "description": "Must be a valid date."
+                                },
+                                {
+                                    "key": "next_due_date",
+                                    "value": "2026-11-23T13:04:32",
+                                    "type": "text",
+                                    "description": "Must be a valid date."
+                                },
+                                {
+                                    "key": "vet_name",
                                     "value": "z",
                                     "type": "text",
                                     "description": "Must not be greater than 150 characters."
                                 },
                                 {
-                                    "key": "raw_text",
+                                    "key": "clinic_name",
                                     "value": "m",
+                                    "type": "text",
+                                    "description": "Must not be greater than 150 characters."
+                                },
+                                {
+                                    "key": "raw_text",
+                                    "value": "i",
                                     "type": "text",
                                     "description": "Must not be greater than 10000 characters."
                                 },
@@ -3947,7 +3971,7 @@
                                 {
                                     "id": "record_id",
                                     "key": "record_id",
-                                    "value": 16,
+                                    "value": 1,
                                     "description": "The ID of the record."
                                 }
                             ]
@@ -4047,7 +4071,7 @@
                         ],
                         "body": {
                             "mode": "raw",
-                            "raw": "{\"feeding\":false,\"medication\":false,\"weekly_summary\":true}"
+                            "raw": "{\"feeding\":false,\"medication\":true,\"vaccination\":false,\"weekly_summary\":false}"
                         },
                         "description": "Only data belonging to the signed-in user or their active household. Household roles do not grant access to other households."
                     },
@@ -4208,7 +4232,7 @@
                         ],
                         "body": {
                             "mode": "raw",
-                            "raw": "{\"feeding\":false,\"medication\":false,\"weekly_summary\":false}"
+                            "raw": "{\"feeding\":false,\"medication\":true,\"vaccination\":false,\"weekly_summary\":false}"
                         },
                         "description": "Only data belonging to the signed-in user or their active household. Household roles do not grant access to other households."
                     },
@@ -4403,7 +4427,7 @@
                                 {
                                     "id": "notification_id",
                                     "key": "notification_id",
-                                    "value": 16,
+                                    "value": 12,
                                     "description": "The ID of the notification."
                                 }
                             ]
@@ -4525,7 +4549,7 @@
                                 {
                                     "id": "notification_id",
                                     "key": "notification_id",
-                                    "value": 16,
+                                    "value": 12,
                                     "description": "The ID of the notification."
                                 }
                             ]
@@ -4615,7 +4639,7 @@
                                 {
                                     "id": "conversation_id",
                                     "key": "conversation_id",
-                                    "value": 16,
+                                    "value": 1,
                                     "description": "The ID of the conversation."
                                 }
                             ]
@@ -4671,7 +4695,7 @@
                         ],
                         "body": {
                             "mode": "raw",
-                            "raw": "{\"text\":\"b\",\"conversation_id\":16,\"confirm\":{\"id\":\"n\",\"tool\":\"architecto\",\"approved\":false}}"
+                            "raw": "{\"text\":\"b\",\"conversation_id\":16,\"confirm\":{\"id\":\"n\",\"tool\":\"architecto\",\"approved\":true}}"
                         },
                         "description": "Verified email required. Household context is scoped to the signed-in user. Write tools require explicit confirmation and revalidate resource access with Policies."
                     },
@@ -4740,7 +4764,7 @@
                                 {
                                     "id": "conversation_id",
                                     "key": "conversation_id",
-                                    "value": 16,
+                                    "value": 1,
                                     "description": "The ID of the conversation."
                                 }
                             ]
@@ -4796,9 +4820,193 @@
                         ],
                         "body": {
                             "mode": "raw",
-                            "raw": "{\"text\":\"b\",\"conversation_id\":16,\"confirm\":{\"id\":\"n\",\"tool\":\"architecto\",\"approved\":false}}"
+                            "raw": "{\"text\":\"b\",\"conversation_id\":16,\"confirm\":{\"id\":\"n\",\"tool\":\"architecto\",\"approved\":true}}"
                         },
                         "description": "Verified email required. Household context is scoped to the signed-in user. Write tools require explicit confirmation and revalidate resource access with Policies."
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 401,
+                            "body": "{\"message\":\"Unauthenticated.\"}",
+                            "name": ""
+                        },
+                        {
+                            "header": [],
+                            "code": 403,
+                            "body": "{\"message\":\"Forbidden.\"}",
+                            "name": ""
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "Pet Passport",
+            "description": "",
+            "item": [
+                {
+                    "name": "Download pet passport",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/pets\/:pet_id\/passport\/download",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/pets\/:pet_id\/passport\/download",
+                            "variable": [
+                                {
+                                    "id": "pet_id",
+                                    "key": "pet_id",
+                                    "value": 1,
+                                    "description": "The ID of the pet."
+                                }
+                            ]
+                        },
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": null,
+                        "description": "Use the complete expiring download_url from the authenticated passport endpoint.\nTreat this signed link as a credential. It does not require a separate bearer token.",
+                        "auth": {
+                            "type": "noauth"
+                        }
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 403,
+                            "body": "{\"message\":\"Forbidden.\"}",
+                            "name": ""
+                        }
+                    ]
+                },
+                {
+                    "name": "Pet passport",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/pets\/:pet_id\/passport",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/pets\/:pet_id\/passport",
+                            "variable": [
+                                {
+                                    "id": "pet_id",
+                                    "key": "pet_id",
+                                    "value": 1,
+                                    "description": "The ID of the pet."
+                                }
+                            ]
+                        },
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": null,
+                        "description": "Household members may view a personal pet passport and obtain its expiring PDF link.\nIt is not an official travel, ownership or veterinary certification."
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 401,
+                            "body": "{\"message\":\"Unauthenticated.\"}",
+                            "name": ""
+                        },
+                        {
+                            "header": [],
+                            "code": 403,
+                            "body": "{\"message\":\"Forbidden.\"}",
+                            "name": ""
+                        }
+                    ]
+                },
+                {
+                    "name": "Download pet passport",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/v1\/pets\/:pet_id\/passport\/download",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/v1\/pets\/:pet_id\/passport\/download",
+                            "variable": [
+                                {
+                                    "id": "pet_id",
+                                    "key": "pet_id",
+                                    "value": 1,
+                                    "description": "The ID of the pet."
+                                }
+                            ]
+                        },
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": null,
+                        "description": "Use the complete expiring download_url from the authenticated passport endpoint.\nTreat this signed link as a credential. It does not require a separate bearer token.",
+                        "auth": {
+                            "type": "noauth"
+                        }
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 403,
+                            "body": "{\"message\":\"Forbidden.\"}",
+                            "name": ""
+                        }
+                    ]
+                },
+                {
+                    "name": "Pet passport",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/v1\/pets\/:pet_id\/passport",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/v1\/pets\/:pet_id\/passport",
+                            "variable": [
+                                {
+                                    "id": "pet_id",
+                                    "key": "pet_id",
+                                    "value": 1,
+                                    "description": "The ID of the pet."
+                                }
+                            ]
+                        },
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": null,
+                        "description": "Household members may view a personal pet passport and obtain its expiring PDF link.\nIt is not an official travel, ownership or veterinary certification."
                     },
                     "response": [
                         {
@@ -4833,7 +5041,7 @@
                                 {
                                     "id": "pet_id",
                                     "key": "pet_id",
-                                    "value": 16,
+                                    "value": 1,
                                     "description": "The ID of the pet."
                                 }
                             ]
@@ -4879,7 +5087,7 @@
                                 {
                                     "id": "pet_id",
                                     "key": "pet_id",
-                                    "value": 16,
+                                    "value": 1,
                                     "description": "The ID of the pet."
                                 }
                             ]
@@ -4934,7 +5142,7 @@
                                 {
                                     "id": "photo_id",
                                     "key": "photo_id",
-                                    "value": 16,
+                                    "value": 1,
                                     "description": "The ID of the photo."
                                 }
                             ]
@@ -4980,7 +5188,7 @@
                                 {
                                     "id": "pet_id",
                                     "key": "pet_id",
-                                    "value": 16,
+                                    "value": 1,
                                     "description": "The ID of the pet."
                                 }
                             ]
@@ -5026,7 +5234,7 @@
                                 {
                                     "id": "pet_id",
                                     "key": "pet_id",
-                                    "value": 16,
+                                    "value": 1,
                                     "description": "The ID of the pet."
                                 }
                             ]
@@ -5081,7 +5289,7 @@
                                 {
                                     "id": "photo_id",
                                     "key": "photo_id",
-                                    "value": 16,
+                                    "value": 1,
                                     "description": "The ID of the photo."
                                 }
                             ]
@@ -5193,7 +5401,7 @@
                                 },
                                 {
                                     "key": "species",
-                                    "value": "other",
+                                    "value": "dog",
                                     "type": "text",
                                     "description": ""
                                 },
@@ -5204,14 +5412,38 @@
                                     "description": "Must not be greater than 100 characters."
                                 },
                                 {
-                                    "key": "birthdate",
-                                    "value": "2022-12-17",
+                                    "key": "birth_year",
+                                    "value": "2022",
                                     "type": "text",
-                                    "description": "Must be a valid date. Must be a date before or equal to <code>today<\/code>."
+                                    "description": "Birth year only; do not send a non-empty legacy birthdate with it. Must be between 1900 and 2026."
+                                },
+                                {
+                                    "key": "sex",
+                                    "value": "male",
+                                    "type": "text",
+                                    "description": ""
+                                },
+                                {
+                                    "key": "color",
+                                    "value": "g",
+                                    "type": "text",
+                                    "description": "Must not be greater than 100 characters."
+                                },
+                                {
+                                    "key": "microchip_number",
+                                    "value": "z",
+                                    "type": "text",
+                                    "description": "Must not be greater than 100 characters."
+                                },
+                                {
+                                    "key": "sterilized",
+                                    "value": "1",
+                                    "type": "text",
+                                    "description": ""
                                 },
                                 {
                                     "key": "weight",
-                                    "value": "22",
+                                    "value": "17",
                                     "type": "text",
                                     "description": "Must be at least 0. Must not be greater than 999."
                                 },
@@ -5251,7 +5483,7 @@
                                 {
                                     "id": "id",
                                     "key": "id",
-                                    "value": 16,
+                                    "value": 1,
                                     "description": "The ID of the pet."
                                 }
                             ]
@@ -5297,7 +5529,7 @@
                                 {
                                     "id": "id",
                                     "key": "id",
-                                    "value": 16,
+                                    "value": 1,
                                     "description": "The ID of the pet."
                                 }
                             ]
@@ -5324,7 +5556,7 @@
                                 },
                                 {
                                     "key": "species",
-                                    "value": "other",
+                                    "value": "dog",
                                     "type": "text",
                                     "description": ""
                                 },
@@ -5335,32 +5567,56 @@
                                     "description": "Must not be greater than 100 characters."
                                 },
                                 {
-                                    "key": "birthdate",
-                                    "value": "2022-12-17",
+                                    "key": "birth_year",
+                                    "value": "2022",
                                     "type": "text",
-                                    "description": "Must be a valid date. Must be a date before or equal to <code>today<\/code>."
+                                    "description": "Birth year only; null clears the stored year and old precise date. Must be between 1900 and 2026."
+                                },
+                                {
+                                    "key": "sex",
+                                    "value": "female",
+                                    "type": "text",
+                                    "description": ""
+                                },
+                                {
+                                    "key": "color",
+                                    "value": "g",
+                                    "type": "text",
+                                    "description": "Must not be greater than 100 characters."
+                                },
+                                {
+                                    "key": "microchip_number",
+                                    "value": "z",
+                                    "type": "text",
+                                    "description": "Must not be greater than 100 characters."
+                                },
+                                {
+                                    "key": "sterilized",
+                                    "value": "",
+                                    "type": "text",
+                                    "description": ""
                                 },
                                 {
                                     "key": "weight",
-                                    "value": "22",
+                                    "value": "17",
                                     "type": "text",
                                     "description": "Must be at least 0. Must not be greater than 999."
                                 },
                                 {
                                     "key": "allergies",
-                                    "value": "g",
+                                    "value": "i",
                                     "type": "text",
                                     "description": "Must not be greater than 500 characters."
                                 },
                                 {
                                     "key": "medications",
-                                    "value": "z",
+                                    "value": "y",
                                     "type": "text",
                                     "description": "Must not be greater than 500 characters."
                                 },
                                 {
                                     "key": "conditions",
-                                    "value": "m",
+                                    "value": "v",
                                     "type": "text",
                                     "description": "Must not be greater than 500 characters."
                                 },
@@ -5405,7 +5661,7 @@
                                 {
                                     "id": "id",
                                     "key": "id",
-                                    "value": 16,
+                                    "value": 1,
                                     "description": "The ID of the pet."
                                 }
                             ]
@@ -5522,14 +5778,38 @@
                                     "description": "Must not be greater than 100 characters."
                                 },
                                 {
-                                    "key": "birthdate",
-                                    "value": "2022-12-17",
+                                    "key": "birth_year",
+                                    "value": "2022",
                                     "type": "text",
-                                    "description": "Must be a valid date. Must be a date before or equal to <code>today<\/code>."
+                                    "description": "Birth year only; do not send a non-empty legacy birthdate with it. Must be between 1900 and 2026."
+                                },
+                                {
+                                    "key": "sex",
+                                    "value": "unknown",
+                                    "type": "text",
+                                    "description": ""
+                                },
+                                {
+                                    "key": "color",
+                                    "value": "g",
+                                    "type": "text",
+                                    "description": "Must not be greater than 100 characters."
+                                },
+                                {
+                                    "key": "microchip_number",
+                                    "value": "z",
+                                    "type": "text",
+                                    "description": "Must not be greater than 100 characters."
+                                },
+                                {
+                                    "key": "sterilized",
+                                    "value": "1",
+                                    "type": "text",
+                                    "description": ""
                                 },
                                 {
                                     "key": "weight",
-                                    "value": "22",
+                                    "value": "17",
                                     "type": "text",
                                     "description": "Must be at least 0. Must not be greater than 999."
                                 },
@@ -5569,7 +5849,7 @@
                                 {
                                     "id": "id",
                                     "key": "id",
-                                    "value": 16,
+                                    "value": 1,
                                     "description": "The ID of the pet."
                                 }
                             ]
@@ -5615,7 +5895,7 @@
                                 {
                                     "id": "id",
                                     "key": "id",
-                                    "value": 16,
+                                    "value": 1,
                                     "description": "The ID of the pet."
                                 }
                             ]
@@ -5642,7 +5922,7 @@
                                 },
                                 {
                                     "key": "species",
-                                    "value": "other",
+                                    "value": "dog",
                                     "type": "text",
                                     "description": ""
                                 },
@@ -5653,32 +5933,56 @@
                                     "description": "Must not be greater than 100 characters."
                                 },
                                 {
-                                    "key": "birthdate",
-                                    "value": "2022-12-17",
+                                    "key": "birth_year",
+                                    "value": "2022",
                                     "type": "text",
-                                    "description": "Must be a valid date. Must be a date before or equal to <code>today<\/code>."
+                                    "description": "Birth year only; null clears the stored year and old precise date. Must be between 1900 and 2026."
+                                },
+                                {
+                                    "key": "sex",
+                                    "value": "female",
+                                    "type": "text",
+                                    "description": ""
+                                },
+                                {
+                                    "key": "color",
+                                    "value": "g",
+                                    "type": "text",
+                                    "description": "Must not be greater than 100 characters."
+                                },
+                                {
+                                    "key": "microchip_number",
+                                    "value": "z",
+                                    "type": "text",
+                                    "description": "Must not be greater than 100 characters."
+                                },
+                                {
+                                    "key": "sterilized",
+                                    "value": "1",
+                                    "type": "text",
+                                    "description": ""
                                 },
                                 {
                                     "key": "weight",
-                                    "value": "22",
+                                    "value": "17",
                                     "type": "text",
                                     "description": "Must be at least 0. Must not be greater than 999."
                                 },
                                 {
                                     "key": "allergies",
-                                    "value": "g",
+                                    "value": "i",
                                     "type": "text",
                                     "description": "Must not be greater than 500 characters."
                                 },
                                 {
                                     "key": "medications",
-                                    "value": "z",
+                                    "value": "y",
                                     "type": "text",
                                     "description": "Must not be greater than 500 characters."
                                 },
                                 {
                                     "key": "conditions",
-                                    "value": "m",
+                                    "value": "v",
                                     "type": "text",
                                     "description": "Must not be greater than 500 characters."
                                 },
@@ -5723,7 +6027,7 @@
                                 {
                                     "id": "id",
                                     "key": "id",
-                                    "value": 16,
+                                    "value": 1,
                                     "description": "The ID of the pet."
                                 }
                             ]

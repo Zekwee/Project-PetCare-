@@ -18,7 +18,9 @@ class NotificationPreferenceController extends Controller
      * Only data belonging to the signed-in user or their active household. Household roles do not grant access to other households.
      *
      * @group Notification Preferences
+     *
      * @authenticated
+     *
      * @response 401 {"message":"Unauthenticated."}
      * @response 403 {"message":"Forbidden."}
      */
@@ -33,7 +35,9 @@ class NotificationPreferenceController extends Controller
      * Only data belonging to the signed-in user or their active household. Household roles do not grant access to other households.
      *
      * @group Notification Preferences
+     *
      * @authenticated
+     *
      * @response 401 {"message":"Unauthenticated."}
      * @response 403 {"message":"Forbidden."}
      */
@@ -50,7 +54,9 @@ class NotificationPreferenceController extends Controller
      * Only data belonging to the signed-in user or their active household. Household roles do not grant access to other households.
      *
      * @group Notification Preferences
+     *
      * @authenticated
+     *
      * @response 401 {"message":"Unauthenticated."}
      * @response 403 {"message":"Forbidden."}
      */
@@ -87,7 +93,9 @@ class NotificationPreferenceController extends Controller
      * Only data belonging to the signed-in user or their active household. Household roles do not grant access to other households.
      *
      * @group Notification Preferences
+     *
      * @authenticated
+     *
      * @response 401 {"message":"Unauthenticated."}
      * @response 403 {"message":"Forbidden."}
      */
@@ -103,6 +111,6 @@ class NotificationPreferenceController extends Controller
     {
         $pref = $request->user()->notificationPreference()->firstOrCreate()->refresh();
 
-        return $pref->only(['feeding', 'medication', 'weekly_summary']);
+        return $pref->only(['feeding', 'medication', 'vaccination', 'weekly_summary']);
     }
 }

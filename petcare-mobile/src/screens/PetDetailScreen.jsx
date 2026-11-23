@@ -27,6 +27,7 @@ import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
 import AddPetSheet from '../components/AddPetSheet';
 import AddTaskSheet from '../components/AddTaskSheet';
 import DigitalHealthCard from '../components/DigitalHealthCard';
+import PetPassportSheet from '../components/PetPassportSheet';
 import HealthInfoSheet from '../components/HealthInfoSheet';
 import MorphingPills from '../components/MorphingPills';
 import { PetPhoto } from '../components/PetCard';
@@ -156,6 +157,7 @@ export default function PetDetailScreen({ route, navigation }) {
   const [tab, setTab] = useState('Overview');
   const tasks = useTasks({ pet_id: petId, ...dayRange(new Date()) }, { enabled: tab === 'Routine' });
   const [editOpen, setEditOpen] = useState(false);
+  const [passportOpen, setPassportOpen] = useState(false);
   const [healthOpen, setHealthOpen] = useState(false);
   const [taskPreset, setTaskPreset] = useState(null);
   const [selectedRecord, setSelectedRecord] = useState(null);
@@ -672,6 +674,7 @@ export default function PetDetailScreen({ route, navigation }) {
                 onScan={() => navigation.navigate('Tabs', { screen: 'Scan', params: { petId } })}
                 onOpenRecord={(r) => setSelectedRecord(r)}
               />
+              <PrimaryButton title="Open pet passport" onPress={() => setPassportOpen(true)} />
               {records.data?.length ? (
                 <View>
                   <SectionTitle>Scanned records ({records.data.length})</SectionTitle>
@@ -766,6 +769,7 @@ export default function PetDetailScreen({ route, navigation }) {
       </ScrollView>
       <HealthInfoSheet visible={healthOpen} onClose={() => setHealthOpen(false)} pet={p} />
       <AddPetSheet visible={editOpen} onClose={() => setEditOpen(false)} pet={p} onDeleted={() => navigation.goBack()} />
+      <PetPassportSheet visible={passportOpen} onClose={() => setPassportOpen(false)} petId={p.id} />
       <RecordDetailModal record={selectedRecord} petName={p.name} onClose={() => setSelectedRecord(null)} />
       <AddTaskSheet
         visible={!!taskPreset}

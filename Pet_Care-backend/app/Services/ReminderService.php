@@ -7,6 +7,7 @@ use App\Models\CareTask;
 use App\Models\Household;
 use App\Models\MedicalRecord;
 use App\Models\User;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
 
 class ReminderService
@@ -100,14 +101,35 @@ class ReminderService
     {
         $sent = 0;
         $records = MedicalRecord::with('pet')->whereIn('pet_id', $household->pets->pluck('id'))
-            ->whereBetween('next_due_date', [now()->toDateString(), now()->addDays(3)->toDateString()])->get();
+            // Include adjacent UTC dates; each member's calendar day is checked below.
+            ->whereDate('next_due_date', '>=', now()->subDay()->toDateString())
+            ->whereDate('next_due_date', '<=', now()->addDays(8)->toDateString())->get();
 
         foreach ($records as $record) {
-            if (! Cache::add("reminder:record:{$record->id}:".now()->toDateString(), 1, now()->addDay())) {
-                continue;
-            }
             foreach ($household->members as $member) {
-                $this->push($member, 'Care coming up', "{$record->title} for {$record->pet->name} is due on {$record->next_due_date->format('M j')}.", ['screen' => 'pet', 'pet_id' => $record->pet_id, 'kind' => 'record', 'record_id' => $record->id]);
+                $isVaccination = $record->type === 'vaccination';
+                if ($isVaccination && ! ($member->notificationPreference?->vaccination ?? true)) {
+                    continue;
+                }
+                if ($record->type === 'medication' && ! ($member->notificationPreference?->medication ?? true)) {
+                    continue;
+                }
+                $today = now($member->effectiveTimezone())->startOfDay();
+                // A date-only medical entry is interpreted in the recipient's timezone.
+                $due = Carbon::parse($record->next_due_date->toDateString(), $member->effectiveTimezone());
+                $days = (int) $today->diffInDays($due, false);
+                $oneWeek = $isVaccination && $days === 7;
+                if (! $oneWeek && ($days < 0 || $days > 3)) {
+                    continue;
+                }
+                $phase = $oneWeek ? 'week' : $today->toDateString();
+                $key = "reminder:record:{$record->id}:{$member->id}:{$due->toDateString()}:{$phase}";
+                if (! Cache::add($key, 1, $due->copy()->addDay())) {
+                    continue;
+                }
+                $label = $isVaccination ? ($record->vaccine_name ?: $record->title) : $record->title;
+                $title = $oneWeek ? 'Vaccination due in one week' : 'Care coming up';
+                $this->push($member, $title, "{$label} for {$record->pet->name} is due on {$due->format('M j')}. Follow the schedule recorded by your veterinarian.", ['screen' => 'pet', 'pet_id' => $record->pet_id, 'kind' => 'record', 'record_id' => $record->id]);
                 $sent++;
             }
         }

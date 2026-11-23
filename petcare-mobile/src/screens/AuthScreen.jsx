@@ -17,6 +17,8 @@ import Animated, {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { CatGlyph, DogGlyph } from '../components/PetGlyphs';
+import BottomSheet from '../components/BottomSheet';
+import SettingsInfo, { INFO_TITLES } from '../components/SettingsInfo';
 import { EASE_OUT, Field, PrimaryButton, T, useReducedMotion } from '../components/ui';
 import { useAuth } from '../context/AuthContext';
 import { authApi, errorMessage, fieldErrors, retryAfterSeconds } from '../services/api';
@@ -68,6 +70,7 @@ export default function AuthScreen() {
   const reduced = useReducedMotion();
   const { login, register, loginWithGoogle } = useAuth();
   const [mode, setMode] = useState('login');
+  const [policyPage, setPolicyPage] = useState(null);
   const [form, setForm] = useState({ name: '', email: '', password: '', household_name: '', code: '', password_confirmation: '' });
   const [busy, setBusy] = useState(false);
   const [googleBusy, setGoogleBusy] = useState(false);
@@ -211,7 +214,7 @@ export default function AuthScreen() {
         if (res.data.idToken) {
           await loginWithGoogle(res.data.idToken);
         } else {
-          setError('Google sign-in failed â€” no ID token returned.');
+          setError('Google sign-in failed - no ID token returned.');
         }
       }
     } catch (e) {
@@ -316,7 +319,7 @@ export default function AuthScreen() {
                   ? 'Enter the code from your email and pick a new password.'
                   : isRegister
                     ? 'Start tracking feedings, schedules, and health records.'
-                    : 'Sign in to check on your pets and todayâ€™s care.'}
+                    : 'Sign in to check on your pets and today’s care.'}
             </T>
 
             {notice ? (
@@ -431,7 +434,7 @@ export default function AuthScreen() {
                   onPress={googleSignIn}
                 />
                 <T w="regular" size={11} color={colors.mute} style={{ textAlign: 'center', marginTop: 6 }}>
-                  Google accounts are verified automatically â€” no code needed.
+                  Google accounts are verified automatically - no code needed.
                 </T>
               </>
             ) : null}
@@ -452,9 +455,19 @@ export default function AuthScreen() {
                 }
               }}
             />
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 8, marginTop: 12 }}>
+              {['terms', 'privacy'].map((page) => (
+                <Pressable key={page} accessibilityRole="button" onPress={() => setPolicyPage(page)} style={{ minHeight: 44, justifyContent: 'center', paddingHorizontal: 8 }}>
+                  <T w="bold" size={12} color={colors.orangeDark}>{INFO_TITLES[page]}</T>
+                </Pressable>
+              ))}
+            </View>
           </Animated.View>
         </ScrollView>
       </KeyboardAvoidingView>
+      <BottomSheet visible={!!policyPage} onClose={() => setPolicyPage(null)} title={INFO_TITLES[policyPage] ?? ''}>
+        <SettingsInfo page={policyPage} onBack={() => setPolicyPage(null)} backLabel="Back to sign in" />
+      </BottomSheet>
     </View>
   );
 }

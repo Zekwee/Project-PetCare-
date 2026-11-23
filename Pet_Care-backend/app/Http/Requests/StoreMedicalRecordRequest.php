@@ -16,6 +16,7 @@ class StoreMedicalRecordRequest extends FormRequest
         return [
             'type' => ['nullable', 'string', 'max:50'],
             'title' => ['required', 'string', 'max:150'],
+            'vaccine_name' => ['nullable', 'string', 'max:150'],
             'date' => ['required', 'date'],
             'next_due_date' => ['nullable', 'date', 'after_or_equal:date'],
             'vet_name' => ['nullable', 'string', 'max:150'],

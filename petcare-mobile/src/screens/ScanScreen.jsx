@@ -45,7 +45,7 @@ export default function ScanScreen({ route }) {
   useEffect(() => () => clearTimeout(savedTimer.current), []);
   const [state, setState] = useState('ready');
   const [asset, setAsset] = useState(null);
-  const [form, setForm] = useState({ title: '', date: toDateKey(new Date()), next_due_date: '', type: 'document', vet_name: '', clinic_name: '' });
+  const [form, setForm] = useState({ title: '', vaccine_name: '', date: toDateKey(new Date()), next_due_date: '', type: 'document', vet_name: '', clinic_name: '' });
   const [error, setError] = useState(null);
   const [errors, setErrors] = useState({});
   const [rawText, setRawText] = useState(null);
@@ -75,6 +75,7 @@ export default function ScanScreen({ route }) {
         setRawText(raw_text ?? null);
         setForm({
           title: suggestions?.title ?? '',
+          vaccine_name: suggestions?.vaccine_name ?? '',
           date: suggestions?.date ?? toDateKey(new Date()),
           next_due_date: suggestions?.next_due_date ?? '',
           type: suggestions?.type ?? 'document',
@@ -82,7 +83,7 @@ export default function ScanScreen({ route }) {
           clinic_name: suggestions?.clinic_name ?? '',
         });
       } catch (e) {
-        setForm({ title: '', date: toDateKey(new Date()), next_due_date: '', type: 'document', vet_name: '', clinic_name: '' });
+        setForm({ title: '', vaccine_name: '', date: toDateKey(new Date()), next_due_date: '', type: 'document', vet_name: '', clinic_name: '' });
         setOcrNotice(isOffline(e) ? errorMessage(e) : "Couldn't read the document — fill it in manually.");
       } finally {
         setState('ready');
@@ -97,6 +98,7 @@ export default function ScanScreen({ route }) {
       const body = new FormData();
       body.append('title', form.title.trim());
       body.append('type', form.type);
+      if (form.type === 'vaccination' && form.vaccine_name.trim()) body.append('vaccine_name', form.vaccine_name.trim());
       body.append('date', form.date.trim());
       if (form.next_due_date.trim()) body.append('next_due_date', form.next_due_date.trim());
       if (form.vet_name.trim()) body.append('vet_name', form.vet_name.trim());
@@ -208,8 +210,19 @@ export default function ScanScreen({ route }) {
           ))}
         </View>
         <Field label="Title" value={form.title} onChangeText={set('title')} placeholder="e.g. Rabies vaccination card" maxLength={150} error={errors.title?.[0]} />
+        {form.type === 'vaccination' ? (
+          <>
+            <Field label="Vaccine name / combination" value={form.vaccine_name} onChangeText={set('vaccine_name')} placeholder="Copy the vaccine label from the clinic record" maxLength={150} error={errors.vaccine_name?.[0]}>
+              <ScrollView horizontal keyboardShouldPersistTaps="handled" showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, paddingTop: 8 }}>
+                {['3-in-1', '4-in-1', 'Rabies'].map((name) => <Chip key={name} label={name} on={form.vaccine_name === name} onPress={() => set('vaccine_name')(name)} />)}
+              </ScrollView>
+            </Field>
+            <T size={12} color={colors.mute} style={{ marginBottom: 12 }}>Use the exact name on the vaccine card. Your veterinarian determines the next dose date.</T>
+          </>
+        ) : null}
         <Field label="Date (YYYY-MM-DD)" value={form.date} onChangeText={set('date')} keyboardType="numbers-and-punctuation" error={errors.date?.[0]} />
         <Field label="Next due date (optional)" value={form.next_due_date} onChangeText={set('next_due_date')} placeholder="2027-03-12" keyboardType="numbers-and-punctuation" error={errors.next_due_date?.[0]} />
+        {form.type === 'vaccination' ? <T size={12} color={colors.mute} style={{ marginBottom: 12 }}>With vaccination reminders enabled, a reminder starts one week before this date.</T> : null}
         <Field label="Administered by / Vet (optional)" value={form.vet_name} onChangeText={set('vet_name')} placeholder="e.g. Dr. Maria Santos" maxLength={150} error={errors.vet_name?.[0]} />
         <Field label="Veterinary clinic (optional)" value={form.clinic_name} onChangeText={set('clinic_name')} placeholder="e.g. Greenfield Animal Hospital" maxLength={150} error={errors.clinic_name?.[0]} />
         {rawText ? (

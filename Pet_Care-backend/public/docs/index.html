@@ -45,12 +45,12 @@
     </span>
 </a>
 <div class="tocify-wrapper">
-    
+
             <div class="lang-selector">
                                             <button type="button" class="lang-button" data-language-name="bash">bash</button>
                                             <button type="button" class="lang-button" data-language-name="javascript">javascript</button>
                     </div>
-    
+
     <div class="search">
         <input type="text" class="search" id="input-search" placeholder="Search">
     </div>
@@ -461,6 +461,25 @@
                             </li>
                                                                         </ul>
                             </ul>
+                    <ul id="tocify-header-pet-passport" class="tocify-header">
+                <li class="tocify-item level-1" data-unique="pet-passport">
+                    <a href="#pet-passport">Pet Passport</a>
+                </li>
+                                    <ul id="tocify-subheader-pet-passport" class="tocify-subheader">
+                                                    <li class="tocify-item level-2" data-unique="pet-passport-GETapi-pets--pet_id--passport-download">
+                                <a href="#pet-passport-GETapi-pets--pet_id--passport-download">Download pet passport</a>
+                            </li>
+                                                                                <li class="tocify-item level-2" data-unique="pet-passport-GETapi-pets--pet_id--passport">
+                                <a href="#pet-passport-GETapi-pets--pet_id--passport">Pet passport</a>
+                            </li>
+                                                                                <li class="tocify-item level-2" data-unique="pet-passport-GETapi-v1-pets--pet_id--passport-download">
+                                <a href="#pet-passport-GETapi-v1-pets--pet_id--passport-download">Download pet passport</a>
+                            </li>
+                                                                                <li class="tocify-item level-2" data-unique="pet-passport-GETapi-v1-pets--pet_id--passport">
+                                <a href="#pet-passport-GETapi-v1-pets--pet_id--passport">Pet passport</a>
+                            </li>
+                                                                        </ul>
+                            </ul>
                     <ul id="tocify-header-pet-photos" class="tocify-header">
                 <li class="tocify-item level-1" data-unique="pet-photos">
                     <a href="#pet-photos">Pet Photos</a>
@@ -585,7 +604,7 @@
 
         <h1 id="audit-logs">Audit Logs</h1>
 
-    
+
 
                                 <h2 id="audit-logs-GETapi-audit-logs">Index</h2>
 
@@ -1249,7 +1268,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
                 <h1 id="authentication">Authentication</h1>
 
-    
+
 
                                 <h2 id="authentication-POSTapi-auth-register">Register</h2>
 
@@ -2484,10 +2503,10 @@ You can check the Dev Tools console for debugging information.</code></pre>
     --form "email=zbailey@example.net"\
     --form "avatar=iyvdljni"\
     --form "remove_photo="\
-    --form "remove_cover=1"\
+    --form "remove_cover="\
     --form "password=xwmi/#iw/kXaz"\
-    --form "photo=@C:\Users\argue\AppData\Local\Packages\OpenAI.Codex_2p2nqsd0c76g0\AC\#!sandbox.{3248a857-36e6-42fe-98b8-c72fdd8f8c1d}\Temp\php1811.tmp" \
-    --form "cover=@C:\Users\argue\AppData\Local\Packages\OpenAI.Codex_2p2nqsd0c76g0\AC\#!sandbox.{3248a857-36e6-42fe-98b8-c72fdd8f8c1d}\Temp\php1822.tmp" </code></pre></div>
+    --form "photo=@C:\Users\argue\AppData\Local\Temp\phpE522.tmp" \
+    --form "cover=@C:\Users\argue\AppData\Local\Temp\phpE532.tmp" </code></pre></div>
 
 
 <div class="javascript-example">
@@ -2506,7 +2525,7 @@ body.append('name', 'b');
 body.append('email', 'zbailey@example.net');
 body.append('avatar', 'iyvdljni');
 body.append('remove_photo', '');
-body.append('remove_cover', '1');
+body.append('remove_cover', '');
 body.append('password', 'xwmi/#iw/kXaz');
 body.append('photo', document.querySelector('input[name="photo"]').files[0]);
 body.append('cover', document.querySelector('input[name="cover"]').files[0]);
@@ -2669,7 +2688,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
                value=""
                data-component="body">
     <br>
-<p>Must be an image. Must not be greater than 5120 kilobytes. Example: <code>C:\Users\argue\AppData\Local\Packages\OpenAI.Codex_2p2nqsd0c76g0\AC\#!sandbox.{3248a857-36e6-42fe-98b8-c72fdd8f8c1d}\Temp\php1811.tmp</code></p>
+<p>Must be an image. Must not be greater than 5120 kilobytes. Example: <code>C:\Users\argue\AppData\Local\Temp\phpE522.tmp</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>remove_photo</code></b>&nbsp;&nbsp;
@@ -2703,7 +2722,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
                value=""
                data-component="body">
     <br>
-<p>Must be an image. Must not be greater than 5120 kilobytes. Example: <code>C:\Users\argue\AppData\Local\Packages\OpenAI.Codex_2p2nqsd0c76g0\AC\#!sandbox.{3248a857-36e6-42fe-98b8-c72fdd8f8c1d}\Temp\php1822.tmp</code></p>
+<p>Must be an image. Must not be greater than 5120 kilobytes. Example: <code>C:\Users\argue\AppData\Local\Temp\phpE532.tmp</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>remove_cover</code></b>&nbsp;&nbsp;
@@ -2725,7 +2744,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
             <code>false</code>
         </label>
     <br>
-<p>Example: <code>true</code></p>
+<p>Example: <code>false</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>current_password</code></b>&nbsp;&nbsp;
@@ -4310,11 +4329,11 @@ You can check the Dev Tools console for debugging information.</code></pre>
     --form "name=b"\
     --form "email=zbailey@example.net"\
     --form "avatar=iyvdljni"\
-    --form "remove_photo=1"\
+    --form "remove_photo="\
     --form "remove_cover="\
     --form "password=xwmi/#iw/kXaz"\
-    --form "photo=@C:\Users\argue\AppData\Local\Packages\OpenAI.Codex_2p2nqsd0c76g0\AC\#!sandbox.{3248a857-36e6-42fe-98b8-c72fdd8f8c1d}\Temp\php1A7B.tmp" \
-    --form "cover=@C:\Users\argue\AppData\Local\Packages\OpenAI.Codex_2p2nqsd0c76g0\AC\#!sandbox.{3248a857-36e6-42fe-98b8-c72fdd8f8c1d}\Temp\php1A7C.tmp" </code></pre></div>
+    --form "photo=@C:\Users\argue\AppData\Local\Temp\phpE711.tmp" \
+    --form "cover=@C:\Users\argue\AppData\Local\Temp\phpE712.tmp" </code></pre></div>
 
 
 <div class="javascript-example">
@@ -4332,7 +4351,7 @@ const body = new FormData();
 body.append('name', 'b');
 body.append('email', 'zbailey@example.net');
 body.append('avatar', 'iyvdljni');
-body.append('remove_photo', '1');
+body.append('remove_photo', '');
 body.append('remove_cover', '');
 body.append('password', 'xwmi/#iw/kXaz');
 body.append('photo', document.querySelector('input[name="photo"]').files[0]);
@@ -4496,7 +4515,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
                value=""
                data-component="body">
     <br>
-<p>Must be an image. Must not be greater than 5120 kilobytes. Example: <code>C:\Users\argue\AppData\Local\Packages\OpenAI.Codex_2p2nqsd0c76g0\AC\#!sandbox.{3248a857-36e6-42fe-98b8-c72fdd8f8c1d}\Temp\php1A7B.tmp</code></p>
+<p>Must be an image. Must not be greater than 5120 kilobytes. Example: <code>C:\Users\argue\AppData\Local\Temp\phpE711.tmp</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>remove_photo</code></b>&nbsp;&nbsp;
@@ -4518,7 +4537,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
             <code>false</code>
         </label>
     <br>
-<p>Example: <code>true</code></p>
+<p>Example: <code>false</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>cover</code></b>&nbsp;&nbsp;
@@ -4530,7 +4549,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
                value=""
                data-component="body">
     <br>
-<p>Must be an image. Must not be greater than 5120 kilobytes. Example: <code>C:\Users\argue\AppData\Local\Packages\OpenAI.Codex_2p2nqsd0c76g0\AC\#!sandbox.{3248a857-36e6-42fe-98b8-c72fdd8f8c1d}\Temp\php1A7C.tmp</code></p>
+<p>Must be an image. Must not be greater than 5120 kilobytes. Example: <code>C:\Users\argue\AppData\Local\Temp\phpE712.tmp</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>remove_cover</code></b>&nbsp;&nbsp;
@@ -4907,7 +4926,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
                 <h1 id="care-feed">Care Feed</h1>
 
-    
+
 
                                 <h2 id="care-feed-GETapi-care-upcoming">Upcoming</h2>
 
@@ -5751,7 +5770,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
                 <h1 id="care-tasks">Care Tasks</h1>
 
-    
+
 
                                 <h2 id="care-tasks-POSTapi-tasks-check">Check</h2>
 
@@ -5776,11 +5795,11 @@ You can check the Dev Tools console for debugging information.</code></pre>
     \"assigned_user_id\": 16,
     \"type\": \"water\",
     \"title\": \"n\",
-    \"due_at\": \"2026-11-23T06:51:16\",
+    \"due_at\": \"2026-11-23T13:04:32\",
     \"auto_remind\": false,
-    \"acknowledge_warnings\": true,
+    \"acknowledge_warnings\": false,
     \"task_id\": 16,
-    \"repeat\": \"once\",
+    \"repeat\": \"twice\",
     \"repeat_days\": [
         1
     ]
@@ -5804,11 +5823,11 @@ let body = {
     "assigned_user_id": 16,
     "type": "water",
     "title": "n",
-    "due_at": "2026-11-23T06:51:16",
+    "due_at": "2026-11-23T13:04:32",
     "auto_remind": false,
-    "acknowledge_warnings": true,
+    "acknowledge_warnings": false,
     "task_id": 16,
-    "repeat": "once",
+    "repeat": "twice",
     "repeat_days": [
         1
     ]
@@ -5983,10 +6002,10 @@ Must be one of:
  &nbsp;
                 <input type="text" style="display: none"
                               name="due_at"                data-endpoint="POSTapi-tasks-check"
-               value="2026-11-23T06:51:16"
+               value="2026-11-23T13:04:32"
                data-component="body">
     <br>
-<p>Must be a valid date. Example: <code>2026-11-23T06:51:16</code></p>
+<p>Must be a valid date. Example: <code>2026-11-23T13:04:32</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>auto_remind</code></b>&nbsp;&nbsp;
@@ -6030,7 +6049,7 @@ Must be one of:
             <code>false</code>
         </label>
     <br>
-<p>Example: <code>true</code></p>
+<p>Example: <code>false</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>task_id</code></b>&nbsp;&nbsp;
@@ -6051,10 +6070,10 @@ Must be one of:
  &nbsp;
                 <input type="text" style="display: none"
                               name="repeat"                data-endpoint="POSTapi-tasks-check"
-               value="once"
+               value="twice"
                data-component="body">
     <br>
-<p>Example: <code>once</code></p>
+<p>Example: <code>twice</code></p>
 Must be one of:
 <ul style="list-style-type: square;"><li><code>once</code></li> <li><code>daily</code></li> <li><code>twice</code></li> <li><code>weekdays</code></li> <li><code>custom</code></li></ul>
         </div>
@@ -6274,13 +6293,13 @@ You can check the Dev Tools console for debugging information.</code></pre>
     --data "{
     \"pet_id\": 16,
     \"assigned_user_id\": 16,
-    \"type\": \"feeding\",
+    \"type\": \"records\",
     \"title\": \"n\",
-    \"due_at\": \"2026-11-23T06:51:16\",
+    \"due_at\": \"2026-11-23T13:04:32\",
     \"auto_remind\": true,
-    \"acknowledge_warnings\": true,
+    \"acknowledge_warnings\": false,
     \"task_id\": 16,
-    \"repeat\": \"twice\",
+    \"repeat\": \"daily\",
     \"repeat_days\": [
         1
     ]
@@ -6302,13 +6321,13 @@ const headers = {
 let body = {
     "pet_id": 16,
     "assigned_user_id": 16,
-    "type": "feeding",
+    "type": "records",
     "title": "n",
-    "due_at": "2026-11-23T06:51:16",
+    "due_at": "2026-11-23T13:04:32",
     "auto_remind": true,
-    "acknowledge_warnings": true,
+    "acknowledge_warnings": false,
     "task_id": 16,
-    "repeat": "twice",
+    "repeat": "daily",
     "repeat_days": [
         1
     ]
@@ -6457,10 +6476,10 @@ You can check the Dev Tools console for debugging information.</code></pre>
  &nbsp;
                 <input type="text" style="display: none"
                               name="type"                data-endpoint="POSTapi-tasks"
-               value="feeding"
+               value="records"
                data-component="body">
     <br>
-<p>Example: <code>feeding</code></p>
+<p>Example: <code>records</code></p>
 Must be one of:
 <ul style="list-style-type: square;"><li><code>feeding</code></li> <li><code>water</code></li> <li><code>medication</code></li> <li><code>grooming</code></li> <li><code>cleaning</code></li> <li><code>records</code></li></ul>
         </div>
@@ -6483,10 +6502,10 @@ Must be one of:
  &nbsp;
                 <input type="text" style="display: none"
                               name="due_at"                data-endpoint="POSTapi-tasks"
-               value="2026-11-23T06:51:16"
+               value="2026-11-23T13:04:32"
                data-component="body">
     <br>
-<p>Must be a valid date. Example: <code>2026-11-23T06:51:16</code></p>
+<p>Must be a valid date. Example: <code>2026-11-23T13:04:32</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>auto_remind</code></b>&nbsp;&nbsp;
@@ -6530,7 +6549,7 @@ Must be one of:
             <code>false</code>
         </label>
     <br>
-<p>Example: <code>true</code></p>
+<p>Example: <code>false</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>task_id</code></b>&nbsp;&nbsp;
@@ -6551,10 +6570,10 @@ Must be one of:
  &nbsp;
                 <input type="text" style="display: none"
                               name="repeat"                data-endpoint="POSTapi-tasks"
-               value="twice"
+               value="daily"
                data-component="body">
     <br>
-<p>Example: <code>twice</code></p>
+<p>Example: <code>daily</code></p>
 Must be one of:
 <ul style="list-style-type: square;"><li><code>once</code></li> <li><code>daily</code></li> <li><code>twice</code></li> <li><code>weekdays</code></li> <li><code>custom</code></li></ul>
         </div>
@@ -6588,7 +6607,7 @@ Must be one of:
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request GET \
-    --get "https://petcareplus.tech/api/tasks/16" \
+    --get "https://petcareplus.tech/api/tasks/1" \
     --header "Authorization: Bearer {{auth_token}}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json"</code></pre></div>
@@ -6596,7 +6615,7 @@ Must be one of:
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "https://petcareplus.tech/api/tasks/16"
+    "https://petcareplus.tech/api/tasks/1"
 );
 
 const headers = {
@@ -6724,10 +6743,10 @@ You can check the Dev Tools console for debugging information.</code></pre>
  &nbsp;
                 <input type="number" style="display: none"
                step="any"               name="id"                data-endpoint="GETapi-tasks--id-"
-               value="16"
+               value="1"
                data-component="url">
     <br>
-<p>The ID of the task. Example: <code>16</code></p>
+<p>The ID of the task. Example: <code>1</code></p>
             </div>
                     </form>
 
@@ -6745,7 +6764,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request PUT \
-    "https://petcareplus.tech/api/tasks/16" \
+    "https://petcareplus.tech/api/tasks/1" \
     --header "Authorization: Bearer {{auth_token}}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json" \
@@ -6754,15 +6773,15 @@ You can check the Dev Tools console for debugging information.</code></pre>
     \"assigned_user_id\": 16,
     \"type\": \"medication\",
     \"title\": \"n\",
-    \"due_at\": \"2026-11-23T06:51:16\",
-    \"acknowledge_warnings\": false
+    \"due_at\": \"2026-11-23T13:04:32\",
+    \"acknowledge_warnings\": true
 }"
 </code></pre></div>
 
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "https://petcareplus.tech/api/tasks/16"
+    "https://petcareplus.tech/api/tasks/1"
 );
 
 const headers = {
@@ -6776,8 +6795,8 @@ let body = {
     "assigned_user_id": 16,
     "type": "medication",
     "title": "n",
-    "due_at": "2026-11-23T06:51:16",
-    "acknowledge_warnings": false
+    "due_at": "2026-11-23T13:04:32",
+    "acknowledge_warnings": true
 };
 
 fetch(url, {
@@ -6903,10 +6922,10 @@ You can check the Dev Tools console for debugging information.</code></pre>
  &nbsp;
                 <input type="number" style="display: none"
                step="any"               name="id"                data-endpoint="PUTapi-tasks--id-"
-               value="16"
+               value="1"
                data-component="url">
     <br>
-<p>The ID of the task. Example: <code>16</code></p>
+<p>The ID of the task. Example: <code>1</code></p>
             </div>
                             <h4 class="fancy-heading-panel"><b>Body Parameters</b></h4>
         <div style=" padding-left: 28px;  clear: unset;">
@@ -6966,10 +6985,10 @@ Must be one of:
  &nbsp;
                 <input type="text" style="display: none"
                               name="due_at"                data-endpoint="PUTapi-tasks--id-"
-               value="2026-11-23T06:51:16"
+               value="2026-11-23T13:04:32"
                data-component="body">
     <br>
-<p>Must be a valid date. Example: <code>2026-11-23T06:51:16</code></p>
+<p>Must be a valid date. Example: <code>2026-11-23T13:04:32</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>acknowledge_warnings</code></b>&nbsp;&nbsp;
@@ -6991,7 +7010,7 @@ Must be one of:
             <code>false</code>
         </label>
     <br>
-<p>Example: <code>false</code></p>
+<p>Example: <code>true</code></p>
         </div>
         </form>
 
@@ -7009,7 +7028,7 @@ Must be one of:
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request DELETE \
-    "https://petcareplus.tech/api/tasks/16" \
+    "https://petcareplus.tech/api/tasks/1" \
     --header "Authorization: Bearer {{auth_token}}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json"</code></pre></div>
@@ -7017,7 +7036,7 @@ Must be one of:
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "https://petcareplus.tech/api/tasks/16"
+    "https://petcareplus.tech/api/tasks/1"
 );
 
 const headers = {
@@ -7145,10 +7164,10 @@ You can check the Dev Tools console for debugging information.</code></pre>
  &nbsp;
                 <input type="number" style="display: none"
                step="any"               name="id"                data-endpoint="DELETEapi-tasks--id-"
-               value="16"
+               value="1"
                data-component="url">
     <br>
-<p>The ID of the task. Example: <code>16</code></p>
+<p>The ID of the task. Example: <code>1</code></p>
             </div>
                     </form>
 
@@ -7166,7 +7185,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request POST \
-    "https://petcareplus.tech/api/tasks/16/complete" \
+    "https://petcareplus.tech/api/tasks/1/complete" \
     --header "Authorization: Bearer {{auth_token}}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json"</code></pre></div>
@@ -7174,7 +7193,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "https://petcareplus.tech/api/tasks/16/complete"
+    "https://petcareplus.tech/api/tasks/1/complete"
 );
 
 const headers = {
@@ -7302,10 +7321,10 @@ You can check the Dev Tools console for debugging information.</code></pre>
  &nbsp;
                 <input type="number" style="display: none"
                step="any"               name="task_id"                data-endpoint="POSTapi-tasks--task_id--complete"
-               value="16"
+               value="1"
                data-component="url">
     <br>
-<p>The ID of the task. Example: <code>16</code></p>
+<p>The ID of the task. Example: <code>1</code></p>
             </div>
                     </form>
 
@@ -7330,13 +7349,13 @@ You can check the Dev Tools console for debugging information.</code></pre>
     --data "{
     \"pet_id\": 16,
     \"assigned_user_id\": 16,
-    \"type\": \"grooming\",
+    \"type\": \"feeding\",
     \"title\": \"n\",
-    \"due_at\": \"2026-11-23T06:51:17\",
+    \"due_at\": \"2026-11-23T13:04:32\",
     \"auto_remind\": false,
     \"acknowledge_warnings\": false,
     \"task_id\": 16,
-    \"repeat\": \"custom\",
+    \"repeat\": \"weekdays\",
     \"repeat_days\": [
         1
     ]
@@ -7358,13 +7377,13 @@ const headers = {
 let body = {
     "pet_id": 16,
     "assigned_user_id": 16,
-    "type": "grooming",
+    "type": "feeding",
     "title": "n",
-    "due_at": "2026-11-23T06:51:17",
+    "due_at": "2026-11-23T13:04:32",
     "auto_remind": false,
     "acknowledge_warnings": false,
     "task_id": 16,
-    "repeat": "custom",
+    "repeat": "weekdays",
     "repeat_days": [
         1
     ]
@@ -7513,10 +7532,10 @@ You can check the Dev Tools console for debugging information.</code></pre>
  &nbsp;
                 <input type="text" style="display: none"
                               name="type"                data-endpoint="POSTapi-v1-tasks-check"
-               value="grooming"
+               value="feeding"
                data-component="body">
     <br>
-<p>Example: <code>grooming</code></p>
+<p>Example: <code>feeding</code></p>
 Must be one of:
 <ul style="list-style-type: square;"><li><code>feeding</code></li> <li><code>water</code></li> <li><code>medication</code></li> <li><code>grooming</code></li> <li><code>cleaning</code></li> <li><code>records</code></li></ul>
         </div>
@@ -7539,10 +7558,10 @@ Must be one of:
  &nbsp;
                 <input type="text" style="display: none"
                               name="due_at"                data-endpoint="POSTapi-v1-tasks-check"
-               value="2026-11-23T06:51:17"
+               value="2026-11-23T13:04:32"
                data-component="body">
     <br>
-<p>Must be a valid date. Example: <code>2026-11-23T06:51:17</code></p>
+<p>Must be a valid date. Example: <code>2026-11-23T13:04:32</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>auto_remind</code></b>&nbsp;&nbsp;
@@ -7607,10 +7626,10 @@ Must be one of:
  &nbsp;
                 <input type="text" style="display: none"
                               name="repeat"                data-endpoint="POSTapi-v1-tasks-check"
-               value="custom"
+               value="weekdays"
                data-component="body">
     <br>
-<p>Example: <code>custom</code></p>
+<p>Example: <code>weekdays</code></p>
 Must be one of:
 <ul style="list-style-type: square;"><li><code>once</code></li> <li><code>daily</code></li> <li><code>twice</code></li> <li><code>weekdays</code></li> <li><code>custom</code></li></ul>
         </div>
@@ -7832,11 +7851,11 @@ You can check the Dev Tools console for debugging information.</code></pre>
     \"assigned_user_id\": 16,
     \"type\": \"records\",
     \"title\": \"n\",
-    \"due_at\": \"2026-11-23T06:51:17\",
+    \"due_at\": \"2026-11-23T13:04:32\",
     \"auto_remind\": true,
     \"acknowledge_warnings\": false,
     \"task_id\": 16,
-    \"repeat\": \"twice\",
+    \"repeat\": \"custom\",
     \"repeat_days\": [
         1
     ]
@@ -7860,11 +7879,11 @@ let body = {
     "assigned_user_id": 16,
     "type": "records",
     "title": "n",
-    "due_at": "2026-11-23T06:51:17",
+    "due_at": "2026-11-23T13:04:32",
     "auto_remind": true,
     "acknowledge_warnings": false,
     "task_id": 16,
-    "repeat": "twice",
+    "repeat": "custom",
     "repeat_days": [
         1
     ]
@@ -8039,10 +8058,10 @@ Must be one of:
  &nbsp;
                 <input type="text" style="display: none"
                               name="due_at"                data-endpoint="POSTapi-v1-tasks"
-               value="2026-11-23T06:51:17"
+               value="2026-11-23T13:04:32"
                data-component="body">
     <br>
-<p>Must be a valid date. Example: <code>2026-11-23T06:51:17</code></p>
+<p>Must be a valid date. Example: <code>2026-11-23T13:04:32</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>auto_remind</code></b>&nbsp;&nbsp;
@@ -8107,10 +8126,10 @@ Must be one of:
  &nbsp;
                 <input type="text" style="display: none"
                               name="repeat"                data-endpoint="POSTapi-v1-tasks"
-               value="twice"
+               value="custom"
                data-component="body">
     <br>
-<p>Example: <code>twice</code></p>
+<p>Example: <code>custom</code></p>
 Must be one of:
 <ul style="list-style-type: square;"><li><code>once</code></li> <li><code>daily</code></li> <li><code>twice</code></li> <li><code>weekdays</code></li> <li><code>custom</code></li></ul>
         </div>
@@ -8144,7 +8163,7 @@ Must be one of:
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request GET \
-    --get "https://petcareplus.tech/api/v1/tasks/16" \
+    --get "https://petcareplus.tech/api/v1/tasks/1" \
     --header "Authorization: Bearer {{auth_token}}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json"</code></pre></div>
@@ -8152,7 +8171,7 @@ Must be one of:
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "https://petcareplus.tech/api/v1/tasks/16"
+    "https://petcareplus.tech/api/v1/tasks/1"
 );
 
 const headers = {
@@ -8280,10 +8299,10 @@ You can check the Dev Tools console for debugging information.</code></pre>
  &nbsp;
                 <input type="number" style="display: none"
                step="any"               name="id"                data-endpoint="GETapi-v1-tasks--id-"
-               value="16"
+               value="1"
                data-component="url">
     <br>
-<p>The ID of the task. Example: <code>16</code></p>
+<p>The ID of the task. Example: <code>1</code></p>
             </div>
                     </form>
 
@@ -8301,7 +8320,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request PUT \
-    "https://petcareplus.tech/api/v1/tasks/16" \
+    "https://petcareplus.tech/api/v1/tasks/1" \
     --header "Authorization: Bearer {{auth_token}}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json" \
@@ -8310,15 +8329,15 @@ You can check the Dev Tools console for debugging information.</code></pre>
     \"assigned_user_id\": 16,
     \"type\": \"medication\",
     \"title\": \"n\",
-    \"due_at\": \"2026-11-23T06:51:17\",
-    \"acknowledge_warnings\": false
+    \"due_at\": \"2026-11-23T13:04:32\",
+    \"acknowledge_warnings\": true
 }"
 </code></pre></div>
 
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "https://petcareplus.tech/api/v1/tasks/16"
+    "https://petcareplus.tech/api/v1/tasks/1"
 );
 
 const headers = {
@@ -8332,8 +8351,8 @@ let body = {
     "assigned_user_id": 16,
     "type": "medication",
     "title": "n",
-    "due_at": "2026-11-23T06:51:17",
-    "acknowledge_warnings": false
+    "due_at": "2026-11-23T13:04:32",
+    "acknowledge_warnings": true
 };
 
 fetch(url, {
@@ -8459,10 +8478,10 @@ You can check the Dev Tools console for debugging information.</code></pre>
  &nbsp;
                 <input type="number" style="display: none"
                step="any"               name="id"                data-endpoint="PUTapi-v1-tasks--id-"
-               value="16"
+               value="1"
                data-component="url">
     <br>
-<p>The ID of the task. Example: <code>16</code></p>
+<p>The ID of the task. Example: <code>1</code></p>
             </div>
                             <h4 class="fancy-heading-panel"><b>Body Parameters</b></h4>
         <div style=" padding-left: 28px;  clear: unset;">
@@ -8522,10 +8541,10 @@ Must be one of:
  &nbsp;
                 <input type="text" style="display: none"
                               name="due_at"                data-endpoint="PUTapi-v1-tasks--id-"
-               value="2026-11-23T06:51:17"
+               value="2026-11-23T13:04:32"
                data-component="body">
     <br>
-<p>Must be a valid date. Example: <code>2026-11-23T06:51:17</code></p>
+<p>Must be a valid date. Example: <code>2026-11-23T13:04:32</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>acknowledge_warnings</code></b>&nbsp;&nbsp;
@@ -8547,7 +8566,7 @@ Must be one of:
             <code>false</code>
         </label>
     <br>
-<p>Example: <code>false</code></p>
+<p>Example: <code>true</code></p>
         </div>
         </form>
 
@@ -8565,7 +8584,7 @@ Must be one of:
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request DELETE \
-    "https://petcareplus.tech/api/v1/tasks/16" \
+    "https://petcareplus.tech/api/v1/tasks/1" \
     --header "Authorization: Bearer {{auth_token}}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json"</code></pre></div>
@@ -8573,7 +8592,7 @@ Must be one of:
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "https://petcareplus.tech/api/v1/tasks/16"
+    "https://petcareplus.tech/api/v1/tasks/1"
 );
 
 const headers = {
@@ -8701,10 +8720,10 @@ You can check the Dev Tools console for debugging information.</code></pre>
  &nbsp;
                 <input type="number" style="display: none"
                step="any"               name="id"                data-endpoint="DELETEapi-v1-tasks--id-"
-               value="16"
+               value="1"
                data-component="url">
     <br>
-<p>The ID of the task. Example: <code>16</code></p>
+<p>The ID of the task. Example: <code>1</code></p>
             </div>
                     </form>
 
@@ -8722,7 +8741,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request POST \
-    "https://petcareplus.tech/api/v1/tasks/16/complete" \
+    "https://petcareplus.tech/api/v1/tasks/1/complete" \
     --header "Authorization: Bearer {{auth_token}}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json"</code></pre></div>
@@ -8730,7 +8749,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "https://petcareplus.tech/api/v1/tasks/16/complete"
+    "https://petcareplus.tech/api/v1/tasks/1/complete"
 );
 
 const headers = {
@@ -8858,16 +8877,16 @@ You can check the Dev Tools console for debugging information.</code></pre>
  &nbsp;
                 <input type="number" style="display: none"
                step="any"               name="task_id"                data-endpoint="POSTapi-v1-tasks--task_id--complete"
-               value="16"
+               value="1"
                data-component="url">
     <br>
-<p>The ID of the task. Example: <code>16</code></p>
+<p>The ID of the task. Example: <code>1</code></p>
             </div>
                     </form>
 
                 <h1 id="dashboard">Dashboard</h1>
 
-    
+
 
                                 <h2 id="dashboard-GETapi-dashboard">__invoke</h2>
 
@@ -9159,7 +9178,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
                 <h1 id="feedings">Feedings</h1>
 
-    
+
 
                                 <h2 id="feedings-GETapi-pets--pet_id--feedings">Index</h2>
 
@@ -9175,7 +9194,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request GET \
-    --get "https://petcareplus.tech/api/pets/16/feedings" \
+    --get "https://petcareplus.tech/api/pets/1/feedings" \
     --header "Authorization: Bearer {{auth_token}}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json"</code></pre></div>
@@ -9183,7 +9202,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "https://petcareplus.tech/api/pets/16/feedings"
+    "https://petcareplus.tech/api/pets/1/feedings"
 );
 
 const headers = {
@@ -9311,10 +9330,10 @@ You can check the Dev Tools console for debugging information.</code></pre>
  &nbsp;
                 <input type="number" style="display: none"
                step="any"               name="pet_id"                data-endpoint="GETapi-pets--pet_id--feedings"
-               value="16"
+               value="1"
                data-component="url">
     <br>
-<p>The ID of the pet. Example: <code>16</code></p>
+<p>The ID of the pet. Example: <code>1</code></p>
             </div>
                     </form>
 
@@ -9332,19 +9351,19 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request POST \
-    "https://petcareplus.tech/api/pets/16/feedings" \
+    "https://petcareplus.tech/api/pets/1/feedings" \
     --header "Authorization: Bearer {{auth_token}}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json" \
     --data "{
-    \"force\": false
+    \"force\": true
 }"
 </code></pre></div>
 
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "https://petcareplus.tech/api/pets/16/feedings"
+    "https://petcareplus.tech/api/pets/1/feedings"
 );
 
 const headers = {
@@ -9354,7 +9373,7 @@ const headers = {
 };
 
 let body = {
-    "force": false
+    "force": true
 };
 
 fetch(url, {
@@ -9476,10 +9495,10 @@ You can check the Dev Tools console for debugging information.</code></pre>
  &nbsp;
                 <input type="number" style="display: none"
                step="any"               name="pet_id"                data-endpoint="POSTapi-pets--pet_id--feedings"
-               value="16"
+               value="1"
                data-component="url">
     <br>
-<p>The ID of the pet. Example: <code>16</code></p>
+<p>The ID of the pet. Example: <code>1</code></p>
             </div>
                             <h4 class="fancy-heading-panel"><b>Body Parameters</b></h4>
         <div style=" padding-left: 28px;  clear: unset;">
@@ -9502,7 +9521,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
             <code>false</code>
         </label>
     <br>
-<p>Example: <code>false</code></p>
+<p>Example: <code>true</code></p>
         </div>
         </form>
 
@@ -9520,7 +9539,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request GET \
-    --get "https://petcareplus.tech/api/v1/pets/16/feedings" \
+    --get "https://petcareplus.tech/api/v1/pets/1/feedings" \
     --header "Authorization: Bearer {{auth_token}}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json"</code></pre></div>
@@ -9528,7 +9547,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "https://petcareplus.tech/api/v1/pets/16/feedings"
+    "https://petcareplus.tech/api/v1/pets/1/feedings"
 );
 
 const headers = {
@@ -9656,10 +9675,10 @@ You can check the Dev Tools console for debugging information.</code></pre>
  &nbsp;
                 <input type="number" style="display: none"
                step="any"               name="pet_id"                data-endpoint="GETapi-v1-pets--pet_id--feedings"
-               value="16"
+               value="1"
                data-component="url">
     <br>
-<p>The ID of the pet. Example: <code>16</code></p>
+<p>The ID of the pet. Example: <code>1</code></p>
             </div>
                     </form>
 
@@ -9677,7 +9696,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request POST \
-    "https://petcareplus.tech/api/v1/pets/16/feedings" \
+    "https://petcareplus.tech/api/v1/pets/1/feedings" \
     --header "Authorization: Bearer {{auth_token}}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json" \
@@ -9689,7 +9708,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "https://petcareplus.tech/api/v1/pets/16/feedings"
+    "https://petcareplus.tech/api/v1/pets/1/feedings"
 );
 
 const headers = {
@@ -9821,10 +9840,10 @@ You can check the Dev Tools console for debugging information.</code></pre>
  &nbsp;
                 <input type="number" style="display: none"
                step="any"               name="pet_id"                data-endpoint="POSTapi-v1-pets--pet_id--feedings"
-               value="16"
+               value="1"
                data-component="url">
     <br>
-<p>The ID of the pet. Example: <code>16</code></p>
+<p>The ID of the pet. Example: <code>1</code></p>
             </div>
                             <h4 class="fancy-heading-panel"><b>Body Parameters</b></h4>
         <div style=" padding-left: 28px;  clear: unset;">
@@ -9853,7 +9872,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
                 <h1 id="households">Households</h1>
 
-    
+
 
                                 <h2 id="households-GETapi-households">Index</h2>
 
@@ -10192,7 +10211,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request POST \
-    "https://petcareplus.tech/api/households/16/switch" \
+    "https://petcareplus.tech/api/households/1/switch" \
     --header "Authorization: Bearer {{auth_token}}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json"</code></pre></div>
@@ -10200,7 +10219,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "https://petcareplus.tech/api/households/16/switch"
+    "https://petcareplus.tech/api/households/1/switch"
 );
 
 const headers = {
@@ -10328,10 +10347,10 @@ You can check the Dev Tools console for debugging information.</code></pre>
  &nbsp;
                 <input type="number" style="display: none"
                step="any"               name="household_id"                data-endpoint="POSTapi-households--household_id--switch"
-               value="16"
+               value="1"
                data-component="url">
     <br>
-<p>The ID of the household. Example: <code>16</code></p>
+<p>The ID of the household. Example: <code>1</code></p>
             </div>
                     </form>
 
@@ -10521,7 +10540,7 @@ Must be one of:
     --header "Content-Type: multipart/form-data" \
     --header "Accept: application/json" \
     --form "code=b"\
-    --form "file=@C:\Users\argue\AppData\Local\Packages\OpenAI.Codex_2p2nqsd0c76g0\AC\#!sandbox.{3248a857-36e6-42fe-98b8-c72fdd8f8c1d}\Temp\php1842.tmp" </code></pre></div>
+    --form "file=@C:\Users\argue\AppData\Local\Temp\phpE562.tmp" </code></pre></div>
 
 
 <div class="javascript-example">
@@ -10673,7 +10692,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
                value=""
                data-component="body">
     <br>
-<p>Must be a file. Must not be greater than 10240 kilobytes. Example: <code>C:\Users\argue\AppData\Local\Packages\OpenAI.Codex_2p2nqsd0c76g0\AC\#!sandbox.{3248a857-36e6-42fe-98b8-c72fdd8f8c1d}\Temp\php1842.tmp</code></p>
+<p>Must be a file. Must not be greater than 10240 kilobytes. Example: <code>C:\Users\argue\AppData\Local\Temp\phpE562.tmp</code></p>
         </div>
         </form>
 
@@ -11006,7 +11025,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
     --header "Accept: application/json" \
     --data "{
     \"email\": \"gbailey@example.net\",
-    \"role\": \"helper\"
+    \"role\": \"caregiver\"
 }"
 </code></pre></div>
 
@@ -11024,7 +11043,7 @@ const headers = {
 
 let body = {
     "email": "gbailey@example.net",
-    "role": "helper"
+    "role": "caregiver"
 };
 
 fetch(url, {
@@ -11158,10 +11177,10 @@ You can check the Dev Tools console for debugging information.</code></pre>
  &nbsp;
                 <input type="text" style="display: none"
                               name="role"                data-endpoint="POSTapi-members"
-               value="helper"
+               value="caregiver"
                data-component="body">
     <br>
-<p>Example: <code>helper</code></p>
+<p>Example: <code>caregiver</code></p>
 Must be one of:
 <ul style="list-style-type: square;"><li><code>caregiver</code></li> <li><code>helper</code></li></ul>
         </div>
@@ -11181,7 +11200,7 @@ Must be one of:
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request DELETE \
-    "https://petcareplus.tech/api/members/16" \
+    "https://petcareplus.tech/api/members/1" \
     --header "Authorization: Bearer {{auth_token}}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json"</code></pre></div>
@@ -11189,7 +11208,7 @@ Must be one of:
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "https://petcareplus.tech/api/members/16"
+    "https://petcareplus.tech/api/members/1"
 );
 
 const headers = {
@@ -11317,10 +11336,10 @@ You can check the Dev Tools console for debugging information.</code></pre>
  &nbsp;
                 <input type="number" style="display: none"
                step="any"               name="user_id"                data-endpoint="DELETEapi-members--user_id-"
-               value="16"
+               value="1"
                data-component="url">
     <br>
-<p>The ID of the user. Example: <code>16</code></p>
+<p>The ID of the user. Example: <code>1</code></p>
             </div>
                     </form>
 
@@ -11661,7 +11680,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request POST \
-    "https://petcareplus.tech/api/v1/households/16/switch" \
+    "https://petcareplus.tech/api/v1/households/1/switch" \
     --header "Authorization: Bearer {{auth_token}}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json"</code></pre></div>
@@ -11669,7 +11688,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "https://petcareplus.tech/api/v1/households/16/switch"
+    "https://petcareplus.tech/api/v1/households/1/switch"
 );
 
 const headers = {
@@ -11797,10 +11816,10 @@ You can check the Dev Tools console for debugging information.</code></pre>
  &nbsp;
                 <input type="number" style="display: none"
                step="any"               name="household_id"                data-endpoint="POSTapi-v1-households--household_id--switch"
-               value="16"
+               value="1"
                data-component="url">
     <br>
-<p>The ID of the household. Example: <code>16</code></p>
+<p>The ID of the household. Example: <code>1</code></p>
             </div>
                     </form>
 
@@ -11990,7 +12009,7 @@ Must be one of:
     --header "Content-Type: multipart/form-data" \
     --header "Accept: application/json" \
     --form "code=b"\
-    --form "file=@C:\Users\argue\AppData\Local\Packages\OpenAI.Codex_2p2nqsd0c76g0\AC\#!sandbox.{3248a857-36e6-42fe-98b8-c72fdd8f8c1d}\Temp\php1A9D.tmp" </code></pre></div>
+    --form "file=@C:\Users\argue\AppData\Local\Temp\phpE723.tmp" </code></pre></div>
 
 
 <div class="javascript-example">
@@ -12142,7 +12161,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
                value=""
                data-component="body">
     <br>
-<p>Must be a file. Must not be greater than 10240 kilobytes. Example: <code>C:\Users\argue\AppData\Local\Packages\OpenAI.Codex_2p2nqsd0c76g0\AC\#!sandbox.{3248a857-36e6-42fe-98b8-c72fdd8f8c1d}\Temp\php1A9D.tmp</code></p>
+<p>Must be a file. Must not be greater than 10240 kilobytes. Example: <code>C:\Users\argue\AppData\Local\Temp\phpE723.tmp</code></p>
         </div>
         </form>
 
@@ -12475,7 +12494,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
     --header "Accept: application/json" \
     --data "{
     \"email\": \"gbailey@example.net\",
-    \"role\": \"caregiver\"
+    \"role\": \"helper\"
 }"
 </code></pre></div>
 
@@ -12493,7 +12512,7 @@ const headers = {
 
 let body = {
     "email": "gbailey@example.net",
-    "role": "caregiver"
+    "role": "helper"
 };
 
 fetch(url, {
@@ -12627,10 +12646,10 @@ You can check the Dev Tools console for debugging information.</code></pre>
  &nbsp;
                 <input type="text" style="display: none"
                               name="role"                data-endpoint="POSTapi-v1-members"
-               value="caregiver"
+               value="helper"
                data-component="body">
     <br>
-<p>Example: <code>caregiver</code></p>
+<p>Example: <code>helper</code></p>
 Must be one of:
 <ul style="list-style-type: square;"><li><code>caregiver</code></li> <li><code>helper</code></li></ul>
         </div>
@@ -12650,7 +12669,7 @@ Must be one of:
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request DELETE \
-    "https://petcareplus.tech/api/v1/members/16" \
+    "https://petcareplus.tech/api/v1/members/1" \
     --header "Authorization: Bearer {{auth_token}}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json"</code></pre></div>
@@ -12658,7 +12677,7 @@ Must be one of:
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "https://petcareplus.tech/api/v1/members/16"
+    "https://petcareplus.tech/api/v1/members/1"
 );
 
 const headers = {
@@ -12786,16 +12805,16 @@ You can check the Dev Tools console for debugging information.</code></pre>
  &nbsp;
                 <input type="number" style="display: none"
                step="any"               name="user_id"                data-endpoint="DELETEapi-v1-members--user_id-"
-               value="16"
+               value="1"
                data-component="url">
     <br>
-<p>The ID of the user. Example: <code>16</code></p>
+<p>The ID of the user. Example: <code>1</code></p>
             </div>
                     </form>
 
                 <h1 id="medical-records">Medical Records</h1>
 
-    
+
 
                                 <h2 id="medical-records-GETapi-records--record_id--file">File</h2>
 
@@ -12810,14 +12829,14 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request GET \
-    --get "https://petcareplus.tech/api/records/16/file" \
+    --get "https://petcareplus.tech/api/records/1/file" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json"</code></pre></div>
 
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "https://petcareplus.tech/api/records/16/file"
+    "https://petcareplus.tech/api/records/1/file"
 );
 
 const headers = {
@@ -12923,10 +12942,10 @@ You can check the Dev Tools console for debugging information.</code></pre>
  &nbsp;
                 <input type="number" style="display: none"
                step="any"               name="record_id"                data-endpoint="GETapi-records--record_id--file"
-               value="16"
+               value="1"
                data-component="url">
     <br>
-<p>The ID of the record. Example: <code>16</code></p>
+<p>The ID of the record. Example: <code>1</code></p>
             </div>
                     </form>
 
@@ -12943,14 +12962,14 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request GET \
-    --get "https://petcareplus.tech/api/pets/16/records/export" \
+    --get "https://petcareplus.tech/api/pets/1/records/export" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json"</code></pre></div>
 
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "https://petcareplus.tech/api/pets/16/records/export"
+    "https://petcareplus.tech/api/pets/1/records/export"
 );
 
 const headers = {
@@ -13056,10 +13075,10 @@ You can check the Dev Tools console for debugging information.</code></pre>
  &nbsp;
                 <input type="number" style="display: none"
                step="any"               name="pet_id"                data-endpoint="GETapi-pets--pet_id--records-export"
-               value="16"
+               value="1"
                data-component="url">
     <br>
-<p>The ID of the pet. Example: <code>16</code></p>
+<p>The ID of the pet. Example: <code>1</code></p>
             </div>
                     </form>
 
@@ -13077,7 +13096,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request GET \
-    --get "https://petcareplus.tech/api/pets/16/records" \
+    --get "https://petcareplus.tech/api/pets/1/records" \
     --header "Authorization: Bearer {{auth_token}}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json"</code></pre></div>
@@ -13085,7 +13104,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "https://petcareplus.tech/api/pets/16/records"
+    "https://petcareplus.tech/api/pets/1/records"
 );
 
 const headers = {
@@ -13213,10 +13232,10 @@ You can check the Dev Tools console for debugging information.</code></pre>
  &nbsp;
                 <input type="number" style="display: none"
                step="any"               name="pet_id"                data-endpoint="GETapi-pets--pet_id--records"
-               value="16"
+               value="1"
                data-component="url">
     <br>
-<p>The ID of the pet. Example: <code>16</code></p>
+<p>The ID of the pet. Example: <code>1</code></p>
             </div>
                     </form>
 
@@ -13234,23 +13253,24 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request POST \
-    "https://petcareplus.tech/api/pets/16/records" \
+    "https://petcareplus.tech/api/pets/1/records" \
     --header "Authorization: Bearer {{auth_token}}" \
     --header "Content-Type: multipart/form-data" \
     --header "Accept: application/json" \
     --form "type=b"\
     --form "title=n"\
-    --form "date=2026-11-23T06:51:16"\
+    --form "vaccine_name=g"\
+    --form "date=2026-11-23T13:04:32"\
     --form "next_due_date=2052-12-16"\
     --form "vet_name=n"\
     --form "clinic_name=g"\
     --form "raw_text=z"\
-    --form "file=@C:\Users\argue\AppData\Local\Packages\OpenAI.Codex_2p2nqsd0c76g0\AC\#!sandbox.{3248a857-36e6-42fe-98b8-c72fdd8f8c1d}\Temp\php1901.tmp" </code></pre></div>
+    --form "file=@C:\Users\argue\AppData\Local\Temp\phpE5F4.tmp" </code></pre></div>
 
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "https://petcareplus.tech/api/pets/16/records"
+    "https://petcareplus.tech/api/pets/1/records"
 );
 
 const headers = {
@@ -13262,7 +13282,8 @@ const headers = {
 const body = new FormData();
 body.append('type', 'b');
 body.append('title', 'n');
-body.append('date', '2026-11-23T06:51:16');
+body.append('vaccine_name', 'g');
+body.append('date', '2026-11-23T13:04:32');
 body.append('next_due_date', '2052-12-16');
 body.append('vet_name', 'n');
 body.append('clinic_name', 'g');
@@ -13388,10 +13409,10 @@ You can check the Dev Tools console for debugging information.</code></pre>
  &nbsp;
                 <input type="number" style="display: none"
                step="any"               name="pet_id"                data-endpoint="POSTapi-pets--pet_id--records"
-               value="16"
+               value="1"
                data-component="url">
     <br>
-<p>The ID of the pet. Example: <code>16</code></p>
+<p>The ID of the pet. Example: <code>1</code></p>
             </div>
                             <h4 class="fancy-heading-panel"><b>Body Parameters</b></h4>
         <div style=" padding-left: 28px;  clear: unset;">
@@ -13419,16 +13440,28 @@ You can check the Dev Tools console for debugging information.</code></pre>
 <p>Must not be greater than 150 characters. Example: <code>n</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>vaccine_name</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="vaccine_name"                data-endpoint="POSTapi-pets--pet_id--records"
+               value="g"
+               data-component="body">
+    <br>
+<p>Must not be greater than 150 characters. Example: <code>g</code></p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>date</code></b>&nbsp;&nbsp;
 <small>string</small>&nbsp;
  &nbsp;
  &nbsp;
                 <input type="text" style="display: none"
                               name="date"                data-endpoint="POSTapi-pets--pet_id--records"
-               value="2026-11-23T06:51:16"
+               value="2026-11-23T13:04:32"
                data-component="body">
     <br>
-<p>Must be a valid date. Example: <code>2026-11-23T06:51:16</code></p>
+<p>Must be a valid date. Example: <code>2026-11-23T13:04:32</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>next_due_date</code></b>&nbsp;&nbsp;
@@ -13488,7 +13521,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
                value=""
                data-component="body">
     <br>
-<p>Must be a file. Must not be greater than 10240 kilobytes. Example: <code>C:\Users\argue\AppData\Local\Packages\OpenAI.Codex_2p2nqsd0c76g0\AC\#!sandbox.{3248a857-36e6-42fe-98b8-c72fdd8f8c1d}\Temp\php1901.tmp</code></p>
+<p>Must be a file. Must not be greater than 10240 kilobytes. Example: <code>C:\Users\argue\AppData\Local\Temp\phpE5F4.tmp</code></p>
         </div>
         </form>
 
@@ -13506,16 +13539,16 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request POST \
-    "https://petcareplus.tech/api/pets/16/records/ocr" \
+    "https://petcareplus.tech/api/pets/1/records/ocr" \
     --header "Authorization: Bearer {{auth_token}}" \
     --header "Content-Type: multipart/form-data" \
     --header "Accept: application/json" \
-    --form "file=@C:\Users\argue\AppData\Local\Packages\OpenAI.Codex_2p2nqsd0c76g0\AC\#!sandbox.{3248a857-36e6-42fe-98b8-c72fdd8f8c1d}\Temp\php1922.tmp" </code></pre></div>
+    --form "file=@C:\Users\argue\AppData\Local\Temp\phpE5F5.tmp" </code></pre></div>
 
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "https://petcareplus.tech/api/pets/16/records/ocr"
+    "https://petcareplus.tech/api/pets/1/records/ocr"
 );
 
 const headers = {
@@ -13646,10 +13679,10 @@ You can check the Dev Tools console for debugging information.</code></pre>
  &nbsp;
                 <input type="number" style="display: none"
                step="any"               name="pet_id"                data-endpoint="POSTapi-pets--pet_id--records-ocr"
-               value="16"
+               value="1"
                data-component="url">
     <br>
-<p>The ID of the pet. Example: <code>16</code></p>
+<p>The ID of the pet. Example: <code>1</code></p>
             </div>
                             <h4 class="fancy-heading-panel"><b>Body Parameters</b></h4>
         <div style=" padding-left: 28px;  clear: unset;">
@@ -13662,7 +13695,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
                value=""
                data-component="body">
     <br>
-<p>Must be a file. Must not be greater than 10240 kilobytes. Example: <code>C:\Users\argue\AppData\Local\Packages\OpenAI.Codex_2p2nqsd0c76g0\AC\#!sandbox.{3248a857-36e6-42fe-98b8-c72fdd8f8c1d}\Temp\php1922.tmp</code></p>
+<p>Must be a file. Must not be greater than 10240 kilobytes. Example: <code>C:\Users\argue\AppData\Local\Temp\phpE5F5.tmp</code></p>
         </div>
         </form>
 
@@ -13680,7 +13713,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request GET \
-    --get "https://petcareplus.tech/api/pets/16/records/export-url" \
+    --get "https://petcareplus.tech/api/pets/1/records/export-url" \
     --header "Authorization: Bearer {{auth_token}}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json"</code></pre></div>
@@ -13688,7 +13721,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "https://petcareplus.tech/api/pets/16/records/export-url"
+    "https://petcareplus.tech/api/pets/1/records/export-url"
 );
 
 const headers = {
@@ -13816,10 +13849,10 @@ You can check the Dev Tools console for debugging information.</code></pre>
  &nbsp;
                 <input type="number" style="display: none"
                step="any"               name="pet_id"                data-endpoint="GETapi-pets--pet_id--records-export-url"
-               value="16"
+               value="1"
                data-component="url">
     <br>
-<p>The ID of the pet. Example: <code>16</code></p>
+<p>The ID of the pet. Example: <code>1</code></p>
             </div>
                     </form>
 
@@ -13837,7 +13870,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request GET \
-    --get "https://petcareplus.tech/api/records/16" \
+    --get "https://petcareplus.tech/api/records/1" \
     --header "Authorization: Bearer {{auth_token}}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json"</code></pre></div>
@@ -13845,7 +13878,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "https://petcareplus.tech/api/records/16"
+    "https://petcareplus.tech/api/records/1"
 );
 
 const headers = {
@@ -13973,10 +14006,10 @@ You can check the Dev Tools console for debugging information.</code></pre>
  &nbsp;
                 <input type="number" style="display: none"
                step="any"               name="record_id"                data-endpoint="GETapi-records--record_id-"
-               value="16"
+               value="1"
                data-component="url">
     <br>
-<p>The ID of the record. Example: <code>16</code></p>
+<p>The ID of the record. Example: <code>1</code></p>
             </div>
                     </form>
 
@@ -13994,23 +14027,24 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request PUT \
-    "https://petcareplus.tech/api/records/16" \
+    "https://petcareplus.tech/api/records/1" \
     --header "Authorization: Bearer {{auth_token}}" \
     --header "Content-Type: multipart/form-data" \
     --header "Accept: application/json" \
     --form "type=b"\
     --form "title=n"\
-    --form "date=2026-11-23T06:51:17"\
-    --form "next_due_date=2026-11-23T06:51:17"\
-    --form "vet_name=g"\
-    --form "clinic_name=z"\
-    --form "raw_text=m"\
-    --form "file=@C:\Users\argue\AppData\Local\Packages\OpenAI.Codex_2p2nqsd0c76g0\AC\#!sandbox.{3248a857-36e6-42fe-98b8-c72fdd8f8c1d}\Temp\php19BF.tmp" </code></pre></div>
+    --form "vaccine_name=g"\
+    --form "date=2026-11-23T13:04:32"\
+    --form "next_due_date=2026-11-23T13:04:32"\
+    --form "vet_name=z"\
+    --form "clinic_name=m"\
+    --form "raw_text=i"\
+    --form "file=@C:\Users\argue\AppData\Local\Temp\phpE664.tmp" </code></pre></div>
 
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "https://petcareplus.tech/api/records/16"
+    "https://petcareplus.tech/api/records/1"
 );
 
 const headers = {
@@ -14022,11 +14056,12 @@ const headers = {
 const body = new FormData();
 body.append('type', 'b');
 body.append('title', 'n');
-body.append('date', '2026-11-23T06:51:17');
-body.append('next_due_date', '2026-11-23T06:51:17');
-body.append('vet_name', 'g');
-body.append('clinic_name', 'z');
-body.append('raw_text', 'm');
+body.append('vaccine_name', 'g');
+body.append('date', '2026-11-23T13:04:32');
+body.append('next_due_date', '2026-11-23T13:04:32');
+body.append('vet_name', 'z');
+body.append('clinic_name', 'm');
+body.append('raw_text', 'i');
 body.append('file', document.querySelector('input[name="file"]').files[0]);
 
 fetch(url, {
@@ -14156,10 +14191,10 @@ You can check the Dev Tools console for debugging information.</code></pre>
  &nbsp;
                 <input type="number" style="display: none"
                step="any"               name="record_id"                data-endpoint="PUTapi-records--record_id-"
-               value="16"
+               value="1"
                data-component="url">
     <br>
-<p>The ID of the record. Example: <code>16</code></p>
+<p>The ID of the record. Example: <code>1</code></p>
             </div>
                             <h4 class="fancy-heading-panel"><b>Body Parameters</b></h4>
         <div style=" padding-left: 28px;  clear: unset;">
@@ -14187,16 +14222,28 @@ You can check the Dev Tools console for debugging information.</code></pre>
 <p>Must not be greater than 150 characters. Example: <code>n</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>vaccine_name</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="vaccine_name"                data-endpoint="PUTapi-records--record_id-"
+               value="g"
+               data-component="body">
+    <br>
+<p>Must not be greater than 150 characters. Example: <code>g</code></p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>date</code></b>&nbsp;&nbsp;
 <small>string</small>&nbsp;
 <i>optional</i> &nbsp;
  &nbsp;
                 <input type="text" style="display: none"
                               name="date"                data-endpoint="PUTapi-records--record_id-"
-               value="2026-11-23T06:51:17"
+               value="2026-11-23T13:04:32"
                data-component="body">
     <br>
-<p>Must be a valid date. Example: <code>2026-11-23T06:51:17</code></p>
+<p>Must be a valid date. Example: <code>2026-11-23T13:04:32</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>next_due_date</code></b>&nbsp;&nbsp;
@@ -14205,10 +14252,10 @@ You can check the Dev Tools console for debugging information.</code></pre>
  &nbsp;
                 <input type="text" style="display: none"
                               name="next_due_date"                data-endpoint="PUTapi-records--record_id-"
-               value="2026-11-23T06:51:17"
+               value="2026-11-23T13:04:32"
                data-component="body">
     <br>
-<p>Must be a valid date. Example: <code>2026-11-23T06:51:17</code></p>
+<p>Must be a valid date. Example: <code>2026-11-23T13:04:32</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>vet_name</code></b>&nbsp;&nbsp;
@@ -14217,10 +14264,10 @@ You can check the Dev Tools console for debugging information.</code></pre>
  &nbsp;
                 <input type="text" style="display: none"
                               name="vet_name"                data-endpoint="PUTapi-records--record_id-"
-               value="g"
+               value="z"
                data-component="body">
     <br>
-<p>Must not be greater than 150 characters. Example: <code>g</code></p>
+<p>Must not be greater than 150 characters. Example: <code>z</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>clinic_name</code></b>&nbsp;&nbsp;
@@ -14229,10 +14276,10 @@ You can check the Dev Tools console for debugging information.</code></pre>
  &nbsp;
                 <input type="text" style="display: none"
                               name="clinic_name"                data-endpoint="PUTapi-records--record_id-"
-               value="z"
+               value="m"
                data-component="body">
     <br>
-<p>Must not be greater than 150 characters. Example: <code>z</code></p>
+<p>Must not be greater than 150 characters. Example: <code>m</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>raw_text</code></b>&nbsp;&nbsp;
@@ -14241,10 +14288,10 @@ You can check the Dev Tools console for debugging information.</code></pre>
  &nbsp;
                 <input type="text" style="display: none"
                               name="raw_text"                data-endpoint="PUTapi-records--record_id-"
-               value="m"
+               value="i"
                data-component="body">
     <br>
-<p>Must not be greater than 10000 characters. Example: <code>m</code></p>
+<p>Must not be greater than 10000 characters. Example: <code>i</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>file</code></b>&nbsp;&nbsp;
@@ -14256,7 +14303,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
                value=""
                data-component="body">
     <br>
-<p>Must be a file. Must not be greater than 10240 kilobytes. Example: <code>C:\Users\argue\AppData\Local\Packages\OpenAI.Codex_2p2nqsd0c76g0\AC\#!sandbox.{3248a857-36e6-42fe-98b8-c72fdd8f8c1d}\Temp\php19BF.tmp</code></p>
+<p>Must be a file. Must not be greater than 10240 kilobytes. Example: <code>C:\Users\argue\AppData\Local\Temp\phpE664.tmp</code></p>
         </div>
         </form>
 
@@ -14274,7 +14321,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request DELETE \
-    "https://petcareplus.tech/api/records/16" \
+    "https://petcareplus.tech/api/records/1" \
     --header "Authorization: Bearer {{auth_token}}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json"</code></pre></div>
@@ -14282,7 +14329,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "https://petcareplus.tech/api/records/16"
+    "https://petcareplus.tech/api/records/1"
 );
 
 const headers = {
@@ -14410,10 +14457,10 @@ You can check the Dev Tools console for debugging information.</code></pre>
  &nbsp;
                 <input type="number" style="display: none"
                step="any"               name="record_id"                data-endpoint="DELETEapi-records--record_id-"
-               value="16"
+               value="1"
                data-component="url">
     <br>
-<p>The ID of the record. Example: <code>16</code></p>
+<p>The ID of the record. Example: <code>1</code></p>
             </div>
                     </form>
 
@@ -14430,14 +14477,14 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request GET \
-    --get "https://petcareplus.tech/api/v1/records/16/file" \
+    --get "https://petcareplus.tech/api/v1/records/1/file" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json"</code></pre></div>
 
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "https://petcareplus.tech/api/v1/records/16/file"
+    "https://petcareplus.tech/api/v1/records/1/file"
 );
 
 const headers = {
@@ -14543,10 +14590,10 @@ You can check the Dev Tools console for debugging information.</code></pre>
  &nbsp;
                 <input type="number" style="display: none"
                step="any"               name="record_id"                data-endpoint="GETapi-v1-records--record_id--file"
-               value="16"
+               value="1"
                data-component="url">
     <br>
-<p>The ID of the record. Example: <code>16</code></p>
+<p>The ID of the record. Example: <code>1</code></p>
             </div>
                     </form>
 
@@ -14563,14 +14610,14 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request GET \
-    --get "https://petcareplus.tech/api/v1/pets/16/records/export" \
+    --get "https://petcareplus.tech/api/v1/pets/1/records/export" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json"</code></pre></div>
 
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "https://petcareplus.tech/api/v1/pets/16/records/export"
+    "https://petcareplus.tech/api/v1/pets/1/records/export"
 );
 
 const headers = {
@@ -14676,10 +14723,10 @@ You can check the Dev Tools console for debugging information.</code></pre>
  &nbsp;
                 <input type="number" style="display: none"
                step="any"               name="pet_id"                data-endpoint="GETapi-v1-pets--pet_id--records-export"
-               value="16"
+               value="1"
                data-component="url">
     <br>
-<p>The ID of the pet. Example: <code>16</code></p>
+<p>The ID of the pet. Example: <code>1</code></p>
             </div>
                     </form>
 
@@ -14697,7 +14744,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request GET \
-    --get "https://petcareplus.tech/api/v1/pets/16/records" \
+    --get "https://petcareplus.tech/api/v1/pets/1/records" \
     --header "Authorization: Bearer {{auth_token}}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json"</code></pre></div>
@@ -14705,7 +14752,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "https://petcareplus.tech/api/v1/pets/16/records"
+    "https://petcareplus.tech/api/v1/pets/1/records"
 );
 
 const headers = {
@@ -14833,10 +14880,10 @@ You can check the Dev Tools console for debugging information.</code></pre>
  &nbsp;
                 <input type="number" style="display: none"
                step="any"               name="pet_id"                data-endpoint="GETapi-v1-pets--pet_id--records"
-               value="16"
+               value="1"
                data-component="url">
     <br>
-<p>The ID of the pet. Example: <code>16</code></p>
+<p>The ID of the pet. Example: <code>1</code></p>
             </div>
                     </form>
 
@@ -14854,23 +14901,24 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request POST \
-    "https://petcareplus.tech/api/v1/pets/16/records" \
+    "https://petcareplus.tech/api/v1/pets/1/records" \
     --header "Authorization: Bearer {{auth_token}}" \
     --header "Content-Type: multipart/form-data" \
     --header "Accept: application/json" \
     --form "type=b"\
     --form "title=n"\
-    --form "date=2026-11-23T06:51:17"\
+    --form "vaccine_name=g"\
+    --form "date=2026-11-23T13:04:32"\
     --form "next_due_date=2052-12-16"\
     --form "vet_name=n"\
     --form "clinic_name=g"\
     --form "raw_text=z"\
-    --form "file=@C:\Users\argue\AppData\Local\Packages\OpenAI.Codex_2p2nqsd0c76g0\AC\#!sandbox.{3248a857-36e6-42fe-98b8-c72fdd8f8c1d}\Temp\php1B7B.tmp" </code></pre></div>
+    --form "file=@C:\Users\argue\AppData\Local\Temp\phpE795.tmp" </code></pre></div>
 
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "https://petcareplus.tech/api/v1/pets/16/records"
+    "https://petcareplus.tech/api/v1/pets/1/records"
 );
 
 const headers = {
@@ -14882,7 +14930,8 @@ const headers = {
 const body = new FormData();
 body.append('type', 'b');
 body.append('title', 'n');
-body.append('date', '2026-11-23T06:51:17');
+body.append('vaccine_name', 'g');
+body.append('date', '2026-11-23T13:04:32');
 body.append('next_due_date', '2052-12-16');
 body.append('vet_name', 'n');
 body.append('clinic_name', 'g');
@@ -15008,10 +15057,10 @@ You can check the Dev Tools console for debugging information.</code></pre>
  &nbsp;
                 <input type="number" style="display: none"
                step="any"               name="pet_id"                data-endpoint="POSTapi-v1-pets--pet_id--records"
-               value="16"
+               value="1"
                data-component="url">
     <br>
-<p>The ID of the pet. Example: <code>16</code></p>
+<p>The ID of the pet. Example: <code>1</code></p>
             </div>
                             <h4 class="fancy-heading-panel"><b>Body Parameters</b></h4>
         <div style=" padding-left: 28px;  clear: unset;">
@@ -15039,16 +15088,28 @@ You can check the Dev Tools console for debugging information.</code></pre>
 <p>Must not be greater than 150 characters. Example: <code>n</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>vaccine_name</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="vaccine_name"                data-endpoint="POSTapi-v1-pets--pet_id--records"
+               value="g"
+               data-component="body">
+    <br>
+<p>Must not be greater than 150 characters. Example: <code>g</code></p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>date</code></b>&nbsp;&nbsp;
 <small>string</small>&nbsp;
  &nbsp;
  &nbsp;
                 <input type="text" style="display: none"
                               name="date"                data-endpoint="POSTapi-v1-pets--pet_id--records"
-               value="2026-11-23T06:51:17"
+               value="2026-11-23T13:04:32"
                data-component="body">
     <br>
-<p>Must be a valid date. Example: <code>2026-11-23T06:51:17</code></p>
+<p>Must be a valid date. Example: <code>2026-11-23T13:04:32</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>next_due_date</code></b>&nbsp;&nbsp;
@@ -15108,7 +15169,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
                value=""
                data-component="body">
     <br>
-<p>Must be a file. Must not be greater than 10240 kilobytes. Example: <code>C:\Users\argue\AppData\Local\Packages\OpenAI.Codex_2p2nqsd0c76g0\AC\#!sandbox.{3248a857-36e6-42fe-98b8-c72fdd8f8c1d}\Temp\php1B7B.tmp</code></p>
+<p>Must be a file. Must not be greater than 10240 kilobytes. Example: <code>C:\Users\argue\AppData\Local\Temp\phpE795.tmp</code></p>
         </div>
         </form>
 
@@ -15126,16 +15187,16 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request POST \
-    "https://petcareplus.tech/api/v1/pets/16/records/ocr" \
+    "https://petcareplus.tech/api/v1/pets/1/records/ocr" \
     --header "Authorization: Bearer {{auth_token}}" \
     --header "Content-Type: multipart/form-data" \
     --header "Accept: application/json" \
-    --form "file=@C:\Users\argue\AppData\Local\Packages\OpenAI.Codex_2p2nqsd0c76g0\AC\#!sandbox.{3248a857-36e6-42fe-98b8-c72fdd8f8c1d}\Temp\php1B7C.tmp" </code></pre></div>
+    --form "file=@C:\Users\argue\AppData\Local\Temp\phpE796.tmp" </code></pre></div>
 
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "https://petcareplus.tech/api/v1/pets/16/records/ocr"
+    "https://petcareplus.tech/api/v1/pets/1/records/ocr"
 );
 
 const headers = {
@@ -15266,10 +15327,10 @@ You can check the Dev Tools console for debugging information.</code></pre>
  &nbsp;
                 <input type="number" style="display: none"
                step="any"               name="pet_id"                data-endpoint="POSTapi-v1-pets--pet_id--records-ocr"
-               value="16"
+               value="1"
                data-component="url">
     <br>
-<p>The ID of the pet. Example: <code>16</code></p>
+<p>The ID of the pet. Example: <code>1</code></p>
             </div>
                             <h4 class="fancy-heading-panel"><b>Body Parameters</b></h4>
         <div style=" padding-left: 28px;  clear: unset;">
@@ -15282,7 +15343,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
                value=""
                data-component="body">
     <br>
-<p>Must be a file. Must not be greater than 10240 kilobytes. Example: <code>C:\Users\argue\AppData\Local\Packages\OpenAI.Codex_2p2nqsd0c76g0\AC\#!sandbox.{3248a857-36e6-42fe-98b8-c72fdd8f8c1d}\Temp\php1B7C.tmp</code></p>
+<p>Must be a file. Must not be greater than 10240 kilobytes. Example: <code>C:\Users\argue\AppData\Local\Temp\phpE796.tmp</code></p>
         </div>
         </form>
 
@@ -15300,7 +15361,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request GET \
-    --get "https://petcareplus.tech/api/v1/pets/16/records/export-url" \
+    --get "https://petcareplus.tech/api/v1/pets/1/records/export-url" \
     --header "Authorization: Bearer {{auth_token}}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json"</code></pre></div>
@@ -15308,7 +15369,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "https://petcareplus.tech/api/v1/pets/16/records/export-url"
+    "https://petcareplus.tech/api/v1/pets/1/records/export-url"
 );
 
 const headers = {
@@ -15436,10 +15497,10 @@ You can check the Dev Tools console for debugging information.</code></pre>
  &nbsp;
                 <input type="number" style="display: none"
                step="any"               name="pet_id"                data-endpoint="GETapi-v1-pets--pet_id--records-export-url"
-               value="16"
+               value="1"
                data-component="url">
     <br>
-<p>The ID of the pet. Example: <code>16</code></p>
+<p>The ID of the pet. Example: <code>1</code></p>
             </div>
                     </form>
 
@@ -15457,7 +15518,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request GET \
-    --get "https://petcareplus.tech/api/v1/records/16" \
+    --get "https://petcareplus.tech/api/v1/records/1" \
     --header "Authorization: Bearer {{auth_token}}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json"</code></pre></div>
@@ -15465,7 +15526,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "https://petcareplus.tech/api/v1/records/16"
+    "https://petcareplus.tech/api/v1/records/1"
 );
 
 const headers = {
@@ -15593,10 +15654,10 @@ You can check the Dev Tools console for debugging information.</code></pre>
  &nbsp;
                 <input type="number" style="display: none"
                step="any"               name="record_id"                data-endpoint="GETapi-v1-records--record_id-"
-               value="16"
+               value="1"
                data-component="url">
     <br>
-<p>The ID of the record. Example: <code>16</code></p>
+<p>The ID of the record. Example: <code>1</code></p>
             </div>
                     </form>
 
@@ -15614,23 +15675,24 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request PUT \
-    "https://petcareplus.tech/api/v1/records/16" \
+    "https://petcareplus.tech/api/v1/records/1" \
     --header "Authorization: Bearer {{auth_token}}" \
     --header "Content-Type: multipart/form-data" \
     --header "Accept: application/json" \
     --form "type=b"\
     --form "title=n"\
-    --form "date=2026-11-23T06:51:17"\
-    --form "next_due_date=2026-11-23T06:51:17"\
-    --form "vet_name=g"\
-    --form "clinic_name=z"\
-    --form "raw_text=m"\
-    --form "file=@C:\Users\argue\AppData\Local\Packages\OpenAI.Codex_2p2nqsd0c76g0\AC\#!sandbox.{3248a857-36e6-42fe-98b8-c72fdd8f8c1d}\Temp\php1BCB.tmp" </code></pre></div>
+    --form "vaccine_name=g"\
+    --form "date=2026-11-23T13:04:32"\
+    --form "next_due_date=2026-11-23T13:04:32"\
+    --form "vet_name=z"\
+    --form "clinic_name=m"\
+    --form "raw_text=i"\
+    --form "file=@C:\Users\argue\AppData\Local\Temp\phpE7D6.tmp" </code></pre></div>
 
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "https://petcareplus.tech/api/v1/records/16"
+    "https://petcareplus.tech/api/v1/records/1"
 );
 
 const headers = {
@@ -15642,11 +15704,12 @@ const headers = {
 const body = new FormData();
 body.append('type', 'b');
 body.append('title', 'n');
-body.append('date', '2026-11-23T06:51:17');
-body.append('next_due_date', '2026-11-23T06:51:17');
-body.append('vet_name', 'g');
-body.append('clinic_name', 'z');
-body.append('raw_text', 'm');
+body.append('vaccine_name', 'g');
+body.append('date', '2026-11-23T13:04:32');
+body.append('next_due_date', '2026-11-23T13:04:32');
+body.append('vet_name', 'z');
+body.append('clinic_name', 'm');
+body.append('raw_text', 'i');
 body.append('file', document.querySelector('input[name="file"]').files[0]);
 
 fetch(url, {
@@ -15776,10 +15839,10 @@ You can check the Dev Tools console for debugging information.</code></pre>
  &nbsp;
                 <input type="number" style="display: none"
                step="any"               name="record_id"                data-endpoint="PUTapi-v1-records--record_id-"
-               value="16"
+               value="1"
                data-component="url">
     <br>
-<p>The ID of the record. Example: <code>16</code></p>
+<p>The ID of the record. Example: <code>1</code></p>
             </div>
                             <h4 class="fancy-heading-panel"><b>Body Parameters</b></h4>
         <div style=" padding-left: 28px;  clear: unset;">
@@ -15807,16 +15870,28 @@ You can check the Dev Tools console for debugging information.</code></pre>
 <p>Must not be greater than 150 characters. Example: <code>n</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>vaccine_name</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="vaccine_name"                data-endpoint="PUTapi-v1-records--record_id-"
+               value="g"
+               data-component="body">
+    <br>
+<p>Must not be greater than 150 characters. Example: <code>g</code></p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>date</code></b>&nbsp;&nbsp;
 <small>string</small>&nbsp;
 <i>optional</i> &nbsp;
  &nbsp;
                 <input type="text" style="display: none"
                               name="date"                data-endpoint="PUTapi-v1-records--record_id-"
-               value="2026-11-23T06:51:17"
+               value="2026-11-23T13:04:32"
                data-component="body">
     <br>
-<p>Must be a valid date. Example: <code>2026-11-23T06:51:17</code></p>
+<p>Must be a valid date. Example: <code>2026-11-23T13:04:32</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>next_due_date</code></b>&nbsp;&nbsp;
@@ -15825,10 +15900,10 @@ You can check the Dev Tools console for debugging information.</code></pre>
  &nbsp;
                 <input type="text" style="display: none"
                               name="next_due_date"                data-endpoint="PUTapi-v1-records--record_id-"
-               value="2026-11-23T06:51:17"
+               value="2026-11-23T13:04:32"
                data-component="body">
     <br>
-<p>Must be a valid date. Example: <code>2026-11-23T06:51:17</code></p>
+<p>Must be a valid date. Example: <code>2026-11-23T13:04:32</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>vet_name</code></b>&nbsp;&nbsp;
@@ -15837,10 +15912,10 @@ You can check the Dev Tools console for debugging information.</code></pre>
  &nbsp;
                 <input type="text" style="display: none"
                               name="vet_name"                data-endpoint="PUTapi-v1-records--record_id-"
-               value="g"
+               value="z"
                data-component="body">
     <br>
-<p>Must not be greater than 150 characters. Example: <code>g</code></p>
+<p>Must not be greater than 150 characters. Example: <code>z</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>clinic_name</code></b>&nbsp;&nbsp;
@@ -15849,10 +15924,10 @@ You can check the Dev Tools console for debugging information.</code></pre>
  &nbsp;
                 <input type="text" style="display: none"
                               name="clinic_name"                data-endpoint="PUTapi-v1-records--record_id-"
-               value="z"
+               value="m"
                data-component="body">
     <br>
-<p>Must not be greater than 150 characters. Example: <code>z</code></p>
+<p>Must not be greater than 150 characters. Example: <code>m</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>raw_text</code></b>&nbsp;&nbsp;
@@ -15861,10 +15936,10 @@ You can check the Dev Tools console for debugging information.</code></pre>
  &nbsp;
                 <input type="text" style="display: none"
                               name="raw_text"                data-endpoint="PUTapi-v1-records--record_id-"
-               value="m"
+               value="i"
                data-component="body">
     <br>
-<p>Must not be greater than 10000 characters. Example: <code>m</code></p>
+<p>Must not be greater than 10000 characters. Example: <code>i</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>file</code></b>&nbsp;&nbsp;
@@ -15876,7 +15951,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
                value=""
                data-component="body">
     <br>
-<p>Must be a file. Must not be greater than 10240 kilobytes. Example: <code>C:\Users\argue\AppData\Local\Packages\OpenAI.Codex_2p2nqsd0c76g0\AC\#!sandbox.{3248a857-36e6-42fe-98b8-c72fdd8f8c1d}\Temp\php1BCB.tmp</code></p>
+<p>Must be a file. Must not be greater than 10240 kilobytes. Example: <code>C:\Users\argue\AppData\Local\Temp\phpE7D6.tmp</code></p>
         </div>
         </form>
 
@@ -15894,7 +15969,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request DELETE \
-    "https://petcareplus.tech/api/v1/records/16" \
+    "https://petcareplus.tech/api/v1/records/1" \
     --header "Authorization: Bearer {{auth_token}}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json"</code></pre></div>
@@ -15902,7 +15977,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "https://petcareplus.tech/api/v1/records/16"
+    "https://petcareplus.tech/api/v1/records/1"
 );
 
 const headers = {
@@ -16030,16 +16105,16 @@ You can check the Dev Tools console for debugging information.</code></pre>
  &nbsp;
                 <input type="number" style="display: none"
                step="any"               name="record_id"                data-endpoint="DELETEapi-v1-records--record_id-"
-               value="16"
+               value="1"
                data-component="url">
     <br>
-<p>The ID of the record. Example: <code>16</code></p>
+<p>The ID of the record. Example: <code>1</code></p>
             </div>
                     </form>
 
                 <h1 id="notification-preferences">Notification Preferences</h1>
 
-    
+
 
                                 <h2 id="notification-preferences-GETapi-notification-preferences">Show</h2>
 
@@ -16205,8 +16280,9 @@ You can check the Dev Tools console for debugging information.</code></pre>
     --header "Accept: application/json" \
     --data "{
     \"feeding\": false,
-    \"medication\": false,
-    \"weekly_summary\": true
+    \"medication\": true,
+    \"vaccination\": false,
+    \"weekly_summary\": false
 }"
 </code></pre></div>
 
@@ -16224,8 +16300,9 @@ const headers = {
 
 let body = {
     "feeding": false,
-    "medication": false,
-    "weekly_summary": true
+    "medication": true,
+    "vaccination": false,
+    "weekly_summary": false
 };
 
 fetch(url, {
@@ -16382,6 +16459,28 @@ You can check the Dev Tools console for debugging information.</code></pre>
             <code>false</code>
         </label>
     <br>
+<p>Example: <code>true</code></p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>vaccination</code></b>&nbsp;&nbsp;
+<small>boolean</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <label data-endpoint="PUTapi-notification-preferences" style="display: none">
+            <input type="radio" name="vaccination"
+                   value="true"
+                   data-endpoint="PUTapi-notification-preferences"
+                   data-component="body"             >
+            <code>true</code>
+        </label>
+        <label data-endpoint="PUTapi-notification-preferences" style="display: none">
+            <input type="radio" name="vaccination"
+                   value="false"
+                   data-endpoint="PUTapi-notification-preferences"
+                   data-component="body"             >
+            <code>false</code>
+        </label>
+    <br>
 <p>Example: <code>false</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
@@ -16404,7 +16503,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
             <code>false</code>
         </label>
     <br>
-<p>Example: <code>true</code></p>
+<p>Example: <code>false</code></p>
         </div>
         </form>
 
@@ -16916,7 +17015,8 @@ You can check the Dev Tools console for debugging information.</code></pre>
     --header "Accept: application/json" \
     --data "{
     \"feeding\": false,
-    \"medication\": false,
+    \"medication\": true,
+    \"vaccination\": false,
     \"weekly_summary\": false
 }"
 </code></pre></div>
@@ -16935,7 +17035,8 @@ const headers = {
 
 let body = {
     "feeding": false,
-    "medication": false,
+    "medication": true,
+    "vaccination": false,
     "weekly_summary": false
 };
 
@@ -17087,6 +17188,28 @@ You can check the Dev Tools console for debugging information.</code></pre>
         </label>
         <label data-endpoint="PUTapi-v1-notification-preferences" style="display: none">
             <input type="radio" name="medication"
+                   value="false"
+                   data-endpoint="PUTapi-v1-notification-preferences"
+                   data-component="body"             >
+            <code>false</code>
+        </label>
+    <br>
+<p>Example: <code>true</code></p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>vaccination</code></b>&nbsp;&nbsp;
+<small>boolean</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <label data-endpoint="PUTapi-v1-notification-preferences" style="display: none">
+            <input type="radio" name="vaccination"
+                   value="true"
+                   data-endpoint="PUTapi-v1-notification-preferences"
+                   data-component="body"             >
+            <code>true</code>
+        </label>
+        <label data-endpoint="PUTapi-v1-notification-preferences" style="display: none">
+            <input type="radio" name="vaccination"
                    value="false"
                    data-endpoint="PUTapi-v1-notification-preferences"
                    data-component="body"             >
@@ -17465,7 +17588,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
                 <h1 id="notifications">Notifications</h1>
 
-    
+
 
                                 <h2 id="notifications-GETapi-notifications">Index</h2>
 
@@ -17769,7 +17892,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request POST \
-    "https://petcareplus.tech/api/notifications/16/read" \
+    "https://petcareplus.tech/api/notifications/12/read" \
     --header "Authorization: Bearer {{auth_token}}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json"</code></pre></div>
@@ -17777,7 +17900,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "https://petcareplus.tech/api/notifications/16/read"
+    "https://petcareplus.tech/api/notifications/12/read"
 );
 
 const headers = {
@@ -17905,10 +18028,10 @@ You can check the Dev Tools console for debugging information.</code></pre>
  &nbsp;
                 <input type="number" style="display: none"
                step="any"               name="notification_id"                data-endpoint="POSTapi-notifications--notification_id--read"
-               value="16"
+               value="12"
                data-component="url">
     <br>
-<p>The ID of the notification. Example: <code>16</code></p>
+<p>The ID of the notification. Example: <code>12</code></p>
             </div>
                     </form>
 
@@ -18214,7 +18337,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request POST \
-    "https://petcareplus.tech/api/v1/notifications/16/read" \
+    "https://petcareplus.tech/api/v1/notifications/12/read" \
     --header "Authorization: Bearer {{auth_token}}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json"</code></pre></div>
@@ -18222,7 +18345,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "https://petcareplus.tech/api/v1/notifications/16/read"
+    "https://petcareplus.tech/api/v1/notifications/12/read"
 );
 
 const headers = {
@@ -18350,16 +18473,16 @@ You can check the Dev Tools console for debugging information.</code></pre>
  &nbsp;
                 <input type="number" style="display: none"
                step="any"               name="notification_id"                data-endpoint="POSTapi-v1-notifications--notification_id--read"
-               value="16"
+               value="12"
                data-component="url">
     <br>
-<p>The ID of the notification. Example: <code>16</code></p>
+<p>The ID of the notification. Example: <code>12</code></p>
             </div>
                     </form>
 
                 <h1 id="paw-ai">Paw AI</h1>
 
-    
+
 
                                 <h2 id="paw-ai-GETapi-assistant-conversations">Index</h2>
 
@@ -18519,7 +18642,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request GET \
-    --get "https://petcareplus.tech/api/assistant/conversations/16" \
+    --get "https://petcareplus.tech/api/assistant/conversations/1" \
     --header "Authorization: Bearer {{auth_token}}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json"</code></pre></div>
@@ -18527,7 +18650,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "https://petcareplus.tech/api/assistant/conversations/16"
+    "https://petcareplus.tech/api/assistant/conversations/1"
 );
 
 const headers = {
@@ -18655,10 +18778,10 @@ You can check the Dev Tools console for debugging information.</code></pre>
  &nbsp;
                 <input type="number" style="display: none"
                step="any"               name="conversation_id"                data-endpoint="GETapi-assistant-conversations--conversation_id-"
-               value="16"
+               value="1"
                data-component="url">
     <br>
-<p>The ID of the conversation. Example: <code>16</code></p>
+<p>The ID of the conversation. Example: <code>1</code></p>
             </div>
                     </form>
 
@@ -18686,7 +18809,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
     \"confirm\": {
         \"id\": \"n\",
         \"tool\": \"architecto\",
-        \"approved\": false
+        \"approved\": true
     }
 }"
 </code></pre></div>
@@ -18709,7 +18832,7 @@ let body = {
     "confirm": {
         "id": "n",
         "tool": "architecto",
-        "approved": false
+        "approved": true
     }
 };
 
@@ -18915,7 +19038,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
             <code>false</code>
         </label>
     <br>
-<p>This field is required when <code>confirm</code> is present. Example: <code>false</code></p>
+<p>This field is required when <code>confirm</code> is present. Example: <code>true</code></p>
                     </div>
                                     </details>
         </div>
@@ -19079,7 +19202,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request GET \
-    --get "https://petcareplus.tech/api/v1/assistant/conversations/16" \
+    --get "https://petcareplus.tech/api/v1/assistant/conversations/1" \
     --header "Authorization: Bearer {{auth_token}}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json"</code></pre></div>
@@ -19087,7 +19210,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "https://petcareplus.tech/api/v1/assistant/conversations/16"
+    "https://petcareplus.tech/api/v1/assistant/conversations/1"
 );
 
 const headers = {
@@ -19215,10 +19338,10 @@ You can check the Dev Tools console for debugging information.</code></pre>
  &nbsp;
                 <input type="number" style="display: none"
                step="any"               name="conversation_id"                data-endpoint="GETapi-v1-assistant-conversations--conversation_id-"
-               value="16"
+               value="1"
                data-component="url">
     <br>
-<p>The ID of the conversation. Example: <code>16</code></p>
+<p>The ID of the conversation. Example: <code>1</code></p>
             </div>
                     </form>
 
@@ -19246,7 +19369,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
     \"confirm\": {
         \"id\": \"n\",
         \"tool\": \"architecto\",
-        \"approved\": false
+        \"approved\": true
     }
 }"
 </code></pre></div>
@@ -19269,7 +19392,7 @@ let body = {
     "confirm": {
         "id": "n",
         "tool": "architecto",
-        "approved": false
+        "approved": true
     }
 };
 
@@ -19475,15 +19598,603 @@ You can check the Dev Tools console for debugging information.</code></pre>
             <code>false</code>
         </label>
     <br>
-<p>This field is required when <code>confirm</code> is present. Example: <code>false</code></p>
+<p>This field is required when <code>confirm</code> is present. Example: <code>true</code></p>
                     </div>
                                     </details>
         </div>
         </form>
 
+                <h1 id="pet-passport">Pet Passport</h1>
+
+
+
+                                <h2 id="pet-passport-GETapi-pets--pet_id--passport-download">Download pet passport</h2>
+
+<p>
+</p>
+
+<p>Use the complete expiring download_url from the authenticated passport endpoint.
+Treat this signed link as a credential. It does not require a separate bearer token.</p>
+
+<span id="example-requests-GETapi-pets--pet_id--passport-download">
+<blockquote>Example request:</blockquote>
+
+
+<div class="bash-example">
+    <pre><code class="language-bash">curl --request GET \
+    --get "https://petcareplus.tech/api/pets/1/passport/download" \
+    --header "Content-Type: application/json" \
+    --header "Accept: application/json"</code></pre></div>
+
+
+<div class="javascript-example">
+    <pre><code class="language-javascript">const url = new URL(
+    "https://petcareplus.tech/api/pets/1/passport/download"
+);
+
+const headers = {
+    "Content-Type": "application/json",
+    "Accept": "application/json",
+};
+
+
+fetch(url, {
+    method: "GET",
+    headers,
+}).then(response =&gt; response.json());</code></pre></div>
+
+</span>
+
+<span id="example-responses-GETapi-pets--pet_id--passport-download">
+            <blockquote>
+            <p>Example response (403):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;message&quot;: &quot;Forbidden.&quot;
+}</code>
+ </pre>
+    </span>
+<span id="execution-results-GETapi-pets--pet_id--passport-download" hidden>
+    <blockquote>Received response<span
+                id="execution-response-status-GETapi-pets--pet_id--passport-download"></span>:
+    </blockquote>
+    <pre class="json"><code id="execution-response-content-GETapi-pets--pet_id--passport-download"
+      data-empty-response-text="<Empty response>" style="max-height: 400px;"></code></pre>
+</span>
+<span id="execution-error-GETapi-pets--pet_id--passport-download" hidden>
+    <blockquote>Request failed with error:</blockquote>
+    <pre><code id="execution-error-message-GETapi-pets--pet_id--passport-download">
+
+Tip: Check that you&#039;re properly connected to the network.
+If you&#039;re a maintainer of ths API, verify that your API is running and you&#039;ve enabled CORS.
+You can check the Dev Tools console for debugging information.</code></pre>
+</span>
+<form id="form-GETapi-pets--pet_id--passport-download" data-method="GET"
+      data-path="api/pets/{pet_id}/passport/download"
+      data-authed="0"
+      data-hasfiles="0"
+      data-isarraybody="0"
+      autocomplete="off"
+      onsubmit="event.preventDefault(); executeTryOut('GETapi-pets--pet_id--passport-download', this);">
+    <h3>
+        Request&nbsp;&nbsp;&nbsp;
+                    <button type="button"
+                    style="background-color: #8fbcd4; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-tryout-GETapi-pets--pet_id--passport-download"
+                    onclick="tryItOut('GETapi-pets--pet_id--passport-download');">Try it out ⚡
+            </button>
+            <button type="button"
+                    style="background-color: #c97a7e; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-canceltryout-GETapi-pets--pet_id--passport-download"
+                    onclick="cancelTryOut('GETapi-pets--pet_id--passport-download');" hidden>Cancel 🛑
+            </button>&nbsp;&nbsp;
+            <button type="submit"
+                    style="background-color: #6ac174; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-executetryout-GETapi-pets--pet_id--passport-download"
+                    data-initial-text="Send Request 💥"
+                    data-loading-text="⏱ Sending..."
+                    hidden>Send Request 💥
+            </button>
+            </h3>
+            <p>
+            <small class="badge badge-green">GET</small>
+            <b><code>api/pets/{pet_id}/passport/download</code></b>
+        </p>
+                <h4 class="fancy-heading-panel"><b>Headers</b></h4>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Content-Type</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Content-Type"                data-endpoint="GETapi-pets--pet_id--passport-download"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Accept</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Accept"                data-endpoint="GETapi-pets--pet_id--passport-download"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                        <h4 class="fancy-heading-panel"><b>URL Parameters</b></h4>
+                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>pet_id</code></b>&nbsp;&nbsp;
+<small>integer</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="number" style="display: none"
+               step="any"               name="pet_id"                data-endpoint="GETapi-pets--pet_id--passport-download"
+               value="1"
+               data-component="url">
+    <br>
+<p>The ID of the pet. Example: <code>1</code></p>
+            </div>
+                    </form>
+
+                    <h2 id="pet-passport-GETapi-pets--pet_id--passport">Pet passport</h2>
+
+<p>
+<small class="badge badge-darkred">requires authentication</small>
+</p>
+
+<p>Household members may view a personal pet passport and obtain its expiring PDF link.
+It is not an official travel, ownership or veterinary certification.</p>
+
+<span id="example-requests-GETapi-pets--pet_id--passport">
+<blockquote>Example request:</blockquote>
+
+
+<div class="bash-example">
+    <pre><code class="language-bash">curl --request GET \
+    --get "https://petcareplus.tech/api/pets/1/passport" \
+    --header "Authorization: Bearer {{auth_token}}" \
+    --header "Content-Type: application/json" \
+    --header "Accept: application/json"</code></pre></div>
+
+
+<div class="javascript-example">
+    <pre><code class="language-javascript">const url = new URL(
+    "https://petcareplus.tech/api/pets/1/passport"
+);
+
+const headers = {
+    "Authorization": "Bearer {{auth_token}}",
+    "Content-Type": "application/json",
+    "Accept": "application/json",
+};
+
+
+fetch(url, {
+    method: "GET",
+    headers,
+}).then(response =&gt; response.json());</code></pre></div>
+
+</span>
+
+<span id="example-responses-GETapi-pets--pet_id--passport">
+            <blockquote>
+            <p>Example response (401):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;message&quot;: &quot;Unauthenticated.&quot;
+}</code>
+ </pre>
+            <blockquote>
+            <p>Example response (403):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;message&quot;: &quot;Forbidden.&quot;
+}</code>
+ </pre>
+    </span>
+<span id="execution-results-GETapi-pets--pet_id--passport" hidden>
+    <blockquote>Received response<span
+                id="execution-response-status-GETapi-pets--pet_id--passport"></span>:
+    </blockquote>
+    <pre class="json"><code id="execution-response-content-GETapi-pets--pet_id--passport"
+      data-empty-response-text="<Empty response>" style="max-height: 400px;"></code></pre>
+</span>
+<span id="execution-error-GETapi-pets--pet_id--passport" hidden>
+    <blockquote>Request failed with error:</blockquote>
+    <pre><code id="execution-error-message-GETapi-pets--pet_id--passport">
+
+Tip: Check that you&#039;re properly connected to the network.
+If you&#039;re a maintainer of ths API, verify that your API is running and you&#039;ve enabled CORS.
+You can check the Dev Tools console for debugging information.</code></pre>
+</span>
+<form id="form-GETapi-pets--pet_id--passport" data-method="GET"
+      data-path="api/pets/{pet_id}/passport"
+      data-authed="1"
+      data-hasfiles="0"
+      data-isarraybody="0"
+      autocomplete="off"
+      onsubmit="event.preventDefault(); executeTryOut('GETapi-pets--pet_id--passport', this);">
+    <h3>
+        Request&nbsp;&nbsp;&nbsp;
+                    <button type="button"
+                    style="background-color: #8fbcd4; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-tryout-GETapi-pets--pet_id--passport"
+                    onclick="tryItOut('GETapi-pets--pet_id--passport');">Try it out ⚡
+            </button>
+            <button type="button"
+                    style="background-color: #c97a7e; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-canceltryout-GETapi-pets--pet_id--passport"
+                    onclick="cancelTryOut('GETapi-pets--pet_id--passport');" hidden>Cancel 🛑
+            </button>&nbsp;&nbsp;
+            <button type="submit"
+                    style="background-color: #6ac174; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-executetryout-GETapi-pets--pet_id--passport"
+                    data-initial-text="Send Request 💥"
+                    data-loading-text="⏱ Sending..."
+                    hidden>Send Request 💥
+            </button>
+            </h3>
+            <p>
+            <small class="badge badge-green">GET</small>
+            <b><code>api/pets/{pet_id}/passport</code></b>
+        </p>
+                <h4 class="fancy-heading-panel"><b>Headers</b></h4>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Authorization</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Authorization" class="auth-value"               data-endpoint="GETapi-pets--pet_id--passport"
+               value="Bearer {{auth_token}}"
+               data-component="header">
+    <br>
+<p>Example: <code>Bearer {{auth_token}}</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Content-Type</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Content-Type"                data-endpoint="GETapi-pets--pet_id--passport"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Accept</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Accept"                data-endpoint="GETapi-pets--pet_id--passport"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                        <h4 class="fancy-heading-panel"><b>URL Parameters</b></h4>
+                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>pet_id</code></b>&nbsp;&nbsp;
+<small>integer</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="number" style="display: none"
+               step="any"               name="pet_id"                data-endpoint="GETapi-pets--pet_id--passport"
+               value="1"
+               data-component="url">
+    <br>
+<p>The ID of the pet. Example: <code>1</code></p>
+            </div>
+                    </form>
+
+                    <h2 id="pet-passport-GETapi-v1-pets--pet_id--passport-download">Download pet passport</h2>
+
+<p>
+</p>
+
+<p>Use the complete expiring download_url from the authenticated passport endpoint.
+Treat this signed link as a credential. It does not require a separate bearer token.</p>
+
+<span id="example-requests-GETapi-v1-pets--pet_id--passport-download">
+<blockquote>Example request:</blockquote>
+
+
+<div class="bash-example">
+    <pre><code class="language-bash">curl --request GET \
+    --get "https://petcareplus.tech/api/v1/pets/1/passport/download" \
+    --header "Content-Type: application/json" \
+    --header "Accept: application/json"</code></pre></div>
+
+
+<div class="javascript-example">
+    <pre><code class="language-javascript">const url = new URL(
+    "https://petcareplus.tech/api/v1/pets/1/passport/download"
+);
+
+const headers = {
+    "Content-Type": "application/json",
+    "Accept": "application/json",
+};
+
+
+fetch(url, {
+    method: "GET",
+    headers,
+}).then(response =&gt; response.json());</code></pre></div>
+
+</span>
+
+<span id="example-responses-GETapi-v1-pets--pet_id--passport-download">
+            <blockquote>
+            <p>Example response (403):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;message&quot;: &quot;Forbidden.&quot;
+}</code>
+ </pre>
+    </span>
+<span id="execution-results-GETapi-v1-pets--pet_id--passport-download" hidden>
+    <blockquote>Received response<span
+                id="execution-response-status-GETapi-v1-pets--pet_id--passport-download"></span>:
+    </blockquote>
+    <pre class="json"><code id="execution-response-content-GETapi-v1-pets--pet_id--passport-download"
+      data-empty-response-text="<Empty response>" style="max-height: 400px;"></code></pre>
+</span>
+<span id="execution-error-GETapi-v1-pets--pet_id--passport-download" hidden>
+    <blockquote>Request failed with error:</blockquote>
+    <pre><code id="execution-error-message-GETapi-v1-pets--pet_id--passport-download">
+
+Tip: Check that you&#039;re properly connected to the network.
+If you&#039;re a maintainer of ths API, verify that your API is running and you&#039;ve enabled CORS.
+You can check the Dev Tools console for debugging information.</code></pre>
+</span>
+<form id="form-GETapi-v1-pets--pet_id--passport-download" data-method="GET"
+      data-path="api/v1/pets/{pet_id}/passport/download"
+      data-authed="0"
+      data-hasfiles="0"
+      data-isarraybody="0"
+      autocomplete="off"
+      onsubmit="event.preventDefault(); executeTryOut('GETapi-v1-pets--pet_id--passport-download', this);">
+    <h3>
+        Request&nbsp;&nbsp;&nbsp;
+                    <button type="button"
+                    style="background-color: #8fbcd4; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-tryout-GETapi-v1-pets--pet_id--passport-download"
+                    onclick="tryItOut('GETapi-v1-pets--pet_id--passport-download');">Try it out ⚡
+            </button>
+            <button type="button"
+                    style="background-color: #c97a7e; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-canceltryout-GETapi-v1-pets--pet_id--passport-download"
+                    onclick="cancelTryOut('GETapi-v1-pets--pet_id--passport-download');" hidden>Cancel 🛑
+            </button>&nbsp;&nbsp;
+            <button type="submit"
+                    style="background-color: #6ac174; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-executetryout-GETapi-v1-pets--pet_id--passport-download"
+                    data-initial-text="Send Request 💥"
+                    data-loading-text="⏱ Sending..."
+                    hidden>Send Request 💥
+            </button>
+            </h3>
+            <p>
+            <small class="badge badge-green">GET</small>
+            <b><code>api/v1/pets/{pet_id}/passport/download</code></b>
+        </p>
+                <h4 class="fancy-heading-panel"><b>Headers</b></h4>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Content-Type</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Content-Type"                data-endpoint="GETapi-v1-pets--pet_id--passport-download"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Accept</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Accept"                data-endpoint="GETapi-v1-pets--pet_id--passport-download"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                        <h4 class="fancy-heading-panel"><b>URL Parameters</b></h4>
+                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>pet_id</code></b>&nbsp;&nbsp;
+<small>integer</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="number" style="display: none"
+               step="any"               name="pet_id"                data-endpoint="GETapi-v1-pets--pet_id--passport-download"
+               value="1"
+               data-component="url">
+    <br>
+<p>The ID of the pet. Example: <code>1</code></p>
+            </div>
+                    </form>
+
+                    <h2 id="pet-passport-GETapi-v1-pets--pet_id--passport">Pet passport</h2>
+
+<p>
+<small class="badge badge-darkred">requires authentication</small>
+</p>
+
+<p>Household members may view a personal pet passport and obtain its expiring PDF link.
+It is not an official travel, ownership or veterinary certification.</p>
+
+<span id="example-requests-GETapi-v1-pets--pet_id--passport">
+<blockquote>Example request:</blockquote>
+
+
+<div class="bash-example">
+    <pre><code class="language-bash">curl --request GET \
+    --get "https://petcareplus.tech/api/v1/pets/1/passport" \
+    --header "Authorization: Bearer {{auth_token}}" \
+    --header "Content-Type: application/json" \
+    --header "Accept: application/json"</code></pre></div>
+
+
+<div class="javascript-example">
+    <pre><code class="language-javascript">const url = new URL(
+    "https://petcareplus.tech/api/v1/pets/1/passport"
+);
+
+const headers = {
+    "Authorization": "Bearer {{auth_token}}",
+    "Content-Type": "application/json",
+    "Accept": "application/json",
+};
+
+
+fetch(url, {
+    method: "GET",
+    headers,
+}).then(response =&gt; response.json());</code></pre></div>
+
+</span>
+
+<span id="example-responses-GETapi-v1-pets--pet_id--passport">
+            <blockquote>
+            <p>Example response (401):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;message&quot;: &quot;Unauthenticated.&quot;
+}</code>
+ </pre>
+            <blockquote>
+            <p>Example response (403):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;message&quot;: &quot;Forbidden.&quot;
+}</code>
+ </pre>
+    </span>
+<span id="execution-results-GETapi-v1-pets--pet_id--passport" hidden>
+    <blockquote>Received response<span
+                id="execution-response-status-GETapi-v1-pets--pet_id--passport"></span>:
+    </blockquote>
+    <pre class="json"><code id="execution-response-content-GETapi-v1-pets--pet_id--passport"
+      data-empty-response-text="<Empty response>" style="max-height: 400px;"></code></pre>
+</span>
+<span id="execution-error-GETapi-v1-pets--pet_id--passport" hidden>
+    <blockquote>Request failed with error:</blockquote>
+    <pre><code id="execution-error-message-GETapi-v1-pets--pet_id--passport">
+
+Tip: Check that you&#039;re properly connected to the network.
+If you&#039;re a maintainer of ths API, verify that your API is running and you&#039;ve enabled CORS.
+You can check the Dev Tools console for debugging information.</code></pre>
+</span>
+<form id="form-GETapi-v1-pets--pet_id--passport" data-method="GET"
+      data-path="api/v1/pets/{pet_id}/passport"
+      data-authed="1"
+      data-hasfiles="0"
+      data-isarraybody="0"
+      autocomplete="off"
+      onsubmit="event.preventDefault(); executeTryOut('GETapi-v1-pets--pet_id--passport', this);">
+    <h3>
+        Request&nbsp;&nbsp;&nbsp;
+                    <button type="button"
+                    style="background-color: #8fbcd4; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-tryout-GETapi-v1-pets--pet_id--passport"
+                    onclick="tryItOut('GETapi-v1-pets--pet_id--passport');">Try it out ⚡
+            </button>
+            <button type="button"
+                    style="background-color: #c97a7e; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-canceltryout-GETapi-v1-pets--pet_id--passport"
+                    onclick="cancelTryOut('GETapi-v1-pets--pet_id--passport');" hidden>Cancel 🛑
+            </button>&nbsp;&nbsp;
+            <button type="submit"
+                    style="background-color: #6ac174; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-executetryout-GETapi-v1-pets--pet_id--passport"
+                    data-initial-text="Send Request 💥"
+                    data-loading-text="⏱ Sending..."
+                    hidden>Send Request 💥
+            </button>
+            </h3>
+            <p>
+            <small class="badge badge-green">GET</small>
+            <b><code>api/v1/pets/{pet_id}/passport</code></b>
+        </p>
+                <h4 class="fancy-heading-panel"><b>Headers</b></h4>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Authorization</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Authorization" class="auth-value"               data-endpoint="GETapi-v1-pets--pet_id--passport"
+               value="Bearer {{auth_token}}"
+               data-component="header">
+    <br>
+<p>Example: <code>Bearer {{auth_token}}</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Content-Type</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Content-Type"                data-endpoint="GETapi-v1-pets--pet_id--passport"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Accept</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Accept"                data-endpoint="GETapi-v1-pets--pet_id--passport"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                        <h4 class="fancy-heading-panel"><b>URL Parameters</b></h4>
+                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>pet_id</code></b>&nbsp;&nbsp;
+<small>integer</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="number" style="display: none"
+               step="any"               name="pet_id"                data-endpoint="GETapi-v1-pets--pet_id--passport"
+               value="1"
+               data-component="url">
+    <br>
+<p>The ID of the pet. Example: <code>1</code></p>
+            </div>
+                    </form>
+
                 <h1 id="pet-photos">Pet Photos</h1>
 
-    
+
 
                                 <h2 id="pet-photos-GETapi-pets--pet_id--photos">Index</h2>
 
@@ -19499,7 +20210,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request GET \
-    --get "https://petcareplus.tech/api/pets/16/photos" \
+    --get "https://petcareplus.tech/api/pets/1/photos" \
     --header "Authorization: Bearer {{auth_token}}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json"</code></pre></div>
@@ -19507,7 +20218,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "https://petcareplus.tech/api/pets/16/photos"
+    "https://petcareplus.tech/api/pets/1/photos"
 );
 
 const headers = {
@@ -19635,10 +20346,10 @@ You can check the Dev Tools console for debugging information.</code></pre>
  &nbsp;
                 <input type="number" style="display: none"
                step="any"               name="pet_id"                data-endpoint="GETapi-pets--pet_id--photos"
-               value="16"
+               value="1"
                data-component="url">
     <br>
-<p>The ID of the pet. Example: <code>16</code></p>
+<p>The ID of the pet. Example: <code>1</code></p>
             </div>
                     </form>
 
@@ -19656,16 +20367,16 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request POST \
-    "https://petcareplus.tech/api/pets/16/photos" \
+    "https://petcareplus.tech/api/pets/1/photos" \
     --header "Authorization: Bearer {{auth_token}}" \
     --header "Content-Type: multipart/form-data" \
     --header "Accept: application/json" \
-    --form "photo=@C:\Users\argue\AppData\Local\Packages\OpenAI.Codex_2p2nqsd0c76g0\AC\#!sandbox.{3248a857-36e6-42fe-98b8-c72fdd8f8c1d}\Temp\php18B2.tmp" </code></pre></div>
+    --form "photo=@C:\Users\argue\AppData\Local\Temp\phpE5D2.tmp" </code></pre></div>
 
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "https://petcareplus.tech/api/pets/16/photos"
+    "https://petcareplus.tech/api/pets/1/photos"
 );
 
 const headers = {
@@ -19796,10 +20507,10 @@ You can check the Dev Tools console for debugging information.</code></pre>
  &nbsp;
                 <input type="number" style="display: none"
                step="any"               name="pet_id"                data-endpoint="POSTapi-pets--pet_id--photos"
-               value="16"
+               value="1"
                data-component="url">
     <br>
-<p>The ID of the pet. Example: <code>16</code></p>
+<p>The ID of the pet. Example: <code>1</code></p>
             </div>
                             <h4 class="fancy-heading-panel"><b>Body Parameters</b></h4>
         <div style=" padding-left: 28px;  clear: unset;">
@@ -19812,7 +20523,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
                value=""
                data-component="body">
     <br>
-<p>Must be a file. Must not be greater than 10240 kilobytes. Example: <code>C:\Users\argue\AppData\Local\Packages\OpenAI.Codex_2p2nqsd0c76g0\AC\#!sandbox.{3248a857-36e6-42fe-98b8-c72fdd8f8c1d}\Temp\php18B2.tmp</code></p>
+<p>Must be a file. Must not be greater than 10240 kilobytes. Example: <code>C:\Users\argue\AppData\Local\Temp\phpE5D2.tmp</code></p>
         </div>
         </form>
 
@@ -19830,7 +20541,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request DELETE \
-    "https://petcareplus.tech/api/photos/16" \
+    "https://petcareplus.tech/api/photos/1" \
     --header "Authorization: Bearer {{auth_token}}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json"</code></pre></div>
@@ -19838,7 +20549,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "https://petcareplus.tech/api/photos/16"
+    "https://petcareplus.tech/api/photos/1"
 );
 
 const headers = {
@@ -19966,10 +20677,10 @@ You can check the Dev Tools console for debugging information.</code></pre>
  &nbsp;
                 <input type="number" style="display: none"
                step="any"               name="photo_id"                data-endpoint="DELETEapi-photos--photo_id-"
-               value="16"
+               value="1"
                data-component="url">
     <br>
-<p>The ID of the photo. Example: <code>16</code></p>
+<p>The ID of the photo. Example: <code>1</code></p>
             </div>
                     </form>
 
@@ -19987,7 +20698,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request GET \
-    --get "https://petcareplus.tech/api/v1/pets/16/photos" \
+    --get "https://petcareplus.tech/api/v1/pets/1/photos" \
     --header "Authorization: Bearer {{auth_token}}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json"</code></pre></div>
@@ -19995,7 +20706,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "https://petcareplus.tech/api/v1/pets/16/photos"
+    "https://petcareplus.tech/api/v1/pets/1/photos"
 );
 
 const headers = {
@@ -20123,10 +20834,10 @@ You can check the Dev Tools console for debugging information.</code></pre>
  &nbsp;
                 <input type="number" style="display: none"
                step="any"               name="pet_id"                data-endpoint="GETapi-v1-pets--pet_id--photos"
-               value="16"
+               value="1"
                data-component="url">
     <br>
-<p>The ID of the pet. Example: <code>16</code></p>
+<p>The ID of the pet. Example: <code>1</code></p>
             </div>
                     </form>
 
@@ -20144,16 +20855,16 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request POST \
-    "https://petcareplus.tech/api/v1/pets/16/photos" \
+    "https://petcareplus.tech/api/v1/pets/1/photos" \
     --header "Authorization: Bearer {{auth_token}}" \
     --header "Content-Type: multipart/form-data" \
     --header "Accept: application/json" \
-    --form "photo=@C:\Users\argue\AppData\Local\Packages\OpenAI.Codex_2p2nqsd0c76g0\AC\#!sandbox.{3248a857-36e6-42fe-98b8-c72fdd8f8c1d}\Temp\php1B2C.tmp" </code></pre></div>
+    --form "photo=@C:\Users\argue\AppData\Local\Temp\phpE774.tmp" </code></pre></div>
 
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "https://petcareplus.tech/api/v1/pets/16/photos"
+    "https://petcareplus.tech/api/v1/pets/1/photos"
 );
 
 const headers = {
@@ -20284,10 +20995,10 @@ You can check the Dev Tools console for debugging information.</code></pre>
  &nbsp;
                 <input type="number" style="display: none"
                step="any"               name="pet_id"                data-endpoint="POSTapi-v1-pets--pet_id--photos"
-               value="16"
+               value="1"
                data-component="url">
     <br>
-<p>The ID of the pet. Example: <code>16</code></p>
+<p>The ID of the pet. Example: <code>1</code></p>
             </div>
                             <h4 class="fancy-heading-panel"><b>Body Parameters</b></h4>
         <div style=" padding-left: 28px;  clear: unset;">
@@ -20300,7 +21011,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
                value=""
                data-component="body">
     <br>
-<p>Must be a file. Must not be greater than 10240 kilobytes. Example: <code>C:\Users\argue\AppData\Local\Packages\OpenAI.Codex_2p2nqsd0c76g0\AC\#!sandbox.{3248a857-36e6-42fe-98b8-c72fdd8f8c1d}\Temp\php1B2C.tmp</code></p>
+<p>Must be a file. Must not be greater than 10240 kilobytes. Example: <code>C:\Users\argue\AppData\Local\Temp\phpE774.tmp</code></p>
         </div>
         </form>
 
@@ -20318,7 +21029,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request DELETE \
-    "https://petcareplus.tech/api/v1/photos/16" \
+    "https://petcareplus.tech/api/v1/photos/1" \
     --header "Authorization: Bearer {{auth_token}}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json"</code></pre></div>
@@ -20326,7 +21037,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "https://petcareplus.tech/api/v1/photos/16"
+    "https://petcareplus.tech/api/v1/photos/1"
 );
 
 const headers = {
@@ -20454,16 +21165,16 @@ You can check the Dev Tools console for debugging information.</code></pre>
  &nbsp;
                 <input type="number" style="display: none"
                step="any"               name="photo_id"                data-endpoint="DELETEapi-v1-photos--photo_id-"
-               value="16"
+               value="1"
                data-component="url">
     <br>
-<p>The ID of the photo. Example: <code>16</code></p>
+<p>The ID of the photo. Example: <code>1</code></p>
             </div>
                     </form>
 
                 <h1 id="pets">Pets</h1>
 
-    
+
 
                                 <h2 id="pets-GETapi-pets">Index</h2>
 
@@ -20663,11 +21374,15 @@ You can check the Dev Tools console for debugging information.</code></pre>
     --header "Content-Type: multipart/form-data" \
     --header "Accept: application/json" \
     --form "name=b"\
-    --form "species=other"\
+    --form "species=dog"\
     --form "breed=n"\
-    --form "birthdate=2022-12-17"\
-    --form "weight=22"\
-    --form "photo=@C:\Users\argue\AppData\Local\Packages\OpenAI.Codex_2p2nqsd0c76g0\AC\#!sandbox.{3248a857-36e6-42fe-98b8-c72fdd8f8c1d}\Temp\php1881.tmp" </code></pre></div>
+    --form "birth_year=2022"\
+    --form "sex=male"\
+    --form "color=g"\
+    --form "microchip_number=z"\
+    --form "sterilized=1"\
+    --form "weight=17"\
+    --form "photo=@C:\Users\argue\AppData\Local\Temp\phpE5A2.tmp" </code></pre></div>
 
 
 <div class="javascript-example">
@@ -20683,10 +21398,14 @@ const headers = {
 
 const body = new FormData();
 body.append('name', 'b');
-body.append('species', 'other');
+body.append('species', 'dog');
 body.append('breed', 'n');
-body.append('birthdate', '2022-12-17');
-body.append('weight', '22');
+body.append('birth_year', '2022');
+body.append('sex', 'male');
+body.append('color', 'g');
+body.append('microchip_number', 'z');
+body.append('sterilized', '1');
+body.append('weight', '17');
 body.append('photo', document.querySelector('input[name="photo"]').files[0]);
 
 fetch(url, {
@@ -20820,10 +21539,10 @@ You can check the Dev Tools console for debugging information.</code></pre>
  &nbsp;
                 <input type="text" style="display: none"
                               name="species"                data-endpoint="POSTapi-pets"
-               value="other"
+               value="dog"
                data-component="body">
     <br>
-<p>Example: <code>other</code></p>
+<p>Example: <code>dog</code></p>
 Must be one of:
 <ul style="list-style-type: square;"><li><code>dog</code></li> <li><code>cat</code></li> <li><code>other</code></li></ul>
         </div>
@@ -20846,10 +21565,82 @@ Must be one of:
  &nbsp;
                 <input type="text" style="display: none"
                               name="birthdate"                data-endpoint="POSTapi-pets"
-               value="2022-12-17"
+               value=""
                data-component="body">
     <br>
-<p>Must be a valid date. Must be a date before or equal to <code>today</code>. Example: <code>2022-12-17</code></p>
+<p>Legacy exact date for older clients. Leave empty when supplying birth_year. Must be a valid date. Must be a date before or equal to <code>today</code>.</p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>birth_year</code></b>&nbsp;&nbsp;
+<small>integer</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="number" style="display: none"
+               step="any"               name="birth_year"                data-endpoint="POSTapi-pets"
+               value="2022"
+               data-component="body">
+    <br>
+<p>Birth year only; do not send a non-empty legacy birthdate with it. Must be between 1900 and 2026. Example: <code>2022</code></p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>sex</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="sex"                data-endpoint="POSTapi-pets"
+               value="male"
+               data-component="body">
+    <br>
+<p>Example: <code>male</code></p>
+Must be one of:
+<ul style="list-style-type: square;"><li><code>male</code></li> <li><code>female</code></li> <li><code>unknown</code></li></ul>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>color</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="color"                data-endpoint="POSTapi-pets"
+               value="g"
+               data-component="body">
+    <br>
+<p>Must not be greater than 100 characters. Example: <code>g</code></p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>microchip_number</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="microchip_number"                data-endpoint="POSTapi-pets"
+               value="z"
+               data-component="body">
+    <br>
+<p>Must not be greater than 100 characters. Example: <code>z</code></p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>sterilized</code></b>&nbsp;&nbsp;
+<small>boolean</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <label data-endpoint="POSTapi-pets" style="display: none">
+            <input type="radio" name="sterilized"
+                   value="true"
+                   data-endpoint="POSTapi-pets"
+                   data-component="body"             >
+            <code>true</code>
+        </label>
+        <label data-endpoint="POSTapi-pets" style="display: none">
+            <input type="radio" name="sterilized"
+                   value="false"
+                   data-endpoint="POSTapi-pets"
+                   data-component="body"             >
+            <code>false</code>
+        </label>
+    <br>
+<p>Example: <code>true</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>weight</code></b>&nbsp;&nbsp;
@@ -20858,10 +21649,10 @@ Must be one of:
  &nbsp;
                 <input type="number" style="display: none"
                step="any"               name="weight"                data-endpoint="POSTapi-pets"
-               value="22"
+               value="17"
                data-component="body">
     <br>
-<p>Must be at least 0. Must not be greater than 999. Example: <code>22</code></p>
+<p>Must be at least 0. Must not be greater than 999. Example: <code>17</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>photo</code></b>&nbsp;&nbsp;
@@ -20873,7 +21664,7 @@ Must be one of:
                value=""
                data-component="body">
     <br>
-<p>Must be an image. Must not be greater than 5120 kilobytes. Example: <code>C:\Users\argue\AppData\Local\Packages\OpenAI.Codex_2p2nqsd0c76g0\AC\#!sandbox.{3248a857-36e6-42fe-98b8-c72fdd8f8c1d}\Temp\php1881.tmp</code></p>
+<p>Must be an image. Must not be greater than 5120 kilobytes. Example: <code>C:\Users\argue\AppData\Local\Temp\phpE5A2.tmp</code></p>
         </div>
         </form>
 
@@ -20891,7 +21682,7 @@ Must be one of:
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request GET \
-    --get "https://petcareplus.tech/api/pets/16" \
+    --get "https://petcareplus.tech/api/pets/1" \
     --header "Authorization: Bearer {{auth_token}}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json"</code></pre></div>
@@ -20899,7 +21690,7 @@ Must be one of:
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "https://petcareplus.tech/api/pets/16"
+    "https://petcareplus.tech/api/pets/1"
 );
 
 const headers = {
@@ -21027,10 +21818,10 @@ You can check the Dev Tools console for debugging information.</code></pre>
  &nbsp;
                 <input type="number" style="display: none"
                step="any"               name="id"                data-endpoint="GETapi-pets--id-"
-               value="16"
+               value="1"
                data-component="url">
     <br>
-<p>The ID of the pet. Example: <code>16</code></p>
+<p>The ID of the pet. Example: <code>1</code></p>
             </div>
                     </form>
 
@@ -21048,24 +21839,28 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request PUT \
-    "https://petcareplus.tech/api/pets/16" \
+    "https://petcareplus.tech/api/pets/1" \
     --header "Authorization: Bearer {{auth_token}}" \
     --header "Content-Type: multipart/form-data" \
     --header "Accept: application/json" \
     --form "name=b"\
-    --form "species=other"\
+    --form "species=dog"\
     --form "breed=n"\
-    --form "birthdate=2022-12-17"\
-    --form "weight=22"\
-    --form "allergies=g"\
-    --form "medications=z"\
-    --form "conditions=m"\
-    --form "photo=@C:\Users\argue\AppData\Local\Packages\OpenAI.Codex_2p2nqsd0c76g0\AC\#!sandbox.{3248a857-36e6-42fe-98b8-c72fdd8f8c1d}\Temp\php18A2.tmp" </code></pre></div>
+    --form "birth_year=2022"\
+    --form "sex=female"\
+    --form "color=g"\
+    --form "microchip_number=z"\
+    --form "sterilized="\
+    --form "weight=17"\
+    --form "allergies=i"\
+    --form "medications=y"\
+    --form "conditions=v"\
+    --form "photo=@C:\Users\argue\AppData\Local\Temp\phpE5B2.tmp" </code></pre></div>
 
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "https://petcareplus.tech/api/pets/16"
+    "https://petcareplus.tech/api/pets/1"
 );
 
 const headers = {
@@ -21076,13 +21871,17 @@ const headers = {
 
 const body = new FormData();
 body.append('name', 'b');
-body.append('species', 'other');
+body.append('species', 'dog');
 body.append('breed', 'n');
-body.append('birthdate', '2022-12-17');
-body.append('weight', '22');
-body.append('allergies', 'g');
-body.append('medications', 'z');
-body.append('conditions', 'm');
+body.append('birth_year', '2022');
+body.append('sex', 'female');
+body.append('color', 'g');
+body.append('microchip_number', 'z');
+body.append('sterilized', '');
+body.append('weight', '17');
+body.append('allergies', 'i');
+body.append('medications', 'y');
+body.append('conditions', 'v');
 body.append('photo', document.querySelector('input[name="photo"]').files[0]);
 
 fetch(url, {
@@ -21208,10 +22007,10 @@ You can check the Dev Tools console for debugging information.</code></pre>
  &nbsp;
                 <input type="number" style="display: none"
                step="any"               name="id"                data-endpoint="PUTapi-pets--id-"
-               value="16"
+               value="1"
                data-component="url">
     <br>
-<p>The ID of the pet. Example: <code>16</code></p>
+<p>The ID of the pet. Example: <code>1</code></p>
             </div>
                             <h4 class="fancy-heading-panel"><b>Body Parameters</b></h4>
         <div style=" padding-left: 28px;  clear: unset;">
@@ -21233,10 +22032,10 @@ You can check the Dev Tools console for debugging information.</code></pre>
  &nbsp;
                 <input type="text" style="display: none"
                               name="species"                data-endpoint="PUTapi-pets--id-"
-               value="other"
+               value="dog"
                data-component="body">
     <br>
-<p>Example: <code>other</code></p>
+<p>Example: <code>dog</code></p>
 Must be one of:
 <ul style="list-style-type: square;"><li><code>dog</code></li> <li><code>cat</code></li> <li><code>other</code></li></ul>
         </div>
@@ -21259,10 +22058,82 @@ Must be one of:
  &nbsp;
                 <input type="text" style="display: none"
                               name="birthdate"                data-endpoint="PUTapi-pets--id-"
-               value="2022-12-17"
+               value=""
                data-component="body">
     <br>
-<p>Must be a valid date. Must be a date before or equal to <code>today</code>. Example: <code>2022-12-17</code></p>
+<p>Legacy exact date for older clients. Leave empty when supplying birth_year. Must be a valid date. Must be a date before or equal to <code>today</code>.</p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>birth_year</code></b>&nbsp;&nbsp;
+<small>integer</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="number" style="display: none"
+               step="any"               name="birth_year"                data-endpoint="PUTapi-pets--id-"
+               value="2022"
+               data-component="body">
+    <br>
+<p>Birth year only; null clears the stored year and old precise date. Must be between 1900 and 2026. Example: <code>2022</code></p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>sex</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="sex"                data-endpoint="PUTapi-pets--id-"
+               value="female"
+               data-component="body">
+    <br>
+<p>Example: <code>female</code></p>
+Must be one of:
+<ul style="list-style-type: square;"><li><code>male</code></li> <li><code>female</code></li> <li><code>unknown</code></li></ul>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>color</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="color"                data-endpoint="PUTapi-pets--id-"
+               value="g"
+               data-component="body">
+    <br>
+<p>Must not be greater than 100 characters. Example: <code>g</code></p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>microchip_number</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="microchip_number"                data-endpoint="PUTapi-pets--id-"
+               value="z"
+               data-component="body">
+    <br>
+<p>Must not be greater than 100 characters. Example: <code>z</code></p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>sterilized</code></b>&nbsp;&nbsp;
+<small>boolean</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <label data-endpoint="PUTapi-pets--id-" style="display: none">
+            <input type="radio" name="sterilized"
+                   value="true"
+                   data-endpoint="PUTapi-pets--id-"
+                   data-component="body"             >
+            <code>true</code>
+        </label>
+        <label data-endpoint="PUTapi-pets--id-" style="display: none">
+            <input type="radio" name="sterilized"
+                   value="false"
+                   data-endpoint="PUTapi-pets--id-"
+                   data-component="body"             >
+            <code>false</code>
+        </label>
+    <br>
+<p>Example: <code>false</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>weight</code></b>&nbsp;&nbsp;
@@ -21271,10 +22142,10 @@ Must be one of:
  &nbsp;
                 <input type="number" style="display: none"
                step="any"               name="weight"                data-endpoint="PUTapi-pets--id-"
-               value="22"
+               value="17"
                data-component="body">
     <br>
-<p>Must be at least 0. Must not be greater than 999. Example: <code>22</code></p>
+<p>Must be at least 0. Must not be greater than 999. Example: <code>17</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>allergies</code></b>&nbsp;&nbsp;
@@ -21283,10 +22154,10 @@ Must be one of:
  &nbsp;
                 <input type="text" style="display: none"
                               name="allergies"                data-endpoint="PUTapi-pets--id-"
-               value="g"
+               value="i"
                data-component="body">
     <br>
-<p>Must not be greater than 500 characters. Example: <code>g</code></p>
+<p>Must not be greater than 500 characters. Example: <code>i</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>medications</code></b>&nbsp;&nbsp;
@@ -21295,10 +22166,10 @@ Must be one of:
  &nbsp;
                 <input type="text" style="display: none"
                               name="medications"                data-endpoint="PUTapi-pets--id-"
-               value="z"
+               value="y"
                data-component="body">
     <br>
-<p>Must not be greater than 500 characters. Example: <code>z</code></p>
+<p>Must not be greater than 500 characters. Example: <code>y</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>conditions</code></b>&nbsp;&nbsp;
@@ -21307,10 +22178,10 @@ Must be one of:
  &nbsp;
                 <input type="text" style="display: none"
                               name="conditions"                data-endpoint="PUTapi-pets--id-"
-               value="m"
+               value="v"
                data-component="body">
     <br>
-<p>Must not be greater than 500 characters. Example: <code>m</code></p>
+<p>Must not be greater than 500 characters. Example: <code>v</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>photo</code></b>&nbsp;&nbsp;
@@ -21322,7 +22193,7 @@ Must be one of:
                value=""
                data-component="body">
     <br>
-<p>Must be an image. Must not be greater than 5120 kilobytes. Example: <code>C:\Users\argue\AppData\Local\Packages\OpenAI.Codex_2p2nqsd0c76g0\AC\#!sandbox.{3248a857-36e6-42fe-98b8-c72fdd8f8c1d}\Temp\php18A2.tmp</code></p>
+<p>Must be an image. Must not be greater than 5120 kilobytes. Example: <code>C:\Users\argue\AppData\Local\Temp\phpE5B2.tmp</code></p>
         </div>
         </form>
 
@@ -21340,7 +22211,7 @@ Must be one of:
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request DELETE \
-    "https://petcareplus.tech/api/pets/16" \
+    "https://petcareplus.tech/api/pets/1" \
     --header "Authorization: Bearer {{auth_token}}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json"</code></pre></div>
@@ -21348,7 +22219,7 @@ Must be one of:
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "https://petcareplus.tech/api/pets/16"
+    "https://petcareplus.tech/api/pets/1"
 );
 
 const headers = {
@@ -21476,10 +22347,10 @@ You can check the Dev Tools console for debugging information.</code></pre>
  &nbsp;
                 <input type="number" style="display: none"
                step="any"               name="id"                data-endpoint="DELETEapi-pets--id-"
-               value="16"
+               value="1"
                data-component="url">
     <br>
-<p>The ID of the pet. Example: <code>16</code></p>
+<p>The ID of the pet. Example: <code>1</code></p>
             </div>
                     </form>
 
@@ -21683,9 +22554,13 @@ You can check the Dev Tools console for debugging information.</code></pre>
     --form "name=b"\
     --form "species=other"\
     --form "breed=n"\
-    --form "birthdate=2022-12-17"\
-    --form "weight=22"\
-    --form "photo=@C:\Users\argue\AppData\Local\Packages\OpenAI.Codex_2p2nqsd0c76g0\AC\#!sandbox.{3248a857-36e6-42fe-98b8-c72fdd8f8c1d}\Temp\php1ACC.tmp" </code></pre></div>
+    --form "birth_year=2022"\
+    --form "sex=unknown"\
+    --form "color=g"\
+    --form "microchip_number=z"\
+    --form "sterilized=1"\
+    --form "weight=17"\
+    --form "photo=@C:\Users\argue\AppData\Local\Temp\phpE743.tmp" </code></pre></div>
 
 
 <div class="javascript-example">
@@ -21703,8 +22578,12 @@ const body = new FormData();
 body.append('name', 'b');
 body.append('species', 'other');
 body.append('breed', 'n');
-body.append('birthdate', '2022-12-17');
-body.append('weight', '22');
+body.append('birth_year', '2022');
+body.append('sex', 'unknown');
+body.append('color', 'g');
+body.append('microchip_number', 'z');
+body.append('sterilized', '1');
+body.append('weight', '17');
 body.append('photo', document.querySelector('input[name="photo"]').files[0]);
 
 fetch(url, {
@@ -21864,10 +22743,82 @@ Must be one of:
  &nbsp;
                 <input type="text" style="display: none"
                               name="birthdate"                data-endpoint="POSTapi-v1-pets"
-               value="2022-12-17"
+               value=""
                data-component="body">
     <br>
-<p>Must be a valid date. Must be a date before or equal to <code>today</code>. Example: <code>2022-12-17</code></p>
+<p>Legacy exact date for older clients. Leave empty when supplying birth_year. Must be a valid date. Must be a date before or equal to <code>today</code>.</p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>birth_year</code></b>&nbsp;&nbsp;
+<small>integer</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="number" style="display: none"
+               step="any"               name="birth_year"                data-endpoint="POSTapi-v1-pets"
+               value="2022"
+               data-component="body">
+    <br>
+<p>Birth year only; do not send a non-empty legacy birthdate with it. Must be between 1900 and 2026. Example: <code>2022</code></p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>sex</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="sex"                data-endpoint="POSTapi-v1-pets"
+               value="unknown"
+               data-component="body">
+    <br>
+<p>Example: <code>unknown</code></p>
+Must be one of:
+<ul style="list-style-type: square;"><li><code>male</code></li> <li><code>female</code></li> <li><code>unknown</code></li></ul>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>color</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="color"                data-endpoint="POSTapi-v1-pets"
+               value="g"
+               data-component="body">
+    <br>
+<p>Must not be greater than 100 characters. Example: <code>g</code></p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>microchip_number</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="microchip_number"                data-endpoint="POSTapi-v1-pets"
+               value="z"
+               data-component="body">
+    <br>
+<p>Must not be greater than 100 characters. Example: <code>z</code></p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>sterilized</code></b>&nbsp;&nbsp;
+<small>boolean</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <label data-endpoint="POSTapi-v1-pets" style="display: none">
+            <input type="radio" name="sterilized"
+                   value="true"
+                   data-endpoint="POSTapi-v1-pets"
+                   data-component="body"             >
+            <code>true</code>
+        </label>
+        <label data-endpoint="POSTapi-v1-pets" style="display: none">
+            <input type="radio" name="sterilized"
+                   value="false"
+                   data-endpoint="POSTapi-v1-pets"
+                   data-component="body"             >
+            <code>false</code>
+        </label>
+    <br>
+<p>Example: <code>true</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>weight</code></b>&nbsp;&nbsp;
@@ -21876,10 +22827,10 @@ Must be one of:
  &nbsp;
                 <input type="number" style="display: none"
                step="any"               name="weight"                data-endpoint="POSTapi-v1-pets"
-               value="22"
+               value="17"
                data-component="body">
     <br>
-<p>Must be at least 0. Must not be greater than 999. Example: <code>22</code></p>
+<p>Must be at least 0. Must not be greater than 999. Example: <code>17</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>photo</code></b>&nbsp;&nbsp;
@@ -21891,7 +22842,7 @@ Must be one of:
                value=""
                data-component="body">
     <br>
-<p>Must be an image. Must not be greater than 5120 kilobytes. Example: <code>C:\Users\argue\AppData\Local\Packages\OpenAI.Codex_2p2nqsd0c76g0\AC\#!sandbox.{3248a857-36e6-42fe-98b8-c72fdd8f8c1d}\Temp\php1ACC.tmp</code></p>
+<p>Must be an image. Must not be greater than 5120 kilobytes. Example: <code>C:\Users\argue\AppData\Local\Temp\phpE743.tmp</code></p>
         </div>
         </form>
 
@@ -21909,7 +22860,7 @@ Must be one of:
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request GET \
-    --get "https://petcareplus.tech/api/v1/pets/16" \
+    --get "https://petcareplus.tech/api/v1/pets/1" \
     --header "Authorization: Bearer {{auth_token}}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json"</code></pre></div>
@@ -21917,7 +22868,7 @@ Must be one of:
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "https://petcareplus.tech/api/v1/pets/16"
+    "https://petcareplus.tech/api/v1/pets/1"
 );
 
 const headers = {
@@ -22045,10 +22996,10 @@ You can check the Dev Tools console for debugging information.</code></pre>
  &nbsp;
                 <input type="number" style="display: none"
                step="any"               name="id"                data-endpoint="GETapi-v1-pets--id-"
-               value="16"
+               value="1"
                data-component="url">
     <br>
-<p>The ID of the pet. Example: <code>16</code></p>
+<p>The ID of the pet. Example: <code>1</code></p>
             </div>
                     </form>
 
@@ -22066,24 +23017,28 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request PUT \
-    "https://petcareplus.tech/api/v1/pets/16" \
+    "https://petcareplus.tech/api/v1/pets/1" \
     --header "Authorization: Bearer {{auth_token}}" \
     --header "Content-Type: multipart/form-data" \
     --header "Accept: application/json" \
     --form "name=b"\
-    --form "species=other"\
+    --form "species=dog"\
     --form "breed=n"\
-    --form "birthdate=2022-12-17"\
-    --form "weight=22"\
-    --form "allergies=g"\
-    --form "medications=z"\
-    --form "conditions=m"\
-    --form "photo=@C:\Users\argue\AppData\Local\Packages\OpenAI.Codex_2p2nqsd0c76g0\AC\#!sandbox.{3248a857-36e6-42fe-98b8-c72fdd8f8c1d}\Temp\php1AED.tmp" </code></pre></div>
+    --form "birth_year=2022"\
+    --form "sex=female"\
+    --form "color=g"\
+    --form "microchip_number=z"\
+    --form "sterilized=1"\
+    --form "weight=17"\
+    --form "allergies=i"\
+    --form "medications=y"\
+    --form "conditions=v"\
+    --form "photo=@C:\Users\argue\AppData\Local\Temp\phpE753.tmp" </code></pre></div>
 
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "https://petcareplus.tech/api/v1/pets/16"
+    "https://petcareplus.tech/api/v1/pets/1"
 );
 
 const headers = {
@@ -22094,13 +23049,17 @@ const headers = {
 
 const body = new FormData();
 body.append('name', 'b');
-body.append('species', 'other');
+body.append('species', 'dog');
 body.append('breed', 'n');
-body.append('birthdate', '2022-12-17');
-body.append('weight', '22');
-body.append('allergies', 'g');
-body.append('medications', 'z');
-body.append('conditions', 'm');
+body.append('birth_year', '2022');
+body.append('sex', 'female');
+body.append('color', 'g');
+body.append('microchip_number', 'z');
+body.append('sterilized', '1');
+body.append('weight', '17');
+body.append('allergies', 'i');
+body.append('medications', 'y');
+body.append('conditions', 'v');
 body.append('photo', document.querySelector('input[name="photo"]').files[0]);
 
 fetch(url, {
@@ -22226,10 +23185,10 @@ You can check the Dev Tools console for debugging information.</code></pre>
  &nbsp;
                 <input type="number" style="display: none"
                step="any"               name="id"                data-endpoint="PUTapi-v1-pets--id-"
-               value="16"
+               value="1"
                data-component="url">
     <br>
-<p>The ID of the pet. Example: <code>16</code></p>
+<p>The ID of the pet. Example: <code>1</code></p>
             </div>
                             <h4 class="fancy-heading-panel"><b>Body Parameters</b></h4>
         <div style=" padding-left: 28px;  clear: unset;">
@@ -22251,10 +23210,10 @@ You can check the Dev Tools console for debugging information.</code></pre>
  &nbsp;
                 <input type="text" style="display: none"
                               name="species"                data-endpoint="PUTapi-v1-pets--id-"
-               value="other"
+               value="dog"
                data-component="body">
     <br>
-<p>Example: <code>other</code></p>
+<p>Example: <code>dog</code></p>
 Must be one of:
 <ul style="list-style-type: square;"><li><code>dog</code></li> <li><code>cat</code></li> <li><code>other</code></li></ul>
         </div>
@@ -22277,10 +23236,82 @@ Must be one of:
  &nbsp;
                 <input type="text" style="display: none"
                               name="birthdate"                data-endpoint="PUTapi-v1-pets--id-"
-               value="2022-12-17"
+               value=""
                data-component="body">
     <br>
-<p>Must be a valid date. Must be a date before or equal to <code>today</code>. Example: <code>2022-12-17</code></p>
+<p>Legacy exact date for older clients. Leave empty when supplying birth_year. Must be a valid date. Must be a date before or equal to <code>today</code>.</p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>birth_year</code></b>&nbsp;&nbsp;
+<small>integer</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="number" style="display: none"
+               step="any"               name="birth_year"                data-endpoint="PUTapi-v1-pets--id-"
+               value="2022"
+               data-component="body">
+    <br>
+<p>Birth year only; null clears the stored year and old precise date. Must be between 1900 and 2026. Example: <code>2022</code></p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>sex</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="sex"                data-endpoint="PUTapi-v1-pets--id-"
+               value="female"
+               data-component="body">
+    <br>
+<p>Example: <code>female</code></p>
+Must be one of:
+<ul style="list-style-type: square;"><li><code>male</code></li> <li><code>female</code></li> <li><code>unknown</code></li></ul>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>color</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="color"                data-endpoint="PUTapi-v1-pets--id-"
+               value="g"
+               data-component="body">
+    <br>
+<p>Must not be greater than 100 characters. Example: <code>g</code></p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>microchip_number</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="microchip_number"                data-endpoint="PUTapi-v1-pets--id-"
+               value="z"
+               data-component="body">
+    <br>
+<p>Must not be greater than 100 characters. Example: <code>z</code></p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>sterilized</code></b>&nbsp;&nbsp;
+<small>boolean</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <label data-endpoint="PUTapi-v1-pets--id-" style="display: none">
+            <input type="radio" name="sterilized"
+                   value="true"
+                   data-endpoint="PUTapi-v1-pets--id-"
+                   data-component="body"             >
+            <code>true</code>
+        </label>
+        <label data-endpoint="PUTapi-v1-pets--id-" style="display: none">
+            <input type="radio" name="sterilized"
+                   value="false"
+                   data-endpoint="PUTapi-v1-pets--id-"
+                   data-component="body"             >
+            <code>false</code>
+        </label>
+    <br>
+<p>Example: <code>true</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>weight</code></b>&nbsp;&nbsp;
@@ -22289,10 +23320,10 @@ Must be one of:
  &nbsp;
                 <input type="number" style="display: none"
                step="any"               name="weight"                data-endpoint="PUTapi-v1-pets--id-"
-               value="22"
+               value="17"
                data-component="body">
     <br>
-<p>Must be at least 0. Must not be greater than 999. Example: <code>22</code></p>
+<p>Must be at least 0. Must not be greater than 999. Example: <code>17</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>allergies</code></b>&nbsp;&nbsp;
@@ -22301,10 +23332,10 @@ Must be one of:
  &nbsp;
                 <input type="text" style="display: none"
                               name="allergies"                data-endpoint="PUTapi-v1-pets--id-"
-               value="g"
+               value="i"
                data-component="body">
     <br>
-<p>Must not be greater than 500 characters. Example: <code>g</code></p>
+<p>Must not be greater than 500 characters. Example: <code>i</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>medications</code></b>&nbsp;&nbsp;
@@ -22313,10 +23344,10 @@ Must be one of:
  &nbsp;
                 <input type="text" style="display: none"
                               name="medications"                data-endpoint="PUTapi-v1-pets--id-"
-               value="z"
+               value="y"
                data-component="body">
     <br>
-<p>Must not be greater than 500 characters. Example: <code>z</code></p>
+<p>Must not be greater than 500 characters. Example: <code>y</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>conditions</code></b>&nbsp;&nbsp;
@@ -22325,10 +23356,10 @@ Must be one of:
  &nbsp;
                 <input type="text" style="display: none"
                               name="conditions"                data-endpoint="PUTapi-v1-pets--id-"
-               value="m"
+               value="v"
                data-component="body">
     <br>
-<p>Must not be greater than 500 characters. Example: <code>m</code></p>
+<p>Must not be greater than 500 characters. Example: <code>v</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>photo</code></b>&nbsp;&nbsp;
@@ -22340,7 +23371,7 @@ Must be one of:
                value=""
                data-component="body">
     <br>
-<p>Must be an image. Must not be greater than 5120 kilobytes. Example: <code>C:\Users\argue\AppData\Local\Packages\OpenAI.Codex_2p2nqsd0c76g0\AC\#!sandbox.{3248a857-36e6-42fe-98b8-c72fdd8f8c1d}\Temp\php1AED.tmp</code></p>
+<p>Must be an image. Must not be greater than 5120 kilobytes. Example: <code>C:\Users\argue\AppData\Local\Temp\phpE753.tmp</code></p>
         </div>
         </form>
 
@@ -22358,7 +23389,7 @@ Must be one of:
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request DELETE \
-    "https://petcareplus.tech/api/v1/pets/16" \
+    "https://petcareplus.tech/api/v1/pets/1" \
     --header "Authorization: Bearer {{auth_token}}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json"</code></pre></div>
@@ -22366,7 +23397,7 @@ Must be one of:
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "https://petcareplus.tech/api/v1/pets/16"
+    "https://petcareplus.tech/api/v1/pets/1"
 );
 
 const headers = {
@@ -22494,16 +23525,16 @@ You can check the Dev Tools console for debugging information.</code></pre>
  &nbsp;
                 <input type="number" style="display: none"
                step="any"               name="id"                data-endpoint="DELETEapi-v1-pets--id-"
-               value="16"
+               value="1"
                data-component="url">
     <br>
-<p>The ID of the pet. Example: <code>16</code></p>
+<p>The ID of the pet. Example: <code>1</code></p>
             </div>
                     </form>
 
                 <h1 id="rewards">Rewards</h1>
 
-    
+
 
                                 <h2 id="rewards-GETapi-rewards">__invoke</h2>
 
@@ -22795,7 +23826,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
                 <h1 id="utility">Utility</h1>
 
-    
+
 
                                 <h2 id="utility-GETapi-health">Health check</h2>
 
@@ -23267,9 +24298,9 @@ You can check the Dev Tools console for debugging information.</code></pre>
             </div>
                     </form>
 
-            
 
-        
+
+
     </div>
     <div class="dark-box">
                     <div class="lang-selector">

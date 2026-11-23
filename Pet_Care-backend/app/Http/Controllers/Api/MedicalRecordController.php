@@ -25,7 +25,9 @@ class MedicalRecordController extends Controller
      * Resource household membership required through the corresponding view/update Policy. Owner, caregiver and helper members may perform this operation.
      *
      * @group Medical Records
+     *
      * @authenticated
+     *
      * @response 401 {"message":"Unauthenticated."}
      * @response 403 {"message":"Forbidden."}
      */
@@ -42,7 +44,9 @@ class MedicalRecordController extends Controller
      * Resource household membership required through the corresponding view/update Policy. Owner, caregiver and helper members may perform this operation.
      *
      * @group Medical Records
+     *
      * @authenticated
+     *
      * @response 401 {"message":"Unauthenticated."}
      * @response 403 {"message":"Forbidden."}
      */
@@ -70,7 +74,9 @@ class MedicalRecordController extends Controller
      * Verified email required in addition to PetPolicy update and resource-household membership.
      *
      * @group Medical Records
+     *
      * @authenticated
+     *
      * @response 401 {"message":"Unauthenticated."}
      * @response 403 {"message":"Forbidden."}
      */
@@ -90,7 +96,9 @@ class MedicalRecordController extends Controller
      * Resource household membership required through the corresponding view/update Policy. Owner, caregiver and helper members may perform this operation.
      *
      * @group Medical Records
+     *
      * @authenticated
+     *
      * @response 401 {"message":"Unauthenticated."}
      * @response 403 {"message":"Forbidden."}
      */
@@ -107,7 +115,9 @@ class MedicalRecordController extends Controller
      * Resource household membership required through the corresponding view/update Policy. Owner, caregiver and helper members may perform this operation.
      *
      * @group Medical Records
+     *
      * @authenticated
+     *
      * @response 401 {"message":"Unauthenticated."}
      * @response 403 {"message":"Forbidden."}
      */
@@ -134,7 +144,9 @@ class MedicalRecordController extends Controller
      * Resource Policy delete: owner or caregiver of the resource household. Helpers cannot delete this resource.
      *
      * @group Medical Records
+     *
      * @authenticated
+     *
      * @response 401 {"message":"Unauthenticated."}
      * @response 403 {"message":"Forbidden."}
      */
@@ -153,7 +165,9 @@ class MedicalRecordController extends Controller
      * Resource household membership required through the corresponding view/update Policy. Owner, caregiver and helper members may perform this operation.
      *
      * @group Medical Records
+     *
      * @authenticated
+     *
      * @response 401 {"message":"Unauthenticated."}
      * @response 403 {"message":"Forbidden."}
      */
@@ -175,7 +189,9 @@ class MedicalRecordController extends Controller
      * Signed PDF download. Requires the complete expiring URL returned by export-url.
      *
      * @group Medical Records
+     *
      * @unauthenticated
+     *
      * @response 403 {"message":"Forbidden."}
      */
     public function export(Request $request, Pet $pet, OcrRecordParser $parser)
@@ -188,9 +204,7 @@ class MedicalRecordController extends Controller
             'records' => $records,
             'exportedBy' => $request->query('by', 'Household member'),
             'generatedAt' => now(),
-            'ageLabel' => $pet->birthdate
-                ? (($y = floor($pet->birthdate->diffInYears(now()))) >= 1 ? $y.' yr'.($y > 1 ? 's' : '') : max((int) floor($pet->birthdate->diffInMonths(now())), 0).' mo')
-                : null,
+            'ageLabel' => $pet->ageLabel(),
         ]);
 
         return $pdf->download(str($pet->name)->slug().'-medical-records.pdf');
@@ -202,7 +216,9 @@ class MedicalRecordController extends Controller
      * Signed download. Requires the complete expiring signed URL returned as file_url. Treat the link as a credential. A bearer token alone does not replace the signature.
      *
      * @group Medical Records
+     *
      * @unauthenticated
+     *
      * @response 403 {"message":"Forbidden."}
      */
     public function file(MedicalRecord $record)

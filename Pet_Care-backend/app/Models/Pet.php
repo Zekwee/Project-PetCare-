@@ -20,6 +20,15 @@ class Pet extends Model
 
     protected static function booted(): void
     {
+        static::saving(function (Pet $pet) {
+            // Legacy clients still send an exact date; year-only edits must not invent one.
+            if ($pet->isDirty('birthdate') && ! $pet->isDirty('birth_year')) {
+                $pet->birth_year = $pet->birthdate?->year;
+            } elseif ($pet->isDirty('birth_year') && $pet->birthdate?->year !== $pet->birth_year) {
+                $pet->birthdate = null;
+            }
+        });
+
         // DB-level cascadeOnDelete skips model events, so files are cleaned here
         // when a pet is deleted directly; Household::deleting routes through this too.
         static::deleting(function (Pet $pet) {
@@ -33,7 +42,25 @@ class Pet extends Model
 
     protected function casts(): array
     {
-        return ['birthdate' => 'date', 'weight' => 'decimal:2'];
+        return ['birthdate' => 'date', 'birth_year' => 'integer', 'sterilized' => 'boolean', 'weight' => 'decimal:2'];
+    }
+
+    public function ageLabel(): ?string
+    {
+        if ($this->birthdate) {
+            $years = (int) floor($this->birthdate->diffInYears(now()));
+
+            return $years >= 1 ? $years.' yr'.($years > 1 ? 's' : '')
+                : max((int) floor($this->birthdate->diffInMonths(now())), 0).' mo';
+        }
+
+        if ($this->birth_year === null) {
+            return null;
+        }
+
+        $years = max(now()->year - $this->birth_year, 0);
+
+        return $years === 0 ? 'Under 1 yr (approx.)' : 'About '.$years.' yr'.($years > 1 ? 's' : '');
     }
 
     public function household(): BelongsTo

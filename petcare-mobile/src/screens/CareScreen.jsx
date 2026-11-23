@@ -1,5 +1,6 @@
 import { ArrowLeft, FileText, Sprout, Syringe } from 'lucide-react-native';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { setAudioModeAsync, useAudioPlayer } from 'expo-audio';
 import { ActivityIndicator, FlatList, RefreshControl, SectionList, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -64,6 +65,24 @@ export default function CareScreen({ route, navigation }) {
   const [days, setDays] = useState(30);
   const pets = usePets();
   const complete = useCompleteTask();
+  const chime = useAudioPlayer(require('../../assets/sounds/mark-done.wav'));
+  useEffect(() => {
+    setAudioModeAsync({ playsInSilentMode: true, interruptionMode: 'mixWithOthers' }).catch(() => {});
+  }, []);
+  const onComplete = (task) => {
+    if (complete.isPending) return;
+    complete.mutate(task.id, {
+      onSuccess: async () => {
+        try {
+          chime.pause();
+          await chime.seekTo(0);
+          chime.play();
+        } catch {
+          // A sound failure must not undo a saved completion.
+        }
+      },
+    });
+  };
 
   const filters = { pet_id: petId ?? undefined, type: type ?? undefined, per_page: 20 };
   const upcoming = useUpcomingCare(filters, { enabled: tab === 'upcoming' });
@@ -159,7 +178,7 @@ export default function CareScreen({ route, navigation }) {
             </T>
           )}
           renderItem={({ item }) => (
-            <UpcomingRow item={item} onPress={() => openDay(item)} onComplete={(t) => complete.mutate(t.id)} busy={complete.isPending && complete.variables === item.id} />
+            <UpcomingRow item={item} onPress={() => openDay(item)} onComplete={onComplete} busy={complete.isPending && complete.variables === item.id} />
           )}
           ListEmptyComponent={upcoming.records.length ? null : <Empty query={upcoming} icon={<Sprout size={34} color={colors.orangeDark} strokeWidth={1.8} />} title="Nothing coming up" message="Care tasks you add in Schedule will show up here. Older missed tasks are kept in Recent, under Missed." />}
           ListFooterComponent={<Footer query={upcoming} />}

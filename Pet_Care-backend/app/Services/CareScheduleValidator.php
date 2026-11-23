@@ -111,8 +111,8 @@ class CareScheduleValidator
             )));
         }
 
-        if ($pet->birthdate === null && $pet->weight === null) {
-            $issues->push($this->issue('feeding_info_missing', self::INFO, "Add {$pet->name}'s birthdate and weight in the pet profile so feeding checks can be more specific. ".self::GUIDANCE));
+        if ($pet->birthdate === null && $pet->birth_year === null && $pet->weight === null) {
+            $issues->push($this->issue('feeding_info_missing', self::INFO, "Add {$pet->name}'s birth year and weight in the pet profile so feeding checks can be more specific. ".self::GUIDANCE));
         }
     }
 

@@ -11,6 +11,7 @@ use App\Http\Controllers\Api\MedicalRecordController;
 use App\Http\Controllers\Api\NotificationController;
 use App\Http\Controllers\Api\NotificationPreferenceController;
 use App\Http\Controllers\Api\PetController;
+use App\Http\Controllers\Api\PetPassportController;
 use App\Http\Controllers\Api\PetPhotoController;
 use App\Http\Controllers\Api\RewardsController;
 use App\Http\Controllers\Api\TaskController;
@@ -19,44 +20,46 @@ use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Storage;
 
 Route::get('/health',
-/**
- * Health check
- *
- * @group Utility
- * @unauthenticated
- */
-function () {
-    return response()->json([
-        'status' => 'ok',
-        'service' => config('app.name'),
-        'timestamp' => now()->toIso8601String(),
-    ]);
-})->name('api.health');
+    /**
+     * Health check
+     *
+     * @group Utility
+     *
+     * @unauthenticated
+     */
+    function () {
+        return response()->json([
+            'status' => 'ok',
+            'service' => config('app.name'),
+            'timestamp' => now()->toIso8601String(),
+        ]);
+    })->name('api.health');
 
 // Public route to serve uploaded pet & avatar photos reliably in cloud environments
 // without depending on Nginx static /storage symlinks.
 Route::get('/storage/{path}',
-/**
- * Public pet and profile media
- *
- * Public media only. Private records are blocked. Use signed file URLs for medical documents.
- *
- * @group Utility
- * @unauthenticated
- */
-function (string $path) {
-    abort_if(str_starts_with($path, 'records/'), 404);
+    /**
+     * Public pet and profile media
+     *
+     * Public media only. Private records are blocked. Use signed file URLs for medical documents.
+     *
+     * @group Utility
+     *
+     * @unauthenticated
+     */
+    function (string $path) {
+        abort_if(str_starts_with($path, 'records/'), 404);
 
-    $disk = Storage::disk('public');
-    if (! $disk->exists($path)) {
-        $disk = Storage::disk('legacy_public');
-    }
-    abort_unless($disk->exists($path), 404);
+        $disk = Storage::disk('public');
+        if (! $disk->exists($path)) {
+            $disk = Storage::disk('legacy_public');
+        }
+        abort_unless($disk->exists($path), 404);
 
-    return $disk->response($path, null, [
-        'Cache-Control' => 'public, max-age=86400',
-    ]);
-})->where('path', '.*')->name('api.storage');
+        return $disk->response($path, null, [
+            'Cache-Control' => 'public, max-age=86400',
+        ]);
+    })->where('path', '.*')->name('api.storage');
 
 Route::post('/auth/register', [AuthController::class, 'register'])->middleware('throttle:register');
 Route::post('/auth/login', [AuthController::class, 'login'])->middleware('throttle:login');
@@ -68,6 +71,8 @@ Route::get('/records/{record}/file', [MedicalRecordController::class, 'file'])
     ->middleware('signed')->name('records.file');
 Route::get('/pets/{pet}/records/export', [MedicalRecordController::class, 'export'])
     ->middleware('signed')->name('records.export');
+Route::get('/pets/{pet}/passport/download', [PetPassportController::class, 'download'])
+    ->middleware('signed')->name('pets.passport.download');
 
 Route::middleware(['auth:sanctum', SyncUserTimezone::class])->group(function () {
     Route::get('/audit-logs', [AuditLogController::class, 'index']);
@@ -90,6 +95,7 @@ Route::middleware(['auth:sanctum', SyncUserTimezone::class])->group(function () 
     Route::delete('/members/{user}', [HouseholdController::class, 'removeMember'])->middleware('throttle:10,1');
 
     Route::apiResource('pets', PetController::class)->middlewareFor('store', 'throttle:30,1');
+    Route::get('/pets/{pet}/passport', [PetPassportController::class, 'show']);
     Route::get('/pets/{pet}/photos', [PetPhotoController::class, 'index']);
     Route::post('/pets/{pet}/photos', [PetPhotoController::class, 'store'])->middleware('throttle:30,1');
     Route::delete('/photos/{photo}', [PetPhotoController::class, 'destroy']);

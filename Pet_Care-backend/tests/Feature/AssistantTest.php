@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\AssistantConversation;
+use App\Models\AuditLog;
 use App\Models\CareTask;
 use App\Models\FeedingLog;
 use App\Models\Household;
@@ -9,6 +10,7 @@ use App\Models\User;
 use App\Services\Assistant\LlmClient;
 use App\Services\Assistant\LlmUnavailableException;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
 use Laravel\Sanctum\Sanctum;
 
 class ScriptedLlm implements LlmClient
@@ -296,4 +298,123 @@ MD;
         ->toContain('**Daily Menu**')
         ->toContain('- **Unlimited hay** (timothy, oat) — Every day. Keeps teeth healthy.')
         ->toContain('- **Fresh veggies** — 1-2 cups daily. Remove leftovers after 2 hours');
+});
+
+function assistantBatchTasks(string $pet, int $count = 3): array
+{
+    return array_map(fn ($i) => [
+        'pet' => $pet, 'type' => 'feeding', 'title' => "Meal {$i}",
+        'due_at' => now()->addDays($i)->setTime(18, 0)->toIso8601String(),
+    ], range(1, $count));
+}
+
+it('proposes multiple tasks together without writing until the batch is confirmed', function () {
+    [, , $pet] = assistantSetup();
+    fakeLlm([llmCall('create_tasks', ['tasks' => assistantBatchTasks($pet->name)])]);
+
+    $response = $this->postJson('/api/assistant/messages', ['text' => 'Plan three meals for Browny.'])->assertOk();
+    $response->assertJsonCount(1, 'actions')->assertJsonPath('actions.0.payload.tool', 'create_tasks');
+    $payload = $response->json('actions.0.payload');
+    expect($payload['arguments']['tasks'])->toHaveCount(3);
+    expect($payload['arguments']['tasks'][0]['pet_id'])->toBe($pet->id);
+    expect(CareTask::count())->toBe(0);
+
+    fakeLlm([['content' => 'All three tasks are ready.']]);
+    $this->postJson('/api/assistant/messages', [
+        'conversation_id' => $response->json('conversation_id'),
+        'confirm' => $payload + ['approved' => true],
+    ])->assertOk()->assertJsonPath('actions.0.type', 'tasks_created')->assertJsonCount(3, 'actions.0.payload.task_ids');
+    expect(CareTask::where('pet_id', $pet->id)->count())->toBe(3);
+    expect(AuditLog::where('action', 'task.created')->count())->toBe(3);
+
+    // Retrying a timed-out confirmation must not create duplicate tasks.
+    $this->postJson('/api/assistant/messages', [
+        'conversation_id' => $response->json('conversation_id'), 'confirm' => $payload + ['approved' => true],
+    ])->assertOk()->assertJsonPath('reply', 'That was already taken care of.');
+    expect(CareTask::count())->toBe(3);
+});
+
+it('keeps bound pet ids if a pet is renamed before batch approval', function () {
+    [, $household, $pet] = assistantSetup();
+    fakeLlm([llmCall('create_tasks', ['tasks' => assistantBatchTasks($pet->name, 2)])]);
+    $response = $this->postJson('/api/assistant/messages', ['text' => 'Add two tasks.'])->assertOk();
+    $pet->update(['name' => 'Browny renamed']);
+    Pet::factory()->create(['household_id' => $household->id, 'name' => 'Browny']);
+    fakeLlm([]);
+    $this->postJson('/api/assistant/messages', [
+        'conversation_id' => $response->json('conversation_id'),
+        'confirm' => $response->json('actions.0.payload') + ['approved' => true],
+    ])->assertOk();
+    expect(CareTask::pluck('pet_id')->unique()->all())->toBe([$pet->id]);
+});
+
+it('cancels all proposed tasks without writing any of them', function () {
+    [, , $pet] = assistantSetup();
+    fakeLlm([]);
+    $this->postJson('/api/assistant/messages', [
+        'confirm' => ['tool' => 'create_tasks', 'arguments' => ['tasks' => assistantBatchTasks($pet->name)], 'approved' => false],
+    ])->assertOk();
+    expect(CareTask::count())->toBe(0);
+});
+
+it('rejects the entire batch when one item is invalid or belongs to another household', function () {
+    [, , $pet] = assistantSetup();
+    $foreign = Pet::factory()->create();
+    fakeLlm([]);
+    $tasks = assistantBatchTasks($pet->name, 2);
+    $tasks[1]['pet_id'] = $foreign->id;
+    $this->postJson('/api/assistant/messages', [
+        'confirm' => ['tool' => 'create_tasks', 'arguments' => ['tasks' => $tasks], 'approved' => true],
+    ])->assertUnprocessable();
+    expect(CareTask::count())->toBe(0);
+
+    $tasks = assistantBatchTasks($pet->name, 2);
+    $tasks[1]['due_at'] = 'invalid-date';
+    $this->postJson('/api/assistant/messages', [
+        'confirm' => ['tool' => 'create_tasks', 'arguments' => ['tasks' => $tasks], 'approved' => true],
+    ])->assertUnprocessable();
+    expect(CareTask::count())->toBe(0);
+});
+
+it('bounds batch size and rejects non-list or empty tasks', function () {
+    [, , $pet] = assistantSetup();
+    fakeLlm([]);
+    foreach ([[], assistantBatchTasks($pet->name, 11), ['named' => assistantBatchTasks($pet->name, 1)[0]]] as $tasks) {
+        $this->postJson('/api/assistant/messages', [
+            'confirm' => ['tool' => 'create_tasks', 'arguments' => ['tasks' => $tasks], 'approved' => true],
+        ])->assertUnprocessable()->assertJsonValidationErrors('tasks');
+    }
+    expect(CareTask::count())->toBe(0);
+});
+
+it('rolls back task and audit writes if a later batch item fails authorization', function () {
+    [, $household, $pet] = assistantSetup();
+    $blockedPet = Pet::factory()->create(['household_id' => $household->id]);
+    Gate::before(fn ($user, $ability, $args) => $ability === 'update' && ($args[0] ?? null) instanceof Pet && $args[0]->id === $blockedPet->id ? false : null);
+    $tasks = assistantBatchTasks($pet->name, 2);
+    $tasks[1]['pet_id'] = $blockedPet->id;
+    fakeLlm([]);
+    $this->postJson('/api/assistant/messages', [
+        'confirm' => ['tool' => 'create_tasks', 'arguments' => ['tasks' => $tasks], 'approved' => true],
+    ])->assertForbidden();
+    expect(CareTask::count())->toBe(0);
+    expect(AuditLog::where('action', 'task.created')->count())->toBe(0);
+});
+
+it('still supports separate confirmation cards from parallel single-task calls', function () {
+    [, , $pet] = assistantSetup();
+    $tasks = assistantBatchTasks($pet->name, 2);
+    fakeLlm([['tool_calls' => [
+        ['id' => 'a', 'name' => 'create_task', 'arguments' => $tasks[0]],
+        ['id' => 'b', 'name' => 'create_task', 'arguments' => $tasks[1]],
+    ]]]);
+    $response = $this->postJson('/api/assistant/messages', ['text' => 'Two meals please.'])->assertOk()->assertJsonCount(2, 'actions');
+    expect(CareTask::count())->toBe(0);
+    fakeLlm([]);
+    $this->postJson('/api/assistant/messages', [
+        'conversation_id' => $response->json('conversation_id'),
+        'confirm' => $response->json('actions.0.payload') + ['approved' => true],
+    ])->assertOk();
+    expect(CareTask::count())->toBe(1);
+    expect(CareTask::first()->title)->toBe($tasks[0]['title']);
 });

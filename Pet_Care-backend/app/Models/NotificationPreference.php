@@ -13,6 +13,6 @@ class NotificationPreference extends Model
 
     protected function casts(): array
     {
-        return ['feeding' => 'boolean', 'medication' => 'boolean', 'weekly_summary' => 'boolean'];
+        return ['feeding' => 'boolean', 'medication' => 'boolean', 'vaccination' => 'boolean', 'weekly_summary' => 'boolean'];
     }
 }

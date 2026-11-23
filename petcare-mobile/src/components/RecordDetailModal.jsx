@@ -48,7 +48,7 @@ export default function RecordDetailModal({ record, petName, onClose }) {
   const today = toDateKey(new Date());
   const hasDue = !!record.next_due_date;
   const expired = hasDue && record.next_due_date < today;
-  const statusLabel = hasDue ? (expired ? `Expired ${formatDate(record.next_due_date)}` : `Valid until ${formatDate(record.next_due_date)}`) : 'Recorded';
+  const statusLabel = hasDue ? (expired ? `Due date passed: ${formatDate(record.next_due_date)}` : `Next due ${formatDate(record.next_due_date)}`) : 'Recorded';
   const isPdf = record.file_url && /\.pdf(\?|$)/i.test(record.file_url);
 
   const handleDelete = async () => {
@@ -94,11 +94,12 @@ export default function RecordDetailModal({ record, petName, onClose }) {
         </View>
 
         <Card style={{ paddingHorizontal: 14, paddingVertical: 8 }}>
+          {record.type === 'vaccination' ? <DetailRow icon={Syringe} label="VACCINE NAME / COMBINATION" value={record.vaccine_name || record.title} /> : null}
           <DetailRow icon={Calendar} label="DATE GIVEN / RECORDED" value={formatDate(record.date)} />
           <View style={{ height: 1, backgroundColor: colors.track }} />
           <DetailRow
             icon={expired ? XCircle : CheckCircle2}
-            label="NEXT DUE / VALID UNTIL"
+            label="NEXT DUE DATE"
             value={hasDue ? formatDate(record.next_due_date) : 'No follow-up due date'}
             valueColor={hasDue ? (expired ? colors.red : colors.sageDark) : colors.mute}
           />

@@ -103,7 +103,7 @@ class AssistantService
                 'payload' => [
                     'id' => (string) Str::uuid(),
                     'tool' => $call['name'],
-                    'arguments' => array_merge($call['arguments'], array_filter([
+                    'arguments' => $call['name'] === 'create_tasks' ? $normalized : array_merge($call['arguments'], array_filter([
                         'pet_id' => $normalized['pet_id'] ?? null,
                         'assigned_user_id' => $normalized['assigned_user_id'] ?? null,
                     ])),
@@ -205,6 +205,7 @@ class AssistantService
             ."Rules:\n"
             ."- Answer general pet-care questions briefly and warmly.\n"
             ."- Use tools to read or change household data. Write tools only prepare an action; the user confirms it in the app.\n"
+            ."- When asked for several care tasks, use create_tasks for up to 10 tasks in one confirmation. Preserve every requested pet, task and time. Ask for missing details; never invent them. For more than 10, ask the user to split the request.\n"
             ."- If a pet or member name is ambiguous or missing, ask which one instead of guessing.\n"
             ."- NEVER diagnose. For medical concerns share general tips and recommend seeing a veterinarian.\n"
             ."- NEVER book appointments, shop, or contact external services. If asked, explain that you can't do that.\n"

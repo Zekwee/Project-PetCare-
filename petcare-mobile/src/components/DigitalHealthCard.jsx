@@ -104,7 +104,7 @@ export default function DigitalHealthCard({ pet, ownerName, records = [], onScan
             cardRows.map((r, i) => {
               const hasDue = !!r.next_due_date;
               const expired = hasDue && r.next_due_date < today;
-              const statusLabel = hasDue ? (expired ? 'EXPIRED:' : 'VALID UNTIL:') : 'RECORDED:';
+              const statusLabel = hasDue ? (expired ? 'DUE DATE PASSED:' : 'NEXT DUE:') : 'RECORDED:';
               const statusDate = formatDate(hasDue ? r.next_due_date : r.date);
               const statusColor = expired ? colors.red : colors.sageDark;
               const StatusIcon = expired ? XCircle : CheckCircle2;
@@ -157,7 +157,7 @@ export default function DigitalHealthCard({ pet, ownerName, records = [], onScan
               ADMINISTERED BY
             </T>
             <T w="extra" size={13} color={colors.ink} numberOfLines={2}>
-              {latestWithVet?.vet_name || 'Licensed Veterinarian'}
+              {latestWithVet?.vet_name || 'Not recorded'}
             </T>
           </View>
           <View style={{ flex: 1, gap: 2 }}>

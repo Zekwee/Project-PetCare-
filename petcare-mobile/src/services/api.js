@@ -155,6 +155,7 @@ export const householdApi = {
 };
 
 export const petApi = {
+  passport: (id) => unwrap(api.get(`/pets/${id}/passport`)),
   list: () => unwrap(api.get('/pets')),
   get: (id) => unwrap(api.get(`/pets/${id}`)),
   create: (form) => unwrap(api.post('/pets', form, multipart)),
@@ -207,7 +208,7 @@ export const prefsApi = {
 export const unregisterDeviceToken = (token) => unwrap(api.delete('/device-tokens', { data: { token } }));
 
 export const assistantApi = {
-  send: (body) => unwrap(api.post('/assistant/messages', body)),
+  send: (body) => unwrap(api.post('/assistant/messages', body, { timeout: 150000 })),
   conversations: () => unwrap(api.get('/assistant/conversations')),
   conversation: (id) => unwrap(api.get(`/assistant/conversations/${id}`)),
 };

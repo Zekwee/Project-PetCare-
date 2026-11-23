@@ -21,7 +21,9 @@ use Illuminate\Validation\ValidationException;
 
 class AssistantTools
 {
-    public const WRITE = ['create_task', 'complete_task', 'log_feeding', 'add_medical_note'];
+    public const WRITE = ['create_task', 'create_tasks', 'complete_task', 'log_feeding', 'add_medical_note'];
+
+    public const MAX_BATCH_TASKS = 10;
 
     public function __construct(private FeedingService $feeding, private GamificationService $gamification, private TaskCompletionService $completer) {}
 
@@ -39,19 +41,25 @@ class AssistantTools
     public function definitions(): array
     {
         $pet = ['type' => 'string', 'description' => 'Name of a pet in the household'];
+        $task = [
+            'type' => 'object',
+            'properties' => [
+                'pet' => $pet,
+                'type' => ['type' => 'string', 'enum' => CareTask::TYPES],
+                'title' => ['type' => 'string'],
+                'due_at' => ['type' => 'string', 'description' => 'ISO 8601 date-time'],
+                'assignee' => ['type' => 'string', 'description' => 'Name of a household member (optional)'],
+                'auto_remind' => ['type' => 'boolean', 'description' => 'If true, re-notify the household every hour until the task is done (optional)'],
+            ],
+            'required' => ['pet', 'type', 'title', 'due_at'],
+        ];
 
         return [
-            ['name' => 'create_task', 'description' => 'Create a care task for a pet. Requires user confirmation.', 'parameters' => [
+            ['name' => 'create_task', 'description' => 'Create one care task for a pet. Requires user confirmation.', 'parameters' => $task],
+            ['name' => 'create_tasks', 'description' => 'Create 1 to 10 care tasks together. Use when a message requests several tasks, including tasks for different household pets. Requires user confirmation for the entire batch.', 'parameters' => [
                 'type' => 'object',
-                'properties' => [
-                    'pet' => $pet,
-                    'type' => ['type' => 'string', 'enum' => CareTask::TYPES],
-                    'title' => ['type' => 'string'],
-                    'due_at' => ['type' => 'string', 'description' => 'ISO 8601 date-time'],
-                    'assignee' => ['type' => 'string', 'description' => 'Name of a household member (optional)'],
-                    'auto_remind' => ['type' => 'boolean', 'description' => 'If true, re-notify the household every hour until the task is done (optional)'],
-                ],
-                'required' => ['pet', 'type', 'title', 'due_at'],
+                'properties' => ['tasks' => ['type' => 'array', 'minItems' => 1, 'maxItems' => self::MAX_BATCH_TASKS, 'items' => $task]],
+                'required' => ['tasks'],
             ]],
             ['name' => 'list_tasks', 'description' => 'List care tasks in a date range.', 'parameters' => [
                 'type' => 'object',
@@ -97,6 +105,7 @@ class AssistantTools
 
         return match ($tool) {
             'create_task' => $this->validateCreateTask($args, $user, $household),
+            'create_tasks' => $this->validateCreateTasks($args, $user, $household),
             'complete_task' => $this->validateComplete($args, $household),
             'log_feeding', 'get_pet_summary' => ['pet_id' => $this->petFromArgs($household, $args)->id],
             'add_medical_note' => $this->validateNote($args, $household),
@@ -113,13 +122,15 @@ class AssistantTools
         return DB::transaction(function () use ($tool, $normalized, $user, $household) {
             $result = match ($tool) {
                 'create_task' => $this->createTask($normalized, $user),
+                'create_tasks' => $this->createTasks($normalized, $user),
                 'complete_task' => $this->completeTask($normalized, $user, $household),
                 'log_feeding' => $this->logFeeding($normalized, $user),
                 'add_medical_note' => $this->addNote($normalized, $user),
                 'list_tasks' => $this->listTasks($normalized, $household),
                 'get_pet_summary' => $this->petSummary($normalized, $user),
             };
-            if (($result['ok'] ?? false) && isset($result['action'])) {
+            // Batch members use execute(create_task), including one audit entry per task.
+            if ($tool !== 'create_tasks' && ($result['ok'] ?? false) && isset($result['action'])) {
                 [$action, $type, $id] = match ($tool) {
                     'create_task' => ['task.created', 'task', $result['task_id']],
                     'complete_task' => ['task.completed', 'task', $result['task_id']],
@@ -142,6 +153,8 @@ class AssistantTools
         $pet = isset($normalized['pet_id']) ? Pet::find($normalized['pet_id']) : null;
 
         return match ($tool) {
+            'create_tasks' => 'Create '.count($normalized['tasks'])." care tasks?\n".collect($normalized['tasks'])
+                ->map(fn ($task) => '- '.$this->describe('create_task', $task, $user))->implode("\n"),
             'create_task' => sprintf(
                 "Create '%s' for %s at %s%s%s?",
                 $normalized['title'], $pet?->name,
@@ -172,6 +185,16 @@ class AssistantTools
         ];
 
         return $this->check($data, StoreTaskRequest::rulesFor($user));
+    }
+
+    private function validateCreateTasks(array $args, User $user, Household $household): array
+    {
+        $data = $this->check($args, [
+            'tasks' => ['required', 'array', 'list', 'min:1', 'max:'.self::MAX_BATCH_TASKS],
+            'tasks.*' => ['required', 'array'],
+        ]);
+
+        return ['tasks' => array_map(fn ($task) => $this->validateCreateTask($task, $user, $household), $data['tasks'])];
     }
 
     private function validateComplete(array $args, Household $household): array
@@ -269,6 +292,23 @@ class AssistantTools
         return ['ok' => true, 'task_id' => $task->id, 'title' => $task->title, 'due_at' => $task->due_at->toIso8601String(), 'action' => ['type' => 'task_created', 'label' => 'Task created', 'payload' => ['task_id' => $task->id, 'screen' => 'schedule', 'due_at' => $task->due_at->toIso8601String()]]];
     }
 
+    private function createTasks(array $n, User $user): array
+    {
+        // execute() wraps the whole batch, including its audit entries, in one transaction.
+        $tasks = array_map(fn ($task) => $this->execute('create_task', $task, $user), $n['tasks']);
+
+        return [
+            'ok' => true,
+            'message' => count($tasks).' care tasks created.',
+            'tasks' => array_map(function ($task) {
+                unset($task['action']);
+
+                return $task;
+            }, $tasks),
+            'action' => ['type' => 'tasks_created', 'label' => 'Care tasks created', 'payload' => ['screen' => 'schedule', 'task_ids' => array_column($tasks, 'task_id')]],
+        ];
+    }
+
     private function completeTask(array $n, User $user, Household $household): array
     {
         $task = CareTask::with('pet')->findOrFail($n['task_id']);
@@ -329,7 +369,8 @@ class AssistantTools
         $last = $pet->lastFeeding();
 
         return [
-            'name' => $pet->name, 'species' => $pet->species, 'breed' => $pet->breed, 'birthdate' => $pet->birthdate?->toDateString(), 'weight' => $pet->weight,
+            'name' => $pet->name, 'species' => $pet->species, 'breed' => $pet->breed, 'birthdate' => $pet->birthdate?->toDateString(),
+            'birth_year' => $pet->birth_year, 'age_label' => $pet->ageLabel(), 'weight' => $pet->weight,
             'last_fed' => $last ? ['at' => $last->fed_at->toIso8601String(), 'by' => $last->user?->name] : null,
             'open_tasks' => $pet->tasks()->whereNull('completed_at')->orderBy('due_at')->limit(5)->get(['id', 'title', 'due_at'])->toArray(),
             'records' => $pet->medicalRecords()->latest('date')->limit(5)->get(['title', 'date', 'next_due_date'])->toArray(),

@@ -85,7 +85,7 @@ class RecordAuditActivity
         $subject ??= data_get($body, 'data.id', data_get($body, 'id'));
         // Store allowlisted field NAMES only, never request/response values or files.
         $fields = array_values(array_intersect(array_keys($request->all()), [
-            'name', 'species', 'breed', 'birthdate', 'weight', 'type', 'title',
+            'name', 'species', 'breed', 'birthdate', 'birth_year', 'sex', 'color', 'microchip_number', 'sterilized', 'weight', 'type', 'title', 'vaccine_name',
             'due_at', 'auto_remind', 'assigned_user_id', 'repeat', 'repeat_days',
             'date', 'next_due_date', 'avatar', 'photo', 'cover', 'remove_photo', 'remove_cover', 'role',
         ]));

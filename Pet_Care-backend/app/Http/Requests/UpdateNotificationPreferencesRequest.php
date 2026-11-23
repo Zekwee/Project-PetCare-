@@ -8,6 +8,6 @@ class UpdateNotificationPreferencesRequest extends FormRequest
 {
     public function rules(): array
     {
-        return ['feeding' => ['sometimes', 'boolean'], 'medication' => ['sometimes', 'boolean'], 'weekly_summary' => ['sometimes', 'boolean']];
+        return ['feeding' => ['sometimes', 'boolean'], 'medication' => ['sometimes', 'boolean'], 'vaccination' => ['sometimes', 'boolean'], 'weekly_summary' => ['sometimes', 'boolean']];
     }
 }

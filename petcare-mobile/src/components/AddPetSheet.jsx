@@ -20,14 +20,20 @@ const SPECIES = [
   ['other', 'Other'],
 ];
 
-const empty = { name: '', species: 'dog', breed: '', birthdate: '', weight: '' };
+const empty = { name: '', species: 'dog', breed: '', birth_year: '', weight: '', sex: 'unknown', color: '', microchip_number: '', sterilized: null };
 
 function PetForm({ onClose, pet, onDeleted }) {
   const qc = useQueryClient();
   const editing = !!pet;
   const [form, setForm] = useState(
-    pet ? { name: pet.name, species: pet.species, breed: pet.breed ?? '', birthdate: pet.birthdate ?? '', weight: pet.weight != null ? String(pet.weight) : '' } : empty,
+    pet ? {
+      name: pet.name, species: pet.species, breed: pet.breed ?? '',
+      birth_year: pet.birth_year != null ? String(pet.birth_year) : (pet.birthdate?.slice(0, 4) ?? ''),
+      weight: pet.weight != null ? String(pet.weight) : '', sex: pet.sex ?? 'unknown',
+      color: pet.color ?? '', microchip_number: pet.microchip_number ?? '', sterilized: pet.sterilized ?? null,
+    } : empty,
   );
+  const [passportOpen, setPassportOpen] = useState(false);
   const [photo, setPhoto] = useState(null);
   const [failedPreviewUrl, setFailedPreviewUrl] = useState(null);
   const [busy, setBusy] = useState(false);
@@ -51,7 +57,11 @@ function PetForm({ onClose, pet, onDeleted }) {
       body.append('name', form.name.trim());
       body.append('species', form.species);
       if (form.breed.trim()) body.append('breed', form.breed.trim());
-      if (form.birthdate.trim()) body.append('birthdate', form.birthdate.trim());
+      body.append('birth_year', form.birth_year.trim());
+      body.append('sex', form.sex);
+      body.append('color', form.color.trim());
+      body.append('microchip_number', form.microchip_number.trim());
+      body.append('sterilized', form.sterilized === null ? '' : (form.sterilized ? '1' : '0'));
       if (form.weight.trim()) body.append('weight', form.weight.trim());
       if (photo) body.append('photo', await filePart(await optimizePhoto(photo), 'pet.jpg'));
       const res = await (editing ? petApi.update(pet.id, body) : petApi.create(body));
@@ -146,8 +156,36 @@ function PetForm({ onClose, pet, onDeleted }) {
           </ScrollView>
         ) : null}
       </Field>
-      <Field label="Birthday (YYYY-MM-DD)" value={form.birthdate} onChangeText={set('birthdate')} placeholder="2023-05-14" keyboardType="numbers-and-punctuation" error={errors.birthdate?.[0]} />
+      <Field label="Birth year (YYYY)" value={form.birth_year} onChangeText={set('birth_year')} placeholder="e.g. 2022" keyboardType="number-pad" maxLength={4} error={errors.birth_year?.[0]} />
       <Field label="Weight (kg)" value={form.weight} onChangeText={set('weight')} placeholder="e.g. 12.5" keyboardType="decimal-pad" error={errors.weight?.[0]} />
+      <Pressable
+        accessibilityRole="button"
+        accessibilityState={{ expanded: passportOpen }}
+        onPress={() => setPassportOpen((open) => !open)}
+        style={{ paddingVertical: 14, marginBottom: 8 }}
+      >
+        <T w="bold" color={colors.orangeDark}>{passportOpen ? 'Hide passport details' : 'Passport details (optional)'}</T>
+      </Pressable>
+      {passportOpen ? (
+        <View style={{ marginBottom: 16 }}>
+          <T size={13} color={colors.mute} style={{ marginBottom: 8 }}>Sex</T>
+          <View style={{ flexDirection: 'row', gap: 8, marginBottom: 12, flexWrap: 'wrap' }}>
+            {['male', 'female', 'unknown'].map((sex) => (
+              <Chip key={sex} label={sex === 'unknown' ? 'Unknown' : sex === 'male' ? 'Male' : 'Female'} on={form.sex === sex} onPress={() => set('sex')(sex)} />
+            ))}
+          </View>
+          {errors.sex?.[0] ? <T size={13} color={colors.red}>{errors.sex[0]}</T> : null}
+          <Field label="Color / markings" value={form.color} onChangeText={set('color')} placeholder="e.g. Gray tabby" maxLength={100} error={errors.color?.[0]} />
+          <Field label="Microchip number" value={form.microchip_number} onChangeText={set('microchip_number')} placeholder="If recorded by your vet" maxLength={100} autoCapitalize="none" error={errors.microchip_number?.[0]} />
+          <T size={13} color={colors.mute} style={{ marginBottom: 8 }}>Spayed / neutered</T>
+          <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap' }}>
+            {[[null, 'Unknown'], [true, 'Yes'], [false, 'No']].map(([value, label]) => (
+              <Chip key={label} label={label} on={form.sterilized === value} onPress={() => set('sterilized')(value)} />
+            ))}
+          </View>
+          {errors.sterilized?.[0] ? <T size={13} color={colors.red}>{errors.sterilized[0]}</T> : null}
+        </View>
+      ) : null}
       {error && !Object.keys(errors).length ? (
         <T w="bold" size={13} color={colors.red} style={{ marginBottom: 8 }}>
           {error}

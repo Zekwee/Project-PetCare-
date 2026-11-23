@@ -2,6 +2,7 @@
 
 namespace App\Http\Resources;
 
+use App\Support\PublicUrl;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -24,26 +25,20 @@ class PetResource extends JsonResource
             'species' => $this->species,
             'breed' => $this->breed,
             'birthdate' => $this->birthdate?->toDateString(),
-            'age_label' => $this->birthdate ? $this->ageLabel() : null,
+            'birth_year' => $this->birth_year ?? $this->birthdate?->year,
+            'age_label' => $this->resource->ageLabel(),
+            'sex' => $this->sex,
+            'color' => $this->color,
+            'microchip_number' => $this->microchip_number,
+            'sterilized' => $this->sterilized,
             'weight' => $this->weight !== null ? (float) $this->weight : null,
             'allergies' => $this->allergies,
             'medications' => $this->medications,
             'conditions' => $this->conditions,
-            'photo_url' => \App\Support\PublicUrl::for($this->photo),
+            'photo_url' => PublicUrl::for($this->photo),
             'status' => $status,
             'last_fed' => $last ? ['at' => $last->fed_at->toIso8601String(), 'by' => $last->user?->name] : null,
             'recommendations' => $this->when(array_key_exists('recommendations', $this->getAttributes()), fn () => $this->getAttribute('recommendations')),
         ];
-    }
-
-    private function ageLabel(): string
-    {
-        $years = $this->birthdate->diffInYears(now());
-        if ($years >= 1) {
-            return floor($years).' yr'.(floor($years) > 1 ? 's' : '');
-        }
-        $months = max((int) floor($this->birthdate->diffInMonths(now())), 0);
-
-        return $months.' mo';
     }
 }

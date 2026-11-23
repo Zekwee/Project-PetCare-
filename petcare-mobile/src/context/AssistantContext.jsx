@@ -35,7 +35,7 @@ export function AssistantProvider({ children }) {
       try {
         const data = await assistantApi.send({ ...body, conversation_id: conversationId.current });
         qc.invalidateQueries({ queryKey: ['assistant-conversations'] });
-        if (data.actions?.some((a) => a.type !== 'confirm')) refreshData(qc);
+        if (body.confirm?.approved || data.actions?.some((a) => a.type !== 'confirm')) refreshData(qc);
         if (mine !== session.current) return;
         conversationId.current = data.conversation_id;
         setActiveId(data.conversation_id);
@@ -72,8 +72,7 @@ export function AssistantProvider({ children }) {
         setMessages((all) =>
           all.map((m) => (m.id === messageId ? { ...m, actions: m.actions.map((a, i) => (i === actionIndex ? { ...a, resolved: approved ? 'approved' : 'cancelled' } : a)) } : m)),
         );
-      markResolved();
-      return request({ confirm: { id: action.payload.id, tool: action.payload.tool, arguments: action.payload.arguments, approved } });
+      return request({ confirm: { id: action.payload.id, tool: action.payload.tool, arguments: action.payload.arguments, approved } }, { onReply: markResolved });
     },
     [loading, messages, request],
   );

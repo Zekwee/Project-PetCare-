@@ -195,7 +195,7 @@ class OcrService
         return $canvas;
     }
 
-    /** @return array{title: string, date: ?string, next_due_date: ?string, type: string, vet_name: ?string, clinic_name: ?string} */
+    /** @return array{title: string, vaccine_name: ?string, date: ?string, next_due_date: ?string, type: string, vet_name: ?string, clinic_name: ?string} */
     private function suggest(string $text): array
     {
         $lines = preg_split('/\R/', $text) ?: [];
@@ -248,8 +248,14 @@ class OcrService
             $date = $all->first();
         }
 
+        // Only suggest a combination explicitly printed on the card. Several distinct
+        // combinations may describe history, so leave the choice to the user then.
+        preg_match_all('/\b([34])\s*[- ]?\s*in\s*[- ]?\s*1\b/i', $text, $combinations);
+        $vaccineNames = array_values(array_unique(array_map(fn ($number) => $number.'-in-1', $combinations[1])));
+
         return [
             'title' => $title,
+            'vaccine_name' => count($vaccineNames) === 1 && $this->guessType($text) === 'vaccination' ? $vaccineNames[0] : null,
             'date' => $date,
             'next_due_date' => $nextDue,
             'type' => $this->guessType($text),

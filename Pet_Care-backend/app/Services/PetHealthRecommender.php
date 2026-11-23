@@ -189,9 +189,9 @@ class PetHealthRecommender
             }
         }
 
-        if ($pet->birthdate === null || $pet->weight === null) {
+        if (($pet->birthdate === null && $pet->birth_year === null) || $pet->weight === null) {
             $missing = collect([
-                $pet->birthdate === null ? 'birthdate' : null,
+                $pet->birthdate === null && $pet->birth_year === null ? 'birth year' : null,
                 $pet->weight === null ? 'weight' : null,
             ])->filter()->implode(' and ');
 

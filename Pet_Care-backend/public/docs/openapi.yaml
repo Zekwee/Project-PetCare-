@@ -41,6 +41,9 @@ tags:
     name: 'Paw AI'
     description: ''
   -
+    name: 'Pet Passport'
+    description: ''
+  -
     name: 'Pet Photos'
     description: ''
   -
@@ -490,7 +493,7 @@ paths:
                 remove_cover:
                   type: boolean
                   description: ''
-                  example: true
+                  example: false
                   nullable: true
                 current_password:
                   type: string
@@ -907,7 +910,7 @@ paths:
                 remove_photo:
                   type: boolean
                   description: ''
-                  example: true
+                  example: false
                   nullable: true
                 cover:
                   type: string
@@ -1409,7 +1412,7 @@ paths:
                 due_at:
                   type: string
                   description: 'Must be a valid date.'
-                  example: '2026-11-23T06:51:16'
+                  example: '2026-11-23T13:04:32'
                 auto_remind:
                   type: boolean
                   description: ''
@@ -1418,7 +1421,7 @@ paths:
                 acknowledge_warnings:
                   type: boolean
                   description: ''
-                  example: true
+                  example: false
                   nullable: true
                 task_id:
                   type: integer
@@ -1428,7 +1431,7 @@ paths:
                 repeat:
                   type: string
                   description: ''
-                  example: once
+                  example: twice
                   enum:
                     - once
                     - daily
@@ -1547,7 +1550,7 @@ paths:
                 type:
                   type: string
                   description: ''
-                  example: feeding
+                  example: records
                   enum:
                     - feeding
                     - water
@@ -1562,7 +1565,7 @@ paths:
                 due_at:
                   type: string
                   description: 'Must be a valid date.'
-                  example: '2026-11-23T06:51:16'
+                  example: '2026-11-23T13:04:32'
                 auto_remind:
                   type: boolean
                   description: ''
@@ -1571,7 +1574,7 @@ paths:
                 acknowledge_warnings:
                   type: boolean
                   description: ''
-                  example: true
+                  example: false
                   nullable: true
                 task_id:
                   type: integer
@@ -1581,7 +1584,7 @@ paths:
                 repeat:
                   type: string
                   description: ''
-                  example: twice
+                  example: daily
                   enum:
                     - once
                     - daily
@@ -1700,11 +1703,11 @@ paths:
                 due_at:
                   type: string
                   description: 'Must be a valid date.'
-                  example: '2026-11-23T06:51:16'
+                  example: '2026-11-23T13:04:32'
                 acknowledge_warnings:
                   type: boolean
                   description: ''
-                  example: false
+                  example: true
                   nullable: true
     delete:
       summary: Destroy
@@ -1743,7 +1746,7 @@ paths:
         in: path
         name: id
         description: 'The ID of the task.'
-        example: 16
+        example: 1
         required: true
         schema:
           type: integer
@@ -1785,7 +1788,7 @@ paths:
         in: path
         name: task_id
         description: 'The ID of the task.'
-        example: 16
+        example: 1
         required: true
         schema:
           type: integer
@@ -1841,7 +1844,7 @@ paths:
                 type:
                   type: string
                   description: ''
-                  example: grooming
+                  example: feeding
                   enum:
                     - feeding
                     - water
@@ -1856,7 +1859,7 @@ paths:
                 due_at:
                   type: string
                   description: 'Must be a valid date.'
-                  example: '2026-11-23T06:51:17'
+                  example: '2026-11-23T13:04:32'
                 auto_remind:
                   type: boolean
                   description: ''
@@ -1875,7 +1878,7 @@ paths:
                 repeat:
                   type: string
                   description: ''
-                  example: custom
+                  example: weekdays
                   enum:
                     - once
                     - daily
@@ -2009,7 +2012,7 @@ paths:
                 due_at:
                   type: string
                   description: 'Must be a valid date.'
-                  example: '2026-11-23T06:51:17'
+                  example: '2026-11-23T13:04:32'
                 auto_remind:
                   type: boolean
                   description: ''
@@ -2028,7 +2031,7 @@ paths:
                 repeat:
                   type: string
                   description: ''
-                  example: twice
+                  example: custom
                   enum:
                     - once
                     - daily
@@ -2147,11 +2150,11 @@ paths:
                 due_at:
                   type: string
                   description: 'Must be a valid date.'
-                  example: '2026-11-23T06:51:17'
+                  example: '2026-11-23T13:04:32'
                 acknowledge_warnings:
                   type: boolean
                   description: ''
-                  example: false
+                  example: true
                   nullable: true
     delete:
       summary: Destroy
@@ -2190,7 +2193,7 @@ paths:
         in: path
         name: id
         description: 'The ID of the task.'
-        example: 16
+        example: 1
         required: true
         schema:
           type: integer
@@ -2232,7 +2235,7 @@ paths:
         in: path
         name: task_id
         description: 'The ID of the task.'
-        example: 16
+        example: 1
         required: true
         schema:
           type: integer
@@ -2377,13 +2380,13 @@ paths:
                 force:
                   type: boolean
                   description: ''
-                  example: false
+                  example: true
     parameters:
       -
         in: path
         name: pet_id
         description: 'The ID of the pet.'
-        example: 16
+        example: 1
         required: true
         schema:
           type: integer
@@ -2468,7 +2471,7 @@ paths:
         in: path
         name: pet_id
         description: 'The ID of the pet.'
-        example: 16
+        example: 1
         required: true
         schema:
           type: integer
@@ -2593,7 +2596,7 @@ paths:
         in: path
         name: household_id
         description: 'The ID of the household.'
-        example: 16
+        example: 1
         required: true
         schema:
           type: integer
@@ -2820,7 +2823,7 @@ paths:
                 role:
                   type: string
                   description: ''
-                  example: helper
+                  example: caregiver
                   enum:
                     - caregiver
                     - helper
@@ -2865,7 +2868,7 @@ paths:
         in: path
         name: user_id
         description: 'The ID of the user.'
-        example: 16
+        example: 1
         required: true
         schema:
           type: integer
@@ -2990,7 +2993,7 @@ paths:
         in: path
         name: household_id
         description: 'The ID of the household.'
-        example: 16
+        example: 1
         required: true
         schema:
           type: integer
@@ -3217,7 +3220,7 @@ paths:
                 role:
                   type: string
                   description: ''
-                  example: caregiver
+                  example: helper
                   enum:
                     - caregiver
                     - helper
@@ -3262,7 +3265,7 @@ paths:
         in: path
         name: user_id
         description: 'The ID of the user.'
-        example: 16
+        example: 1
         required: true
         schema:
           type: integer
@@ -3293,7 +3296,7 @@ paths:
         in: path
         name: record_id
         description: 'The ID of the record.'
-        example: 16
+        example: 1
         required: true
         schema:
           type: integer
@@ -3324,7 +3327,7 @@ paths:
         in: path
         name: pet_id
         description: 'The ID of the pet.'
-        example: 16
+        example: 1
         required: true
         schema:
           type: integer
@@ -3409,10 +3412,15 @@ paths:
                   type: string
                   description: 'Must not be greater than 150 characters.'
                   example: 'n'
+                vaccine_name:
+                  type: string
+                  description: 'Must not be greater than 150 characters.'
+                  example: g
+                  nullable: true
                 date:
                   type: string
                   description: 'Must be a valid date.'
-                  example: '2026-11-23T06:51:16'
+                  example: '2026-11-23T13:04:32'
                 next_due_date:
                   type: string
                   description: 'Must be a valid date. Must be a date after or equal to <code>date</code>.'
@@ -3446,7 +3454,7 @@ paths:
         in: path
         name: pet_id
         description: 'The ID of the pet.'
-        example: 16
+        example: 1
         required: true
         schema:
           type: integer
@@ -3501,7 +3509,7 @@ paths:
         in: path
         name: pet_id
         description: 'The ID of the pet.'
-        example: 16
+        example: 1
         required: true
         schema:
           type: integer
@@ -3543,7 +3551,7 @@ paths:
         in: path
         name: pet_id
         description: 'The ID of the pet.'
-        example: 16
+        example: 1
         required: true
         schema:
           type: integer
@@ -3627,29 +3635,34 @@ paths:
                   type: string
                   description: 'Must not be greater than 150 characters.'
                   example: 'n'
-                date:
-                  type: string
-                  description: 'Must be a valid date.'
-                  example: '2026-11-23T06:51:17'
-                next_due_date:
-                  type: string
-                  description: 'Must be a valid date.'
-                  example: '2026-11-23T06:51:17'
-                  nullable: true
-                vet_name:
+                vaccine_name:
                   type: string
                   description: 'Must not be greater than 150 characters.'
                   example: g
                   nullable: true
-                clinic_name:
+                date:
+                  type: string
+                  description: 'Must be a valid date.'
+                  example: '2026-11-23T13:04:32'
+                next_due_date:
+                  type: string
+                  description: 'Must be a valid date.'
+                  example: '2026-11-23T13:04:32'
+                  nullable: true
+                vet_name:
                   type: string
                   description: 'Must not be greater than 150 characters.'
                   example: z
                   nullable: true
+                clinic_name:
+                  type: string
+                  description: 'Must not be greater than 150 characters.'
+                  example: m
+                  nullable: true
                 raw_text:
                   type: string
                   description: 'Must not be greater than 10000 characters.'
-                  example: m
+                  example: i
                   nullable: true
                 file:
                   type: string
@@ -3693,7 +3706,7 @@ paths:
         in: path
         name: record_id
         description: 'The ID of the record.'
-        example: 16
+        example: 1
         required: true
         schema:
           type: integer
@@ -3724,7 +3737,7 @@ paths:
         in: path
         name: record_id
         description: 'The ID of the record.'
-        example: 16
+        example: 1
         required: true
         schema:
           type: integer
@@ -3755,7 +3768,7 @@ paths:
         in: path
         name: pet_id
         description: 'The ID of the pet.'
-        example: 16
+        example: 1
         required: true
         schema:
           type: integer
@@ -3840,10 +3853,15 @@ paths:
                   type: string
                   description: 'Must not be greater than 150 characters.'
                   example: 'n'
+                vaccine_name:
+                  type: string
+                  description: 'Must not be greater than 150 characters.'
+                  example: g
+                  nullable: true
                 date:
                   type: string
                   description: 'Must be a valid date.'
-                  example: '2026-11-23T06:51:17'
+                  example: '2026-11-23T13:04:32'
                 next_due_date:
                   type: string
                   description: 'Must be a valid date. Must be a date after or equal to <code>date</code>.'
@@ -3877,7 +3895,7 @@ paths:
         in: path
         name: pet_id
         description: 'The ID of the pet.'
-        example: 16
+        example: 1
         required: true
         schema:
           type: integer
@@ -3932,7 +3950,7 @@ paths:
         in: path
         name: pet_id
         description: 'The ID of the pet.'
-        example: 16
+        example: 1
         required: true
         schema:
           type: integer
@@ -3974,7 +3992,7 @@ paths:
         in: path
         name: pet_id
         description: 'The ID of the pet.'
-        example: 16
+        example: 1
         required: true
         schema:
           type: integer
@@ -4058,29 +4076,34 @@ paths:
                   type: string
                   description: 'Must not be greater than 150 characters.'
                   example: 'n'
-                date:
-                  type: string
-                  description: 'Must be a valid date.'
-                  example: '2026-11-23T06:51:17'
-                next_due_date:
-                  type: string
-                  description: 'Must be a valid date.'
-                  example: '2026-11-23T06:51:17'
-                  nullable: true
-                vet_name:
+                vaccine_name:
                   type: string
                   description: 'Must not be greater than 150 characters.'
                   example: g
                   nullable: true
-                clinic_name:
+                date:
+                  type: string
+                  description: 'Must be a valid date.'
+                  example: '2026-11-23T13:04:32'
+                next_due_date:
+                  type: string
+                  description: 'Must be a valid date.'
+                  example: '2026-11-23T13:04:32'
+                  nullable: true
+                vet_name:
                   type: string
                   description: 'Must not be greater than 150 characters.'
                   example: z
                   nullable: true
+                clinic_name:
+                  type: string
+                  description: 'Must not be greater than 150 characters.'
+                  example: m
+                  nullable: true
                 raw_text:
                   type: string
                   description: 'Must not be greater than 10000 characters.'
-                  example: m
+                  example: i
                   nullable: true
                 file:
                   type: string
@@ -4124,7 +4147,7 @@ paths:
         in: path
         name: record_id
         description: 'The ID of the record.'
-        example: 16
+        example: 1
         required: true
         schema:
           type: integer
@@ -4207,11 +4230,15 @@ paths:
                 medication:
                   type: boolean
                   description: ''
+                  example: true
+                vaccination:
+                  type: boolean
+                  description: ''
                   example: false
                 weekly_summary:
                   type: boolean
                   description: ''
-                  example: true
+                  example: false
   /api/device-tokens:
     post:
       summary: 'Store device token'
@@ -4385,6 +4412,10 @@ paths:
                   description: ''
                   example: false
                 medication:
+                  type: boolean
+                  description: ''
+                  example: true
+                vaccination:
                   type: boolean
                   description: ''
                   example: false
@@ -4592,7 +4623,7 @@ paths:
         in: path
         name: notification_id
         description: 'The ID of the notification.'
-        example: 16
+        example: 12
         required: true
         schema:
           type: integer
@@ -4700,7 +4731,7 @@ paths:
         in: path
         name: notification_id
         description: 'The ID of the notification.'
-        example: 16
+        example: 12
         required: true
         schema:
           type: integer
@@ -4775,7 +4806,7 @@ paths:
         in: path
         name: conversation_id
         description: 'The ID of the conversation.'
-        example: 16
+        example: 1
         required: true
         schema:
           type: integer
@@ -4851,7 +4882,7 @@ paths:
                     approved:
                       type: boolean
                       description: 'This field is required when <code>confirm</code> is present.'
-                      example: false
+                      example: true
                   nullable: true
   /api/v1/assistant/conversations:
     get:
@@ -4924,7 +4955,7 @@ paths:
         in: path
         name: conversation_id
         description: 'The ID of the conversation.'
-        example: 16
+        example: 1
         required: true
         schema:
           type: integer
@@ -5000,8 +5031,154 @@ paths:
                     approved:
                       type: boolean
                       description: 'This field is required when <code>confirm</code> is present.'
-                      example: false
+                      example: true
                   nullable: true
+  '/api/pets/{pet_id}/passport/download':
+    get:
+      summary: 'Download pet passport'
+      operationId: downloadPetPassport
+      description: "Use the complete expiring download_url from the authenticated passport endpoint.\nTreat this signed link as a credential. It does not require a separate bearer token."
+      parameters: []
+      responses:
+        403:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: Forbidden.
+                properties:
+                  message:
+                    type: string
+                    example: Forbidden.
+      tags:
+        - 'Pet Passport'
+      security: []
+    parameters:
+      -
+        in: path
+        name: pet_id
+        description: 'The ID of the pet.'
+        example: 1
+        required: true
+        schema:
+          type: integer
+  '/api/pets/{pet_id}/passport':
+    get:
+      summary: 'Pet passport'
+      operationId: petPassport
+      description: "Household members may view a personal pet passport and obtain its expiring PDF link.\nIt is not an official travel, ownership or veterinary certification."
+      parameters: []
+      responses:
+        401:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: Unauthenticated.
+                properties:
+                  message:
+                    type: string
+                    example: Unauthenticated.
+        403:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: Forbidden.
+                properties:
+                  message:
+                    type: string
+                    example: Forbidden.
+      tags:
+        - 'Pet Passport'
+    parameters:
+      -
+        in: path
+        name: pet_id
+        description: 'The ID of the pet.'
+        example: 1
+        required: true
+        schema:
+          type: integer
+  '/api/v1/pets/{pet_id}/passport/download':
+    get:
+      summary: 'Download pet passport'
+      operationId: downloadPetPassport
+      description: "Use the complete expiring download_url from the authenticated passport endpoint.\nTreat this signed link as a credential. It does not require a separate bearer token."
+      parameters: []
+      responses:
+        403:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: Forbidden.
+                properties:
+                  message:
+                    type: string
+                    example: Forbidden.
+      tags:
+        - 'Pet Passport'
+      security: []
+    parameters:
+      -
+        in: path
+        name: pet_id
+        description: 'The ID of the pet.'
+        example: 1
+        required: true
+        schema:
+          type: integer
+  '/api/v1/pets/{pet_id}/passport':
+    get:
+      summary: 'Pet passport'
+      operationId: petPassport
+      description: "Household members may view a personal pet passport and obtain its expiring PDF link.\nIt is not an official travel, ownership or veterinary certification."
+      parameters: []
+      responses:
+        401:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: Unauthenticated.
+                properties:
+                  message:
+                    type: string
+                    example: Unauthenticated.
+        403:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: Forbidden.
+                properties:
+                  message:
+                    type: string
+                    example: Forbidden.
+      tags:
+        - 'Pet Passport'
+    parameters:
+      -
+        in: path
+        name: pet_id
+        description: 'The ID of the pet.'
+        example: 1
+        required: true
+        schema:
+          type: integer
   '/api/pets/{pet_id}/photos':
     get:
       summary: Index
@@ -5085,7 +5262,7 @@ paths:
         in: path
         name: pet_id
         description: 'The ID of the pet.'
-        example: 16
+        example: 1
         required: true
         schema:
           type: integer
@@ -5127,7 +5304,7 @@ paths:
         in: path
         name: photo_id
         description: 'The ID of the photo.'
-        example: 16
+        example: 1
         required: true
         schema:
           type: integer
@@ -5214,7 +5391,7 @@ paths:
         in: path
         name: pet_id
         description: 'The ID of the pet.'
-        example: 16
+        example: 1
         required: true
         schema:
           type: integer
@@ -5256,7 +5433,7 @@ paths:
         in: path
         name: photo_id
         description: 'The ID of the photo.'
-        example: 16
+        example: 1
         required: true
         schema:
           type: integer
@@ -5354,7 +5531,7 @@ paths:
                 species:
                   type: string
                   description: ''
-                  example: other
+                  example: dog
                   enum:
                     - dog
                     - cat
@@ -5366,13 +5543,42 @@ paths:
                   nullable: true
                 birthdate:
                   type: string
-                  description: 'Must be a valid date. Must be a date before or equal to <code>today</code>.'
-                  example: '2022-12-17'
+                  description: 'Legacy exact date for older clients. Leave empty when supplying birth_year. Must be a valid date. Must be a date before or equal to <code>today</code>.'
+                  example: null
+                  nullable: true
+                birth_year:
+                  type: integer
+                  description: 'Birth year only; do not send a non-empty legacy birthdate with it. Must be between 1900 and 2026.'
+                  example: 2022
+                  nullable: true
+                sex:
+                  type: string
+                  description: ''
+                  example: male
+                  enum:
+                    - male
+                    - female
+                    - unknown
+                  nullable: true
+                color:
+                  type: string
+                  description: 'Must not be greater than 100 characters.'
+                  example: g
+                  nullable: true
+                microchip_number:
+                  type: string
+                  description: 'Must not be greater than 100 characters.'
+                  example: z
+                  nullable: true
+                sterilized:
+                  type: boolean
+                  description: ''
+                  example: true
                   nullable: true
                 weight:
                   type: number
                   description: 'Must be at least 0. Must not be greater than 999.'
-                  example: 22
+                  example: 17
                   nullable: true
                 photo:
                   type: string
@@ -5461,7 +5667,7 @@ paths:
                 species:
                   type: string
                   description: ''
-                  example: other
+                  example: dog
                   enum:
                     - dog
                     - cat
@@ -5473,28 +5679,57 @@ paths:
                   nullable: true
                 birthdate:
                   type: string
-                  description: 'Must be a valid date. Must be a date before or equal to <code>today</code>.'
-                  example: '2022-12-17'
+                  description: 'Legacy exact date for older clients. Leave empty when supplying birth_year. Must be a valid date. Must be a date before or equal to <code>today</code>.'
+                  example: null
+                  nullable: true
+                birth_year:
+                  type: integer
+                  description: 'Birth year only; null clears the stored year and old precise date. Must be between 1900 and 2026.'
+                  example: 2022
+                  nullable: true
+                sex:
+                  type: string
+                  description: ''
+                  example: female
+                  enum:
+                    - male
+                    - female
+                    - unknown
+                  nullable: true
+                color:
+                  type: string
+                  description: 'Must not be greater than 100 characters.'
+                  example: g
+                  nullable: true
+                microchip_number:
+                  type: string
+                  description: 'Must not be greater than 100 characters.'
+                  example: z
+                  nullable: true
+                sterilized:
+                  type: boolean
+                  description: ''
+                  example: false
                   nullable: true
                 weight:
                   type: number
                   description: 'Must be at least 0. Must not be greater than 999.'
-                  example: 22
+                  example: 17
                   nullable: true
                 allergies:
                   type: string
                   description: 'Must not be greater than 500 characters.'
-                  example: g
+                  example: i
                   nullable: true
                 medications:
                   type: string
                   description: 'Must not be greater than 500 characters.'
-                  example: z
+                  example: 'y'
                   nullable: true
                 conditions:
                   type: string
                   description: 'Must not be greater than 500 characters.'
-                  example: m
+                  example: v
                   nullable: true
                 photo:
                   type: string
@@ -5538,7 +5773,7 @@ paths:
         in: path
         name: id
         description: 'The ID of the pet.'
-        example: 16
+        example: 1
         required: true
         schema:
           type: integer
@@ -5648,13 +5883,42 @@ paths:
                   nullable: true
                 birthdate:
                   type: string
-                  description: 'Must be a valid date. Must be a date before or equal to <code>today</code>.'
-                  example: '2022-12-17'
+                  description: 'Legacy exact date for older clients. Leave empty when supplying birth_year. Must be a valid date. Must be a date before or equal to <code>today</code>.'
+                  example: null
+                  nullable: true
+                birth_year:
+                  type: integer
+                  description: 'Birth year only; do not send a non-empty legacy birthdate with it. Must be between 1900 and 2026.'
+                  example: 2022
+                  nullable: true
+                sex:
+                  type: string
+                  description: ''
+                  example: unknown
+                  enum:
+                    - male
+                    - female
+                    - unknown
+                  nullable: true
+                color:
+                  type: string
+                  description: 'Must not be greater than 100 characters.'
+                  example: g
+                  nullable: true
+                microchip_number:
+                  type: string
+                  description: 'Must not be greater than 100 characters.'
+                  example: z
+                  nullable: true
+                sterilized:
+                  type: boolean
+                  description: ''
+                  example: true
                   nullable: true
                 weight:
                   type: number
                   description: 'Must be at least 0. Must not be greater than 999.'
-                  example: 22
+                  example: 17
                   nullable: true
                 photo:
                   type: string
@@ -5743,7 +6007,7 @@ paths:
                 species:
                   type: string
                   description: ''
-                  example: other
+                  example: dog
                   enum:
                     - dog
                     - cat
@@ -5755,28 +6019,57 @@ paths:
                   nullable: true
                 birthdate:
                   type: string
-                  description: 'Must be a valid date. Must be a date before or equal to <code>today</code>.'
-                  example: '2022-12-17'
+                  description: 'Legacy exact date for older clients. Leave empty when supplying birth_year. Must be a valid date. Must be a date before or equal to <code>today</code>.'
+                  example: null
+                  nullable: true
+                birth_year:
+                  type: integer
+                  description: 'Birth year only; null clears the stored year and old precise date. Must be between 1900 and 2026.'
+                  example: 2022
+                  nullable: true
+                sex:
+                  type: string
+                  description: ''
+                  example: female
+                  enum:
+                    - male
+                    - female
+                    - unknown
+                  nullable: true
+                color:
+                  type: string
+                  description: 'Must not be greater than 100 characters.'
+                  example: g
+                  nullable: true
+                microchip_number:
+                  type: string
+                  description: 'Must not be greater than 100 characters.'
+                  example: z
+                  nullable: true
+                sterilized:
+                  type: boolean
+                  description: ''
+                  example: true
                   nullable: true
                 weight:
                   type: number
                   description: 'Must be at least 0. Must not be greater than 999.'
-                  example: 22
+                  example: 17
                   nullable: true
                 allergies:
                   type: string
                   description: 'Must not be greater than 500 characters.'
-                  example: g
+                  example: i
                   nullable: true
                 medications:
                   type: string
                   description: 'Must not be greater than 500 characters.'
-                  example: z
+                  example: 'y'
                   nullable: true
                 conditions:
                   type: string
                   description: 'Must not be greater than 500 characters.'
-                  example: m
+                  example: v
                   nullable: true
                 photo:
                   type: string
@@ -5820,7 +6113,7 @@ paths:
         in: path
         name: id
         description: 'The ID of the pet.'
-        example: 16
+        example: 1
         required: true
         schema:
           type: integer

@@ -8,6 +8,8 @@ import {
   ChevronRight,
   Crown,
   FileText,
+  HelpCircle,
+  MessageSquare,
   Flame,
   LogOut,
   MonitorSmartphone,
@@ -33,6 +35,7 @@ import BottomSheet from '../components/BottomSheet';
 import DeleteAccountSheet from '../components/DeleteAccountSheet';
 import EditProfileSheet from '../components/EditProfileSheet';
 import HouseholdSheet from '../components/HouseholdSheet';
+import SettingsInfo, { INFO_TITLES } from '../components/SettingsInfo';
 import { Card, ErrorState, FadeIn, IconBox, PressableScale, PrimaryButton, Skeleton, T, Toggle, useDeferredRender } from '../components/ui';
 import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
@@ -49,9 +52,6 @@ const ROLE_META = themedObj(() => ({
   helper: { label: 'Pet helper', bg: colors.neutral, text: colors.mute, border: colors.border, Icon: null },
 }))
 
-const PRIVACY_URL = 'https://gist.github.com/Zekwee/b7dd77f3144b011c8ef85539ea2a15be';
-const TERMS_URL = 'https://gist.github.com/Zekwee/f9c116dc8f886104e05246403c4e0a1f';
-
 const THEME_OPTIONS = [
   { key: 'system', label: 'System default', sub: 'Follows your phone’s appearance', Icon: MonitorSmartphone },
   { key: 'light', label: 'Light', sub: 'Warm cream, always daytime', Icon: Sun },
@@ -59,6 +59,14 @@ const THEME_OPTIONS = [
 ];
 
 const getToggles = () => [
+  {
+    key: 'vaccination',
+    label: 'Vaccine reminders',
+    sub: 'One week before the recorded next dose date',
+    Icon: Syringe,
+    bg: colors.mint,
+    tint: colors.sageDark,
+  },
   {
     key: 'feeding',
     label: 'Feeding reminders',
@@ -70,7 +78,7 @@ const getToggles = () => [
   {
     key: 'medication',
     label: 'Medication reminders',
-    sub: 'Alerts for vaccines, meds & vet follow-ups',
+    sub: 'Alerts for medication tasks and recorded follow-ups',
     Icon: Syringe,
     bg: colors.mint,
     tint: colors.sageDark,
@@ -487,8 +495,10 @@ export default function ProfileScreen({ navigation }) {
           setMenuOpen(false);
           setSettingsView('menu');
         }}
-        title={settingsView === 'notifications' ? 'Notifications' : settingsView === 'appearance' ? 'Appearance' : 'Settings'}>
-        {settingsView === 'appearance' ? (
+        title={INFO_TITLES[settingsView] ?? (settingsView === 'notifications' ? 'Notifications' : settingsView === 'appearance' ? 'Appearance' : 'Settings')}>
+        {INFO_TITLES[settingsView] ? (
+          <SettingsInfo page={settingsView} onBack={() => setSettingsView('menu')} />
+        ) : settingsView === 'appearance' ? (
           <>
             <PressableScale
               accessibilityRole="button"
@@ -656,8 +666,7 @@ export default function ProfileScreen({ navigation }) {
             <PressableScale
               accessibilityRole="button"
               onPress={() => {
-                setMenuOpen(false);
-                Linking.openURL(PRIVACY_URL).catch(() => {});
+                setSettingsView('privacy');
               }}
               style={styles.menuRow}>
               <View style={[styles.menuIconWrap, { backgroundColor: colors.mint }]}>
@@ -677,8 +686,7 @@ export default function ProfileScreen({ navigation }) {
             <PressableScale
               accessibilityRole="button"
               onPress={() => {
-                setMenuOpen(false);
-                Linking.openURL(TERMS_URL).catch(() => {});
+                setSettingsView('terms');
               }}
               style={styles.menuRow}>
               <View style={[styles.menuIconWrap, { backgroundColor: colors.powder }]}>
@@ -694,6 +702,17 @@ export default function ProfileScreen({ navigation }) {
               </View>
               <ChevronRight size={18} color={colors.mute} />
             </PressableScale>
+
+            {[['support', HelpCircle, 'Help & Support', 'Coming soon'], ['feedback', MessageSquare, 'Feedback', 'Send a suggestion or report a problem']].map(([key, Icon, label, sub]) => (
+              <PressableScale key={key} accessibilityRole="button" onPress={() => setSettingsView(key)} style={styles.menuRow}>
+                <View style={[styles.menuIconWrap, { backgroundColor: colors.neutral }]}><Icon size={17} color={colors.ink} /></View>
+                <View style={{ flex: 1 }}>
+                  <T w="extra" size={15}>{label}</T>
+                  <T w="regular" size={12} color={colors.mute} style={{ marginTop: 1 }}>{sub}</T>
+                </View>
+                <ChevronRight size={18} color={colors.mute} />
+              </PressableScale>
+            ))}
 
             <PressableScale
               accessibilityRole="button"

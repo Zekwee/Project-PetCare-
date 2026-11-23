@@ -4,6 +4,7 @@ namespace App\Services\Assistant;
 
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Support\Facades\Http;
+use JsonException;
 
 class OpenAiCompatibleClient implements LlmClient
 {
@@ -35,12 +36,42 @@ class OpenAiCompatibleClient implements LlmClient
             throw new LlmUnavailableException('Assistant provider error: HTTP '.$response->status());
         }
 
-        $message = $response->json('choices.0.message', []);
-        $calls = collect($message['tool_calls'] ?? [])->map(fn ($c) => [
-            'id' => $c['id'],
-            'name' => $c['function']['name'],
-            'arguments' => json_decode($c['function']['arguments'] ?? '{}', true) ?: [],
-        ])->all();
+        $message = $response->json('choices.0.message');
+        if (! is_array($message) || (isset($message['content']) && ! is_string($message['content']))) {
+            throw new LlmUnavailableException('Assistant provider returned an invalid message.');
+        }
+
+        $rawCalls = $message['tool_calls'] ?? [];
+        if (! is_array($rawCalls) || ! array_is_list($rawCalls) || count($rawCalls) > 20) {
+            throw new LlmUnavailableException('Assistant provider returned invalid tool calls.');
+        }
+
+        $calls = [];
+        foreach ($rawCalls as $call) {
+            $function = is_array($call) ? ($call['function'] ?? null) : null;
+            if (! is_array($function) || ! is_string($call['id'] ?? null) || blank($call['id'])
+                || ! is_string($function['name'] ?? null) || blank($function['name'])) {
+                throw new LlmUnavailableException('Assistant provider returned an invalid tool call.');
+            }
+
+            $json = $function['arguments'] ?? '{}';
+            if (! is_string($json) || ! str_starts_with(ltrim($json), '{')) {
+                throw new LlmUnavailableException('Assistant provider returned invalid tool arguments.');
+            }
+            try {
+                $arguments = json_decode($json, true, 512, JSON_THROW_ON_ERROR);
+            } catch (JsonException $e) {
+                throw new LlmUnavailableException('Assistant provider returned incomplete tool arguments.', 0, $e);
+            }
+            if (! is_array($arguments)) {
+                throw new LlmUnavailableException('Assistant provider returned invalid tool arguments.');
+            }
+            $calls[] = ['id' => $call['id'], 'name' => $function['name'], 'arguments' => $arguments];
+        }
+
+        if ($calls === [] && blank($message['content'] ?? null)) {
+            throw new LlmUnavailableException('Assistant provider returned an empty message.');
+        }
 
         return ['content' => $message['content'] ?? null, 'tool_calls' => $calls];
     }

@@ -16,6 +16,7 @@ class MedicalRecordResource extends JsonResource
             'pet_name' => $this->whenLoaded('pet', fn () => $this->pet->name),
             'type' => $this->type,
             'title' => $this->title,
+            'vaccine_name' => $this->vaccine_name,
             'date' => $this->date->toDateString(),
             'next_due_date' => $this->next_due_date?->toDateString(),
             'vet_name' => $this->vet_name,
